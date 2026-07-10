@@ -1,0 +1,177 @@
+package com.officerdiary.ui.tools
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.WorkHistory
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.officerdiary.R
+import com.officerdiary.tools.GratuityCalculator
+import com.officerdiary.tools.GratuityType
+import com.officerdiary.util.XlsxExporter
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GratuityCalculatorScreen(navController: NavController) {
+    var gratuityType by remember { mutableStateOf(GratuityType.RETIREMENT) }
+    var basicStr by remember { mutableStateOf("") }
+    var daStr by remember { mutableStateOf("") }
+    var yearsStr by remember { mutableStateOf("") }
+    var monthsStr by remember { mutableStateOf("0") }
+
+    val basic by remember(basicStr) { derivedStateOf { basicStr.toLongOrNull() ?: 0L } }
+    val daPct by remember(daStr) { derivedStateOf { daStr.toDoubleOrNull() ?: 0.0 } }
+    val years by remember(yearsStr) { derivedStateOf { yearsStr.toIntOrNull() ?: 0 } }
+    val monthsExtra by remember(monthsStr) { derivedStateOf { monthsStr.toIntOrNull() ?: 0 } }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.WorkHistory, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.gratuity_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold)
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            )
+        },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item {
+                Text(stringResource(R.string.gratuity_type_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold)
+                Row(modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GratuityType.entries.forEach { t ->
+                        FilterChip(
+                            selected = gratuityType == t,
+                            onClick = { gratuityType = t },
+                            label = { Text(t.labelMr) },
+                        )
+                    }
+                }
+            }
+            item {
+                ToolNumberField(
+                    label = stringResource(R.string.gratuity_basic_label),
+                    value = basicStr, onChange = { basicStr = it },
+                )
+            }
+            item {
+                ToolDecimalField(
+                    label = stringResource(R.string.gratuity_da_label),
+                    value = daStr, onChange = { daStr = it }, suffix = "%",
+                )
+            }
+            item {
+                ToolNumberField(
+                    label = stringResource(R.string.gratuity_years_label),
+                    value = yearsStr, prefix = null, onChange = { yearsStr = it },
+                )
+            }
+            item {
+                ToolNumberField(
+                    label = stringResource(R.string.gratuity_months_label),
+                    value = monthsStr, prefix = null, onChange = { monthsStr = it },
+                )
+            }
+            if (basic > 0 && daStr.isNotBlank() && (years > 0 || monthsExtra > 0)) {
+                val out = GratuityCalculator.compute(gratuityType, basic, daPct, years, monthsExtra)
+                val noteMr = buildString {
+                    if (out.cappedAtCeiling) append("एकूण उपदान ₹२० लाख कमाल मर्यादेपर्यंत मर्यादित.\n")
+                    append(out.ruleMr)
+                }
+                item {
+                    ResultPrimaryCard(
+                        titleMr = out.type.labelMr,
+                        headlineLabelMr = stringResource(R.string.gratuity_payable_label),
+                        headlineValue = formatINR(out.payableGratuity),
+                        rows = listOf(
+                            stringResource(R.string.gratuity_basic_label) to formatINR(out.basic),
+                            stringResource(R.string.gratuity_da_amount) to formatINR(out.da),
+                            stringResource(R.string.gratuity_emolument) to formatINR(out.emolument),
+                            stringResource(R.string.gratuity_half_years) to "${out.sixMonthlyPeriods}",
+                            stringResource(R.string.gratuity_formula_label) to out.multipleLabelMr,
+                            stringResource(R.string.gratuity_raw) to formatINR(out.rawGratuity),
+                        ),
+                        footerNoteMr = noteMr,
+                    )
+                }
+                item {
+                    val ctx = LocalContext.current
+                    ExportExcelButton {
+                        val rows = XlsxExporter.kvSheet(
+                            title = ctx.getString(R.string.gratuity_title) + " — " + out.type.labelMr,
+                            itemHeader = ctx.getString(R.string.export_col_item),
+                            valueHeader = ctx.getString(R.string.export_col_amount),
+                            items = listOf(
+                                ctx.getString(R.string.gratuity_basic_label) to XlsxExporter.rupee(out.basic),
+                                ctx.getString(R.string.gratuity_da_amount) to XlsxExporter.rupee(out.da),
+                                ctx.getString(R.string.gratuity_emolument) to XlsxExporter.rupee(out.emolument),
+                                ctx.getString(R.string.gratuity_half_years) to XlsxExporter.number(out.sixMonthlyPeriods.toDouble(), 0),
+                                ctx.getString(R.string.gratuity_raw) to XlsxExporter.rupee(out.rawGratuity),
+                                ctx.getString(R.string.gratuity_payable_label) to XlsxExporter.rupee(out.payableGratuity),
+                            ),
+                        )
+                        XlsxExporter.writeAndShare(ctx, "Gratuity", "Gratuity", rows)
+                    }
+                }
+            } else {
+                item {
+                    Text(stringResource(R.string.gratuity_enter_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(top = 16.dp))
+                }
+            }
+        }
+    }
+}

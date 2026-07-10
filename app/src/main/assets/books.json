@@ -1,0 +1,181 @@
+{
+  "source": "Directorate of Accounts & Treasuries (DAT), Mumbai — mahakosh.maharashtra.gov.in",
+  "books": [
+    {
+      "id": "bfr",
+      "title_mr": "मुंबई वित्तीय नियम (BFR)",
+      "title_en": "Bombay Financial Rules (BFR)",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/B_F_R.pdf",
+      "size_mb": 9.6,
+      "tags": ["financial", "rules", "vittiya", "वित्तीय", "नियम"]
+    },
+    {
+      "id": "treasury_rules_1968",
+      "title_mr": "मुंबई कोषागार नियम १९६८",
+      "title_en": "Bombay Treasury Rules 1968",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/the_bombay_treasury_rules_1968_dated_14032012.pdf",
+      "size_mb": 19.2,
+      "tags": ["treasury", "कोषागार", "नियम"]
+    },
+    {
+      "id": "mcs_conduct_1979",
+      "title_mr": "महाराष्ट्र शासकीय सेवा (वर्तणूक) नियम १९७९",
+      "title_en": "MCS Conduct Rules 1979",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/MCS_Conduct_Rules1979.pdf",
+      "size_mb": 9.5,
+      "tags": ["conduct", "वर्तणूक", "MCS", "शिस्त"]
+    },
+    {
+      "id": "mcs_discipline_1979",
+      "title_mr": "महाराष्ट्र शासकीय सेवा (शिस्त व अपील) नियम १९७९",
+      "title_en": "MCS Discipline and Appeal Rules 1979",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/MCS_DisciplineandAppealRules_1979.pdf",
+      "size_mb": 10.7,
+      "tags": ["discipline", "appeal", "शिस्त", "अपील", "विभागीय", "चौकशी"]
+    },
+    {
+      "id": "mcs_revised_pay_2009",
+      "title_mr": "महाराष्ट्र शासकीय सेवा (सुधारित वेतन) नियम २००९",
+      "title_en": "Maharashtra CS Revised Pay Rules 2009",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/maharashtra_civil_service_revised_pay_rules_2009_1.pdf",
+      "size_mb": 0.9,
+      "tags": ["pay", "वेतन", "revised", "सुधारित"]
+    },
+    {
+      "id": "departmental_enquiry_2019",
+      "title_mr": "विभागीय चौकशी पुस्तिका २०१९",
+      "title_en": "Manual of Departmental Enquiry 2019",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/manualofdepartmentalenquriry_nov2019.pdf",
+      "size_mb": 17.6,
+      "tags": ["departmental", "enquiry", "विभागीय", "चौकशी", "discipline"]
+    },
+    {
+      "id": "pao_manual",
+      "title_mr": "वेतन व लेखा कार्यालय (PAO) पुस्तिका",
+      "title_en": "Pay and Accounts Office (PAO) Manual",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/Pay%20and%20Accounts%20office%20PaO%20Manual-compressed.pdf",
+      "size_mb": 31.8,
+      "tags": ["PAO", "वेतन", "लेखा", "manual"]
+    },
+    {
+      "id": "akasmik_kharcha_1965",
+      "title_mr": "महाराष्ट्र आकस्मिक खर्च नियम १९६५",
+      "title_en": "Maharashtra Akasmik Kharcha Niyam 1965",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/maharashtra_akasmik_kharcha_niyam_1965.pdf",
+      "size_mb": 30.5,
+      "tags": ["आकस्मिक", "खर्च", "contingency", "AC bill"]
+    },
+    {
+      "id": "purchase_of_stores",
+      "title_mr": "कार्यालयीन कार्यपद्धती पुस्तिका - भांडार खरेदी",
+      "title_en": "Manual of Office Procedure - Purchase of Stores",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/manual_office_procedure_purchase_of_store.pdf",
+      "size_mb": 31.8,
+      "tags": ["purchase", "stores", "भांडार", "खरेदी", "GeM"]
+    },
+    {
+      "id": "general_conditions_1981",
+      "title_mr": "सर्वसाधारण सेवा शर्ती १९८१",
+      "title_en": "General Conditions of Service 1981",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/genera_condition_of_service_1981.pdf",
+      "size_mb": 12.0,
+      "tags": ["service", "conditions", "सेवा", "शर्ती"]
+    },
+    {
+      "id": "salary_rules_2019",
+      "title_mr": "वेतन नियम (Salary Rules) २०१९",
+      "title_en": "Salary Rules 2019",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/salary_nov2019.pdf",
+      "size_mb": 16.3,
+      "tags": ["salary", "वेतन", "नियम"]
+    },
+    {
+      "id": "treasury_accounting",
+      "title_mr": "कोषागार लेखाशास्त्र",
+      "title_en": "Treasury Accounting",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/treasury_accounting.pdf",
+      "size_mb": 16.1,
+      "tags": ["treasury", "accounting", "कोषागार", "लेखा"]
+    },
+    {
+      "id": "gr_book_1",
+      "title_mr": "शा.नि. ग्रंथ - खंड १",
+      "title_en": "GR Book I",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/GR_BK_I.pdf",
+      "size_mb": 2.0,
+      "tags": ["GR", "book", "खंड"]
+    },
+    {
+      "id": "gr_book_2",
+      "title_mr": "शा.नि. ग्रंथ - खंड २",
+      "title_en": "GR Book II",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/GR_BK_II_1.pdf",
+      "size_mb": 2.2,
+      "tags": ["GR", "book", "खंड"]
+    },
+    {
+      "id": "koshagar_niyam",
+      "title_mr": "कोषागार नियम (मराठी)",
+      "title_en": "Koshagar Niyam (Marathi)",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/koshagar_niyam.pdf",
+      "size_mb": 29.5,
+      "tags": ["कोषागार", "नियम", "treasury"]
+    },
+    {
+      "id": "koshagar_niyampustika",
+      "title_mr": "महाराष्ट्र कोषागार नियमपुस्तिका",
+      "title_en": "Maharashtra Koshagar Niyampustika",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/maharashtra_koshagar_niyampustika.pdf",
+      "size_mb": 32.1,
+      "tags": ["कोषागार", "नियम", "treasury", "पुस्तिका"]
+    },
+    {
+      "id": "dat_constitution",
+      "title_mr": "DAT घटना (Constitution)",
+      "title_en": "DAT Constitution",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/dat_constitution.pdf",
+      "size_mb": 4.8,
+      "tags": ["DAT", "constitution", "घटना"]
+    },
+    {
+      "id": "datswa",
+      "title_mr": "DATSWA",
+      "title_en": "DATSWA",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/datswa.pdf",
+      "size_mb": 2.8,
+      "tags": ["DAT", "DATSWA"]
+    },
+    {
+      "id": "deputation_suspension_1981",
+      "title_mr": "प्रतिनियुक्ती व निलंबन १९८१",
+      "title_en": "Deputation and Suspension 1981",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/deputation_suspension_981.pdf",
+      "size_mb": 10.0,
+      "tags": ["deputation", "suspension", "प्रतिनियुक्ती", "निलंबन"]
+    },
+    {
+      "id": "gr_industry_1992",
+      "title_mr": "उद्योग विभाग शा.नि. ०२-०१-१९९२",
+      "title_en": "GR Industry 02-01-1992",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/grno_csp6_1088_2512_industry_dated_02011992.pdf",
+      "size_mb": 2.3,
+      "tags": ["industry", "उद्योग", "GR"]
+    },
+    {
+      "id": "human_application_2019",
+      "title_mr": "मानव संसाधन अर्ज १७-१०-२०१९",
+      "title_en": "Human Resource Application 17-10-2019",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/human_application_17102019.pdf",
+      "size_mb": 4.7,
+      "tags": ["human resources", "HR"]
+    },
+    {
+      "id": "bombay_stamp_act",
+      "title_mr": "मुंबई मुद्रांक अधिनियम १९५८",
+      "title_en": "Bombay Stamp Act 1958",
+      "url": "https://mahakosh.maharashtra.gov.in/images/stories/acts/the_bombay_stamp_act_1958.pdf",
+      "size_mb": 9.6,
+      "tags": ["stamp", "मुद्रांक", "act"]
+    }
+  ]
+}

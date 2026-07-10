@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ai प्रशासन</string>
+    <string name="app_tagline">Maharashtra Employee Guide</string>
+    <string name="home_disclaimer_marquee">⚠  हे एक खाजगी / अंतर्गत अ‍ॅप आहे — याचा सरकारशी थेट संबंध नाही. मूळ हक्क शासनाचे आहेत. केवळ अधिकृत सार्वजनिक GR चा समावेश आहे. अधिकृत माहितीसाठी maharashtra.gov.in पाहा.   •   This is a private/independent app, not affiliated with the Government. Verify official GRs at maharashtra.gov.in</string>
+
+    <string name="tab_dashboard">Home</string>
+    <string name="tab_topics">Topics</string>
+    <string name="tab_chat">AI Assistant</string>
+    <string name="tab_websites">Websites</string>
+    <string name="tab_help">Help</string>
+    <string name="tab_bookmarks">Saved</string>
+
+    <string name="section_departments">Maharashtra Government Departments</string>
+    <string name="section_notices">Latest Notices / GR</string>
+    <string name="welcome_greeting">Welcome</string>
+    <string name="welcome_login_hint">Please log in for a personalised dashboard</string>
+
+    <string name="search_title">Search</string>
+    <string name="search_placeholder">Search topics or GRs…</string>
+    <string name="search_hint">Type a keyword in English, Hindi or Marathi.</string>
+    <string name="search_no_results">No results found.</string>
+    <string name="search_results_count">Found in %1$d topics</string>
+    <string name="topics_title">Topics</string>
+    <string name="topics_empty">No topics available right now.</string>
+    <string name="section_establishment_topics">Establishment topics</string>
+    <string name="pdf_count_suffix">GRs</string>
+    <string name="dept_not_found">Department not found</string>
+    <string name="topic_not_found">Topic not found</string>
+    <string name="pdf_open_failed">No PDF viewer found on this device. Please install one.</string>
+
+    <string name="auth_login_title">Log in</string>
+    <string name="auth_signup_title">Sign up</string>
+    <string name="auth_field_name">Full name</string>
+    <string name="auth_field_dept">Department</string>
+    <string name="auth_field_email">Email</string>
+    <string name="auth_field_password">Password (at least 6 characters)</string>
+    <string name="auth_btn_login">Log in</string>
+    <string name="auth_btn_signup">Sign up</string>
+    <string name="auth_no_account">No account?</string>
+    <string name="auth_have_account">Already have an account?</string>
+    <string name="auth_switch_to_signup">Sign up</string>
+    <string name="auth_switch_to_login">Log in</string>
+    <string name="auth_error_required">Please fill all fields.</string>
+    <string name="auth_error_signup_required">Please enter your name and pick a department.</string>
+    <string name="auth_forgot_password">Forgot password?</string>
+    <string name="auth_forgot_title">Reset password</string>
+    <string name="auth_forgot_body">Enter your registered email. We will send you a link to reset your password.</string>
+    <string name="auth_forgot_send">Send link</string>
+    <string name="auth_forgot_sent_title">Email sent</string>
+    <string name="auth_forgot_sent_body">A password reset link has been sent to %1$s. Please check your inbox (and spam folder).</string>
+    <string name="auth_field_phone">Mobile number</string>
+    <string name="auth_register_hint">First time? Add your name and department (used only for registration).</string>
+    <string name="auth_btn_send_otp">Send OTP</string>
+    <string name="auth_otp_title">Enter OTP</string>
+    <string name="auth_otp_sent">OTP sent to %1$s</string>
+    <string name="auth_field_otp">6-digit OTP</string>
+    <string name="auth_btn_verify">Verify &amp; Log in</string>
+    <string name="auth_resend_otp">Resend OTP</string>
+    <string name="auth_change_number">Change number</string>
+    <string name="auth_error_phone">Please enter a valid 10-digit mobile number.</string>
+    <string name="auth_error_otp">Please enter the 6-digit OTP.</string>
+    <string name="dept_picker_title">Pick department</string>
+    <string name="dept_pick_placeholder">Tap here to pick your department</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_export_excel">Download as Excel</string>
+    <string name="export_col_item">Particulars</string>
+    <string name="export_col_amount">Amount (₹)</string>
+    <string name="export_col_month">Month</string>
+    <string name="export_col_opening">Opening (₹)</string>
+    <string name="export_col_contribution">Contribution (₹)</string>
+    <string name="export_col_interest">Interest (₹)</string>
+    <string name="export_col_closing">Closing (₹)</string>
+    <string name="action_logout">Log out</string>
+    <string name="logout_confirm_title">Log out?</string>
+    <string name="logout_confirm_body">You\'ll need to log in again to use the app.</string>
+    <string name="welcome_namaskar">Hello, %1$s</string>
+
+    <string name="chat_title">AI Assistant</string>
+    <string name="chat_input_placeholder">Type your question here…</string>
+    <string name="chat_empty_title">Ask a government query</string>
+    <string name="chat_empty_body">Ask about leave, pay, GPF, NPS, transfers, promotions and other establishment matters.</string>
+    <string name="chat_assistant_label">AI Assistant</string>
+    <string name="chat_thinking">Thinking…</string>
+    <string name="chat_sources_title">🔗 Source GRs (tap to open)</string>
+    <string name="chat_book_sources_title">📘 Reference books (tap to open)</string>
+
+    <string name="websites_title">Websites</string>
+    <string name="websites_subtitle">Useful websites for establishment matters</string>
+    <string name="bookmarks_title">Saved</string>
+    <string name="bookmarks_empty_title">Nothing saved yet</string>
+    <string name="bookmarks_empty_body">Tap the ⭐ icon on any GR or AI answer to save it here.</string>
+    <string name="bookmark_added">Saved to favourites</string>
+    <string name="bookmark_removed">Removed from favourites</string>
+
+    <string name="topic_empty_title">No GRs available for this topic yet</string>
+    <string name="topic_empty_body">They will be added in a future update.</string>
+
+    <string name="books_title">Reference Books</string>
+    <string name="books_subtitle">Official DAT Mahakosh manuals and rule books. Tap to open in browser.</string>
+    <string name="books_source_dat">Source: DAT Mahakosh</string>
+
+    <string name="help_title">Colleague Help</string>
+    <string name="help_tab_post">Ask</string>
+    <string name="help_tab_open">Open requests</string>
+    <string name="help_tab_mine">My requests</string>
+    <string name="help_post_intro">Ask any government / establishment question. Your request becomes visible to all logged-in officers.</string>
+    <string name="help_field_topic">Topic (e.g. GPF, transfer, promotion)</string>
+    <string name="help_field_description">Detailed description</string>
+    <string name="help_field_contact_method">How should helpers reach you?</string>
+    <string name="help_field_phone">Mobile / WhatsApp number</string>
+    <string name="help_field_email">Email</string>
+    <string name="help_contact_phone">Phone</string>
+    <string name="help_contact_email">Email</string>
+    <string name="help_post_button">Send request</string>
+    <string name="help_post_success">Request sent successfully. See it in the \'My requests\' tab.</string>
+    <string name="help_open_empty">No open requests right now.\nPost one from the \'Ask\' tab.</string>
+    <string name="help_mine_empty">You haven\'t posted any requests yet.</string>
+    <string name="help_offer_button">I can help</string>
+    <string name="help_offer_title">Send your response</string>
+    <string name="help_offer_response_hint">A short message / suggestion to the requester</string>
+    <string name="help_response_from">Response — %1$s</string>
+    <string name="help_contact_button">Contact</string>
+    <string name="help_mark_resolved">Resolved</string>
+    <string name="help_delete">Delete</string>
+    <string name="help_status_open">Open</string>
+    <string name="help_status_in_progress">In progress</string>
+    <string name="help_status_resolved">Resolved</string>
+
+    <string name="tax_title">Income Tax Calculator</string>
+    <string name="tax_short">Tax</string>
+    <string name="tax_fy_label">Financial year</string>
+    <string name="tax_regime_label">Tax regime</string>
+    <string name="tax_regime_new">New</string>
+    <string name="tax_regime_old">Old</string>
+    <string name="tax_gross_label">Annual gross income (₹)</string>
+    <string name="tax_old_deductions_header">Deductions (Old regime only)</string>
+    <string name="tax_80c">80C investments (PF, LIC, ELSS — max ₹1,50,000)</string>
+    <string name="tax_80d">80D health insurance (max ₹25,000–₹1,00,000)</string>
+    <string name="tax_hra">HRA exemption</string>
+    <string name="tax_loan24b">Home loan interest 24(b) (max ₹2,00,000)</string>
+    <string name="tax_other">Other deductions</string>
+    <string name="tax_enter_income_hint">Enter your annual income above. The result updates automatically.</string>
+    <string name="tax_total_tax_label">Total tax liability</string>
+    <string name="tax_monthly_tds">Monthly TDS (approx): %1$s</string>
+    <string name="tax_total_deductions">Total deductions</string>
+    <string name="tax_taxable_income">Taxable income</string>
+    <string name="tax_base_tax">Slab-wise tax</string>
+    <string name="tax_rebate_87a">87A rebate</string>
+    <string name="tax_cess">4% Health &amp; Education Cess</string>
+    <string name="tax_net_annual">Net annual take-home</string>
+    <string name="tax_net_monthly">Net monthly take-home</string>
+    <string name="tax_effective_rate">Effective tax rate</string>
+    <string name="tax_slab_breakdown_title">Slab-wise breakdown</string>
+
+    <string name="payfix_title">Pay Fixation</string>
+    <string name="payfix_short">Pay Fixation</string>
+    <string name="payfix_cpc_choice_label">Which Pay Commission?</string>
+    <string name="payfix_scenario_label">Pick a scenario</string>
+    <string name="payfix_from_cpc_label">From which Pay Commission?</string>
+    <string name="payfix_level_label">Post / level</string>
+    <string name="payfix_current_level_label">Current level</string>
+    <string name="payfix_next_level_label">Next level</string>
+    <string name="payfix_promo_option_label">Pay-fixation date option</string>
+    <string name="payfix_target_level_label">Target 7th CPC level</string>
+    <string name="payfix_current_basic_label">Current basic pay</string>
+    <string name="payfix_old_basic_label">Basic pay in old Pay Commission</string>
+    <string name="payfix_grade_pay_label">Grade Pay (for 6th CPC)</string>
+    <string name="payfix_band_pay_label">Pay Band (Band Pay)</string>
+    <string name="payfix_new_grade_pay_label">New Grade Pay (higher post)</string>
+    <string name="payfix_increment_amt_label">Annual increment of your scale (₹)</string>
+    <string name="payfix_new_scale_min_label">Higher scale — minimum pay</string>
+    <string name="payfix_new_scale_incr_label">Higher scale — increment</string>
+    <string name="payfix_enter_hint">Enter basic pay and level. Result appears automatically.</string>
+
+    <string name="dashboard_tools_section">Useful Tools</string>
+
+    <!-- DA Calculator -->
+    <string name="da_title">Dearness Allowance (DA)</string>
+    <string name="da_basic_label">Monthly basic pay</string>
+    <string name="da_basic_label_short">Basic pay</string>
+    <string name="da_rate_label">Pick current DA rate (%)</string>
+    <string name="da_rate_pct">Current DA rate (%)</string>
+    <string name="da_monthly_label">Monthly DA</string>
+    <string name="da_annual_label">Annual DA</string>
+    <string name="da_total_emolument">Basic + DA (monthly)</string>
+    <string name="da_enter_hint">Enter monthly basic pay above. Result updates automatically.</string>
+    <string name="da_arrears_section">DA arrears calculation</string>
+    <string name="da_old_rate_label">Previous rate</string>
+    <string name="da_arrears_months">For how many months?</string>
+    <string name="da_arrears_result_title">Arrears result</string>
+    <string name="da_arrears_per_month">Arrears per month</string>
+    <string name="da_arrears_months_count">Months</string>
+    <string name="da_arrears_total">Total arrears</string>
+
+    <!-- Gratuity Calculator -->
+    <string name="gratuity_title">Gratuity</string>
+    <string name="gratuity_basic_label">Last drawn basic pay (monthly)</string>
+    <string name="gratuity_da_label">Current DA rate (%)</string>
+    <string name="gratuity_years_label">Completed years of service</string>
+    <string name="gratuity_months_label">Additional months (last year)</string>
+    <string name="gratuity_enter_hint">Enter basic pay and total years of service.</string>
+    <string name="gratuity_result_title">Retirement Gratuity</string>
+    <string name="gratuity_payable_label">Payable gratuity</string>
+    <string name="gratuity_da_amount">DA amount</string>
+    <string name="gratuity_emolument">Pay + DA</string>
+    <string name="gratuity_half_years">Six-monthly periods</string>
+    <string name="gratuity_type_label">Gratuity type</string>
+    <string name="gratuity_formula_label">Formula applied</string>
+    <string name="gratuity_raw">As per formula</string>
+
+    <!-- Pension Calculator -->
+    <string name="pension_title">Pension</string>
+    <string name="pension_basic_label">Last drawn basic pay (monthly)</string>
+    <string name="pension_da_label">Current DA rate (%)</string>
+    <string name="pension_comm_pct_label" formatted="false">Commutation % (max 40%)</string>
+    <string name="pension_age_label">Age at next birthday (retire at 58 → 59)</string>
+    <string name="pension_enter_hint">Enter the details above.</string>
+    <string name="pension_service_title">Service pension</string>
+    <string name="pension_service_total_monthly">Total monthly (pension + DA)</string>
+    <string name="pension_basic_pension_50">Basic pension (50%)</string>
+    <string name="pension_da_on_pension">DA (%1$s %%)</string>
+    <string name="pension_service_note">Basic pension = 50% of last drawn basic pay.</string>
+    <string name="pension_family_title">Family pension</string>
+    <string name="pension_family_enhanced_50">Enhanced family pension (50% + DR)</string>
+    <string name="pension_family_enhanced_note">Enhanced rate (50%) is payable for 7 years from death, or until the deceased would have turned 67 — whichever is earlier; then the normal 30% rate applies.</string>
+    <string name="pension_family_basic_30">Basic family pension (30%)</string>
+    <string name="pension_family_total">Total monthly</string>
+    <string name="pension_commutation_title">Pension Commutation</string>
+    <string name="pension_lump_sum_label">Lump sum amount</string>
+    <string name="pension_comm_pct_used">Commutation %</string>
+    <string name="pension_age_next_label">Age at next birthday</string>
+    <string name="pension_factor_label">Commutation factor</string>
+    <string name="pension_commuted_per_month">Commuted (per month)</string>
+    <string name="pension_reduced_pension">Reduced pension (basic)</string>
+    <string name="pension_reduced_total">Reduced total (pension + DA)</string>
+    <string name="pension_commutation_note">Commuted portion is restored after 15 years.</string>
+
+    <!-- GPF Calculator -->
+    <string name="gpf_title">GPF Interest</string>
+    <string name="gpf_opening_label">Opening balance (1 April)</string>
+    <string name="gpf_monthly_label">Monthly subscription</string>
+    <string name="gpf_rate_label">Interest rate</string>
+    <string name="gpf_enter_hint">Enter monthly subscription and interest rate.</string>
+    <string name="gpf_summary_title">GPF annual summary</string>
+    <string name="gpf_closing_label">Closing balance (31 March)</string>
+    <string name="gpf_total_contribution">Total subscription</string>
+    <string name="gpf_total_interest">Total interest</string>
+    <string name="gpf_rate_used">Interest rate</string>
+    <string name="gpf_note">GPF year runs April to March. Interest accrues monthly.</string>
+
+    <string name="gis_title">GIS — Group Insurance</string>
+    <string name="gis_years_help">Enter years served in each class from joining to retirement (0 if not applicable). The savings fund carries forward across promotions (Class 4 → Class 1).</string>
+    <string name="gis_class4_years">Years as Class IV / Group D (₹60/mo)</string>
+    <string name="gis_class3_years">Years as Class III / Group C (₹240/mo)</string>
+    <string name="gis_class2_years">Years as Class II / Group B (₹480/mo)</string>
+    <string name="gis_class1_years">Years as Class I / Group A (₹960/mo)</string>
+    <string name="gis_rate_label">Savings-fund interest (per year)</string>
+    <string name="gis_summary_title">GIS Savings Fund — joining to retirement</string>
+    <string name="gis_maturity_label">Savings Fund at retirement</string>
+    <string name="gis_total_years">Total service (years)</string>
+    <string name="gis_total_savings">Total savings contributed</string>
+    <string name="gis_total_interest">Total interest earned</string>
+    <string name="gis_cover_label">Insurance cover (highest class)</string>
+    <string name="gis_rate_used">Interest rate used</string>
+    <string name="gis_phase_title">Class-wise accumulation</string>
+    <string name="gis_phase_detail">%1$d years · monthly savings %2$s</string>
+    <string name="gis_phase_col_class">Class</string>
+    <string name="gis_phase_col_years">Years</string>
+    <string name="gis_phase_col_savings">Monthly savings (₹)</string>
+    <string name="gis_enter_hint">Enter years served in at least one class to project the savings fund.</string>
+    <string name="gis_note">Class rates (current GIS GR): Class I ₹960 / cover ₹9.6L, II ₹480 / ₹4.8L, III ₹240 / ₹2.4L, IV ₹60 / ₹60,000 — savings = 70 percent of subscription. Interest rate is editable; use the notified GIS savings-fund rate. On death in service the nominee also gets the full insurance cover of the current class. Verify the latest rates on mahakosh.maharashtra.gov.in.</string>
+    <string name="gpf_monthly_breakdown_title">Month by month</string>
+    <string name="gpf_row_detail">Open %1$s · Sub %2$s · Int %3$s</string>
+
+    <!-- Profile -->
+    <string name="profile_title">My Profile</string>
+    <string name="profile_anonymous">Anonymous user</string>
+    <string name="profile_no_dept">No department picked</string>
+    <string name="profile_email">Email</string>
+    <string name="profile_phone">Mobile number</string>
+    <string name="profile_uid">User ID</string>
+    <string name="profile_theme_title">Theme</string>
+    <string name="profile_theme_system">System</string>
+    <string name="profile_theme_light">Light</string>
+    <string name="profile_theme_dark">Dark</string>
+
+    <!-- Language picker -->
+    <string name="profile_language_title">Language</string>
+    <string name="profile_language_system">System</string>
+    <string name="profile_language_en">English</string>
+    <string name="profile_language_hi">हिंदी</string>
+    <string name="profile_language_mr">मराठी</string>
+
+    <string name="stub_topics">Topics list — coming soon</string>
+    <string name="stub_chat">AI Assistant — coming soon</string>
+    <string name="stub_websites">Useful websites — coming soon</string>
+    <string name="stub_bookmarks">Saved items — coming soon</string>
+</resources>

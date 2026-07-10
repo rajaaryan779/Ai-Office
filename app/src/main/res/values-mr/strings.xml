@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ai प्रशासन</string>
+    <string name="app_tagline">महाराष्ट्र कर्मचारी मार्गदर्शिका</string>
+
+    <string name="tab_dashboard">मुख्यपृष्ठ</string>
+    <string name="tab_topics">विषय</string>
+    <string name="tab_chat">AI सहाय्यक</string>
+    <string name="tab_websites">संकेतस्थळे</string>
+    <string name="tab_help">मदत</string>
+    <string name="tab_bookmarks">आवडते</string>
+
+    <string name="section_departments">महाराष्ट्र शासन विभाग</string>
+    <string name="section_notices">ताज्या सूचना / शासन निर्णय</string>
+    <string name="welcome_greeting">नमस्कार</string>
+    <string name="welcome_login_hint">वैयक्तिक माहितीसाठी कृपया लॉगिन करा</string>
+
+    <string name="search_title">शोध</string>
+    <string name="search_placeholder">विषय किंवा शा.नि. शोधा…</string>
+    <string name="search_hint">शोधण्यासाठी मराठीत किंवा इंग्रजीत शब्द लिहा.</string>
+    <string name="search_no_results">कोणताही निकाल सापडला नाही.</string>
+    <string name="search_results_count">%1$d विषयांत निकाल सापडले</string>
+    <string name="topics_title">विषय</string>
+    <string name="topics_empty">सध्या कोणतेही विषय उपलब्ध नाहीत.</string>
+    <string name="section_establishment_topics">आस्थापना विषयक</string>
+    <string name="pdf_count_suffix">शा.नि.</string>
+    <string name="dept_not_found">विभाग सापडला नाही</string>
+    <string name="topic_not_found">विषय सापडला नाही</string>
+    <string name="pdf_open_failed">PDF उघडण्यासाठी कोणतेही अ‍ॅप उपलब्ध नाही. कृपया PDF reader स्थापित करा.</string>
+
+    <string name="auth_login_title">लॉगिन करा</string>
+    <string name="auth_signup_title">नोंदणी करा</string>
+    <string name="auth_field_name">पूर्ण नाव</string>
+    <string name="auth_field_dept">विभाग</string>
+    <string name="auth_field_email">ईमेल</string>
+    <string name="auth_field_password">पासवर्ड (किमान ६ अक्षरे)</string>
+    <string name="auth_btn_login">लॉगिन करा</string>
+    <string name="auth_btn_signup">नोंदणी करा</string>
+    <string name="auth_no_account">खाते नाही?</string>
+    <string name="auth_have_account">खाते आहे?</string>
+    <string name="auth_switch_to_signup">नोंदणी करा</string>
+    <string name="auth_switch_to_login">लॉगिन करा</string>
+    <string name="auth_error_required">कृपया सर्व माहिती भरा.</string>
+    <string name="auth_error_signup_required">कृपया नाव व विभाग निवडा.</string>
+    <string name="auth_forgot_password">पासवर्ड विसरलात?</string>
+    <string name="auth_forgot_title">पासवर्ड रीसेट करा</string>
+    <string name="auth_forgot_body">तुमचा नोंदणीकृत ईमेल टाका. पासवर्ड रीसेट करण्यासाठी आम्ही तुम्हाला एक लिंक पाठवू.</string>
+    <string name="auth_forgot_send">लिंक पाठवा</string>
+    <string name="auth_forgot_sent_title">ईमेल पाठवला</string>
+    <string name="auth_forgot_sent_body">%1$s वर पासवर्ड रीसेट लिंक पाठवली आहे. कृपया तुमचा इनबॉक्स (आणि स्पॅम फोल्डर) तपासा.</string>
+    <string name="auth_field_phone">मोबाईल नंबर</string>
+    <string name="auth_register_hint">पहिल्यांदाच? आपले नाव व विभाग जोडा (फक्त नोंदणीसाठी).</string>
+    <string name="auth_btn_send_otp">OTP पाठवा</string>
+    <string name="auth_otp_title">OTP टाका</string>
+    <string name="auth_otp_sent">%1$s वर OTP पाठवला</string>
+    <string name="auth_field_otp">6 अंकी OTP</string>
+    <string name="auth_btn_verify">पडताळा व लॉगिन करा</string>
+    <string name="auth_resend_otp">OTP पुन्हा पाठवा</string>
+    <string name="auth_change_number">नंबर बदला</string>
+    <string name="auth_error_phone">कृपया योग्य 10 अंकी मोबाईल नंबर टाका.</string>
+    <string name="auth_error_otp">कृपया 6 अंकी OTP टाका.</string>
+    <string name="dept_picker_title">विभाग निवडा</string>
+    <string name="dept_pick_placeholder">विभाग निवडण्यासाठी इथे टॅप करा</string>
+    <string name="action_cancel">रद्द करा</string>
+    <string name="action_ok">ठीक आहे</string>
+    <string name="action_export_excel">Excel मध्ये डाउनलोड करा</string>
+    <string name="export_col_item">तपशील</string>
+    <string name="export_col_amount">रक्कम (₹)</string>
+    <string name="export_col_month">महिना</string>
+    <string name="export_col_opening">प्रारंभिक (₹)</string>
+    <string name="export_col_contribution">वर्गणी (₹)</string>
+    <string name="export_col_interest">व्याज (₹)</string>
+    <string name="export_col_closing">अखेरची (₹)</string>
+    <string name="action_logout">लॉगआउट</string>
+    <string name="logout_confirm_title">लॉगआउट करायचे आहे?</string>
+    <string name="logout_confirm_body">पुन्हा वापरण्यासाठी आपणास परत लॉगिन करावे लागेल.</string>
+    <string name="welcome_namaskar">नमस्कार, %1$s</string>
+
+    <string name="chat_title">AI सहाय्यक</string>
+    <string name="chat_input_placeholder">तुमचा प्रश्न इथे लिहा…</string>
+    <string name="chat_empty_title">शासकीय प्रश्न विचारा</string>
+    <string name="chat_empty_body">तुमच्या रजा, वेतन, GPF, NPS, बदली, पदोन्नती इत्यादी विषयांबद्दल मराठीत प्रश्न विचारा.</string>
+    <string name="chat_assistant_label">AI सहाय्यक</string>
+    <string name="chat_thinking">विचार करत आहे…</string>
+    <string name="chat_sources_title">🔗 संदर्भ शा.नि. (टॅप करा)</string>
+    <string name="chat_book_sources_title">📘 संदर्भ ग्रंथ (टॅप करा)</string>
+
+    <string name="websites_title">संकेतस्थळे</string>
+    <string name="websites_subtitle">आस्थापना विषयक उपयुक्त वेबसाइट्स</string>
+    <string name="bookmarks_title">आवडते</string>
+    <string name="bookmarks_empty_title">अद्याप काहीही जतन केलेले नाही</string>
+    <string name="bookmarks_empty_body">कोणत्याही शा.नि. किंवा AI उत्तरावरील ⭐ चिन्हावर टॅप करून ते इथे जतन करा.</string>
+    <string name="bookmark_added">आवडत्यांमध्ये जतन केले</string>
+    <string name="bookmark_removed">आवडत्यांमधून काढले</string>
+
+    <string name="topic_empty_title">या विषयासाठी अद्याप शा.नि. उपलब्ध नाहीत</string>
+    <string name="topic_empty_body">लवकरच पुढील अद्यतनात हे शा.नि. जोडले जातील.</string>
+
+    <string name="books_title">संदर्भ ग्रंथ</string>
+    <string name="books_subtitle">DAT महाकोषाची अधिकृत पुस्तिका, नियमपुस्तिका व मार्गदर्शक. टॅप करा — ब्राउझरमध्ये उघडतील.</string>
+    <string name="books_source_dat">स्रोत: DAT महाकोष</string>
+
+    <string name="help_title">सहकाऱ्यांची मदत</string>
+    <string name="help_tab_post">मदत मागवा</string>
+    <string name="help_tab_open">उघडे प्रश्न</string>
+    <string name="help_tab_mine">माझे प्रश्न</string>
+    <string name="help_post_intro">कोणत्याही शासकीय / आस्थापना विषयक अडचणीसाठी सहकाऱ्यांकडून मदत मागवा. तुमची विनंती सर्व लॉगिन केलेल्या अधिकाऱ्यांना दिसेल.</string>
+    <string name="help_field_topic">विषय (उदा. GPF, बदली, पदोन्नती)</string>
+    <string name="help_field_description">तपशीलवार वर्णन</string>
+    <string name="help_field_contact_method">तुमच्याशी संपर्क कसा करावा?</string>
+    <string name="help_field_phone">मोबाईल / WhatsApp क्रमांक</string>
+    <string name="help_field_email">ईमेल</string>
+    <string name="help_contact_phone">फोन</string>
+    <string name="help_contact_email">ईमेल</string>
+    <string name="help_post_button">विनंती पाठवा</string>
+    <string name="help_post_success">विनंती यशस्वीरीत्या पाठवली. \'माझे प्रश्न\' टॅबमध्ये पहा.</string>
+    <string name="help_open_empty">सध्या कोणतीही उघडी विनंती नाही.\n\'मदत मागवा\' टॅबमधून एक नवीन विनंती पाठवा.</string>
+    <string name="help_mine_empty">तुम्ही अद्याप कोणतीही विनंती पाठवलेली नाही.</string>
+    <string name="help_offer_button">मी मदत करतो</string>
+    <string name="help_offer_title">तुमचा प्रतिसाद द्या</string>
+    <string name="help_offer_response_hint">मदतीचा संक्षिप्त संदेश / सल्ला</string>
+    <string name="help_response_from">प्रतिसाद - %1$s</string>
+    <string name="help_contact_button">संपर्क</string>
+    <string name="help_mark_resolved">सोडवले</string>
+    <string name="help_delete">हटवा</string>
+    <string name="help_status_open">उघडे</string>
+    <string name="help_status_in_progress">सुरू</string>
+    <string name="help_status_resolved">सोडवले</string>
+
+    <string name="tax_title">आयकर कॅल्क्युलेटर</string>
+    <string name="tax_short">आयकर</string>
+    <string name="tax_fy_label">आर्थिक वर्ष</string>
+    <string name="tax_regime_label">कर पद्धत</string>
+    <string name="tax_regime_new">नवीन</string>
+    <string name="tax_regime_old">जुनी</string>
+    <string name="tax_gross_label">वार्षिक एकूण उत्पन्न (₹)</string>
+    <string name="tax_old_deductions_header">वजावटी (जुनी कर पद्धत साठी)</string>
+    <string name="tax_80c">८०C गुंतवणूक (PF, LIC, ELSS — कमाल ₹१,५०,०००)</string>
+    <string name="tax_80d">८०D आरोग्य विमा (कमाल ₹२५,०००–₹१,००,०००)</string>
+    <string name="tax_hra">HRA सूट</string>
+    <string name="tax_loan24b">गृहकर्ज व्याज २४(b) (कमाल ₹२,००,०००)</string>
+    <string name="tax_other">इतर वजावटी</string>
+    <string name="tax_enter_income_hint">वरील रकाण्यांत वार्षिक उत्पन्न भरा. परिणाम आपोआप दिसेल.</string>
+    <string name="tax_total_tax_label">एकूण कर देयता</string>
+    <string name="tax_monthly_tds">मासिक TDS अंदाजे: %1$s</string>
+    <string name="tax_total_deductions">एकूण वजावटी</string>
+    <string name="tax_taxable_income">करयोग्य उत्पन्न</string>
+    <string name="tax_base_tax">स्लॅबनुसार कर</string>
+    <string name="tax_rebate_87a">८७A सूट</string>
+    <string name="tax_cess">४% आरोग्य व शिक्षण उपकर</string>
+    <string name="tax_net_annual">हाती येणारे वार्षिक</string>
+    <string name="tax_net_monthly">हाती येणारे मासिक</string>
+    <string name="tax_effective_rate">प्रभावी कर दर</string>
+    <string name="tax_slab_breakdown_title">स्लॅबनुसार विभागणी</string>
+
+    <string name="payfix_title">वेतन निश्चिती</string>
+    <string name="payfix_short">वेतन निश्चिती</string>
+    <string name="payfix_cpc_choice_label">कोणत्या वेतन आयोगाची वेतन निश्चिती?</string>
+    <string name="payfix_scenario_label">परिस्थिती निवडा</string>
+    <string name="payfix_from_cpc_label">कोणत्या वेतन आयोगातून संक्रमण?</string>
+    <string name="payfix_level_label">पद / स्तर</string>
+    <string name="payfix_current_level_label">सध्याचा स्तर</string>
+    <string name="payfix_next_level_label">पुढील स्तर</string>
+    <string name="payfix_promo_option_label">वेतन निश्चिती दिनांक पर्याय</string>
+    <string name="payfix_target_level_label">७ व्या वेतन आयोगात बसवायचा स्तर</string>
+    <string name="payfix_current_basic_label">सध्याचे मूळ वेतन</string>
+    <string name="payfix_old_basic_label">जुन्या वेतन आयोगातील मूळ वेतन</string>
+    <string name="payfix_grade_pay_label">ग्रेड पे</string>
+    <string name="payfix_band_pay_label">पे बँड वेतन (Band Pay)</string>
+    <string name="payfix_new_grade_pay_label">नवीन ग्रेड पे (वरिष्ठ पद)</string>
+    <string name="payfix_increment_amt_label">तुमच्या वेतनश्रेणीतील वार्षिक वेतनवाढ (₹)</string>
+    <string name="payfix_new_scale_min_label">वरिष्ठ वेतनश्रेणी — किमान वेतन</string>
+    <string name="payfix_new_scale_incr_label">वरिष्ठ वेतनश्रेणी — वेतनवाढ</string>
+    <string name="payfix_enter_hint">वरील रकाण्यांत मूळ वेतन व पातळी निवडा. निकाल आपोआप दिसेल.</string>
+
+    <string name="dashboard_tools_section">उपयुक्त साधने</string>
+
+    <!-- DA Calculator -->
+    <string name="da_title">महागाई भत्ता (DA)</string>
+    <string name="da_basic_label">वार्षिक मूळ वेतन — मासिक</string>
+    <string name="da_basic_label_short">मूळ वेतन</string>
+    <string name="da_rate_label">सध्याचा DA दर (%) निवडा</string>
+    <string name="da_rate_pct">सध्याचा DA दर (%)</string>
+    <string name="da_monthly_label">मासिक DA</string>
+    <string name="da_annual_label">वार्षिक DA</string>
+    <string name="da_total_emolument">मूळ वेतन + DA (मासिक)</string>
+    <string name="da_enter_hint">वरील रकाण्यांत मासिक मूळ वेतन भरा. परिणाम आपोआप दिसेल.</string>
+    <string name="da_arrears_section">DA थकबाकी (Arrears) गणना</string>
+    <string name="da_old_rate_label">मागील दर</string>
+    <string name="da_arrears_months">किती महिन्यांची थकबाकी</string>
+    <string name="da_arrears_result_title">थकबाकी निकाल</string>
+    <string name="da_arrears_per_month">प्रति महिना थकबाकी</string>
+    <string name="da_arrears_months_count">महिने</string>
+    <string name="da_arrears_total">एकूण थकबाकी</string>
+
+    <!-- Gratuity Calculator -->
+    <string name="gratuity_title">उपदान (Gratuity)</string>
+    <string name="gratuity_basic_label">शेवटचे मूळ वेतन (मासिक)</string>
+    <string name="gratuity_da_label">सध्याचा DA दर (%)</string>
+    <string name="gratuity_years_label">पूर्ण सेवा वर्षे</string>
+    <string name="gratuity_months_label">अतिरिक्त महिने (शेवटचे वर्ष)</string>
+    <string name="gratuity_enter_hint">मूळ वेतन व सेवेची एकूण वर्षे भरा.</string>
+    <string name="gratuity_result_title">सेवानिवृत्ति उपदान</string>
+    <string name="gratuity_payable_label">मिळणारे एकूण उपदान</string>
+    <string name="gratuity_da_amount">DA रक्कम</string>
+    <string name="gratuity_emolument">वेतन + DA</string>
+    <string name="gratuity_half_years">सहामाही सेवा कालावधी</string>
+    <string name="gratuity_type_label">उपदान प्रकार</string>
+    <string name="gratuity_formula_label">लागू सूत्र</string>
+    <string name="gratuity_raw">सूत्रानुसार रक्कम</string>
+
+    <!-- Pension Calculator -->
+    <string name="pension_title">निवृत्तिवेतन</string>
+    <string name="pension_basic_label">शेवटचे मूळ वेतन (मासिक)</string>
+    <string name="pension_da_label">सध्याचा DA दर (%)</string>
+    <string name="pension_comm_pct_label" formatted="false">वेतन रूपांतर % (कमाल ४०%)</string>
+    <string name="pension_age_label">पुढील वाढदिवसाचे वय (५८ ला निवृत्ती → ५९)</string>
+    <string name="pension_enter_hint">वरील माहिती भरा.</string>
+    <string name="pension_service_title">सेवा निवृत्तिवेतन</string>
+    <string name="pension_service_total_monthly">एकूण मासिक (पेन्शन + DA)</string>
+    <string name="pension_basic_pension_50">मूळ पेन्शन (५०%)</string>
+    <string name="pension_da_on_pension">DA (%1$s %%)</string>
+    <string name="pension_service_note">मूळ पेन्शन = शेवटच्या मूळ वेतनाच्या ५०%.</string>
+    <string name="pension_family_title">कुटुंब निवृत्तिवेतन</string>
+    <string name="pension_family_enhanced_50">वाढीव कुटुंब निवृत्तिवेतन (५०% + DR)</string>
+    <string name="pension_family_enhanced_note">वाढीव दर (५०%) मृत्यूपासून ७ वर्षे, किंवा मृत व्यक्ती ६७ वर्षांची झाली असती त्या तारखेपर्यंत — यापैकी जे आधी असेल; त्यानंतर सामान्य ३०% दर लागू.</string>
+    <string name="pension_family_basic_30">मूळ कुटुंब पेन्शन (३०%)</string>
+    <string name="pension_family_total">एकूण मासिक</string>
+    <string name="pension_commutation_title">पेन्शन रूपांतर (Commutation)</string>
+    <string name="pension_lump_sum_label">एकमुस्त रक्कम</string>
+    <string name="pension_comm_pct_used">रूपांतर %</string>
+    <string name="pension_age_next_label">पुढील वाढदिवसाचे वय</string>
+    <string name="pension_factor_label">रूपांतर गुणक</string>
+    <string name="pension_commuted_per_month">रूपांतरित रक्कम (मासिक)</string>
+    <string name="pension_reduced_pension">घटलेले पेन्शन (मूळ)</string>
+    <string name="pension_reduced_total">घटलेले एकूण (पेन्शन + DA)</string>
+    <string name="pension_commutation_note">रूपांतरित भाग १५ वर्षांनंतर पुनर्स्थापित होतो.</string>
+
+    <!-- GPF Calculator -->
+    <string name="gpf_title">GPF व्याज</string>
+    <string name="gpf_opening_label">वर्षारंभ शिल्लक (१ एप्रिल)</string>
+    <string name="gpf_monthly_label">मासिक वर्गणी (अंशदान)</string>
+    <string name="gpf_rate_label">व्याज दर</string>
+    <string name="gpf_enter_hint">मासिक अंशदान व व्याज दर भरा.</string>
+    <string name="gpf_summary_title">GPF वार्षिक सारांश</string>
+    <string name="gpf_closing_label">वर्षाअखेर शिल्लक (३१ मार्च)</string>
+    <string name="gpf_total_contribution">एकूण अंशदान</string>
+    <string name="gpf_total_interest">एकूण व्याज</string>
+    <string name="gpf_rate_used">व्याज दर</string>
+    <string name="gpf_note">GPF वर्षारंभ एप्रिल पासून मार्च पर्यंत. व्याज मासिक जमा होते.</string>
+
+    <string name="gis_title">GIS — समूह विमा</string>
+    <string name="gis_years_help">रुजू झाल्यापासून निवृत्तीपर्यंत प्रत्येक वर्गात किती वर्षे सेवा केली ते भरा (लागू नसल्यास ०). पदोन्नतीनुसार बचत निधी पुढे चालू राहतो (वर्ग ४ → वर्ग १).</string>
+    <string name="gis_class4_years">वर्ग ४ / गट ड मधील वर्षे (₹६०/महिना)</string>
+    <string name="gis_class3_years">वर्ग ३ / गट क मधील वर्षे (₹२४०/महिना)</string>
+    <string name="gis_class2_years">वर्ग २ / गट ब मधील वर्षे (₹४८०/महिना)</string>
+    <string name="gis_class1_years">वर्ग १ / गट अ मधील वर्षे (₹९६०/महिना)</string>
+    <string name="gis_rate_label">बचत निधी व्याज दर (वार्षिक)</string>
+    <string name="gis_summary_title">GIS बचत निधी — रुजू ते निवृत्ती</string>
+    <string name="gis_maturity_label">निवृत्तीच्या वेळी बचत निधी</string>
+    <string name="gis_total_years">एकूण सेवा (वर्षे)</string>
+    <string name="gis_total_savings">एकूण बचत वर्गणी</string>
+    <string name="gis_total_interest">एकूण व्याज</string>
+    <string name="gis_cover_label">विमा रक्कम (सर्वोच्च वर्ग)</string>
+    <string name="gis_rate_used">वापरलेला व्याज दर</string>
+    <string name="gis_phase_title">वर्गनिहाय जमा रक्कम</string>
+    <string name="gis_phase_detail">%1$d वर्षे · मासिक बचत %2$s</string>
+    <string name="gis_phase_col_class">वर्ग</string>
+    <string name="gis_phase_col_years">वर्षे</string>
+    <string name="gis_phase_col_savings">मासिक बचत (₹)</string>
+    <string name="gis_enter_hint">बचत निधीचा अंदाज पाहण्यासाठी किमान एका वर्गातील सेवा-वर्षे भरा.</string>
+    <string name="gis_note">वर्गनिहाय दर (सध्याचा GIS शासन निर्णय): वर्ग १ ₹९६० / विमा ₹९.६ लाख, वर्ग २ ₹४८० / ₹४.८ लाख, वर्ग ३ ₹२४० / ₹२.४ लाख, वर्ग ४ ₹६० / ₹६०,०००. बचत = वर्गणीच्या ७० टक्के. व्याज दर बदलता येतो — अधिसूचित GIS बचत निधी दर वापरा. सेवेत मृत्यू झाल्यास वारसास सध्याच्या वर्गाची पूर्ण विमा रक्कमही मिळते. नवीनतम दर mahakosh.maharashtra.gov.in वर तपासा.</string>
+    <string name="gpf_monthly_breakdown_title">महिन्यानुसार</string>
+    <string name="gpf_row_detail">सुरुवात %1$s · अंशदान %2$s · व्याज %3$s</string>
+
+    <!-- Profile -->
+    <string name="profile_title">माझे प्रोफाइल</string>
+    <string name="profile_anonymous">अनामिक वापरकर्ता</string>
+    <string name="profile_no_dept">विभाग निवडलेला नाही</string>
+    <string name="profile_email">ईमेल</string>
+    <string name="profile_phone">मोबाईल नंबर</string>
+    <string name="profile_uid">वापरकर्ता क्रमांक</string>
+    <string name="profile_theme_title">थीम</string>
+    <string name="profile_theme_system">यंत्रणेनुसार</string>
+    <string name="profile_theme_light">हलकी</string>
+    <string name="profile_theme_dark">गडद</string>
+
+    <!-- Language picker -->
+    <string name="profile_language_title">भाषा</string>
+    <string name="profile_language_system">यंत्रणेनुसार</string>
+    <string name="profile_language_en">English</string>
+    <string name="profile_language_hi">हिंदी</string>
+    <string name="profile_language_mr">मराठी</string>
+
+    <string name="stub_topics">विषय यादी — पुढच्या टप्प्यात</string>
+    <string name="stub_chat">AI सहाय्यक — पुढच्या टप्प्यात</string>
+    <string name="stub_websites">उपयुक्त संकेतस्थळे — पुढच्या टप्प्यात</string>
+    <string name="stub_bookmarks">साठवलेले — पुढच्या टप्प्यात</string>
+</resources>

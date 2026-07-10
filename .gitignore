@@ -1,0 +1,51 @@
+# ───────────── Android / Gradle / IDE ─────────────
+*.iml
+.gradle/
+.kotlin/
+/.idea/
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+/app/release
+/app/debug
+
+# ───────────── Secrets — NEVER commit ─────────────
+local.properties
+*.jks
+*.keystore
+keystore/
+google-services.json
+# Firebase admin service-account key(s)
+*-adminsdk-*.json
+officer-diary-*.json
+# Centralized pipeline credentials (see scripts/secrets_local.example.py)
+scripts/secrets_local.py
+.env
+*.env
+
+# ───────────── Large data / content (not code) ─────────────
+Administration/
+GR_Downloads/
+_deleted_topics/
+OFFICER DIARY/
+scripts/tessdata/
+
+# ───────────── Generated / local artifacts ─────────────
+*.db
+*.apk
+*.aab
+*.xlsx
+# script run logs & scratch
+scripts/*.log
+scripts/*_out.log
+scripts/*_err.log
+scripts/ocr_pid.txt
+scripts/ocr_progress.log
+scripts/_captcha.jpg
+*.log
+
+# dev screenshots
+_screen.png
+screen_check.png

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Officer Diary — Dashboard Preview</title>
+<style>
+  :root{
+    --saffron:#FF8F1F; --on-saffron:#fff;
+    --blue:#0B3D91; --on-blue:#fff;
+    --green:#1B5E20; --surface:#FFFBF5; --ink:#1a1a1a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9eef5;font-family:"Segoe UI","Noto Sans Devanagari",system-ui,Arial,sans-serif;display:flex;justify-content:center;padding:24px;color:var(--ink)}
+  .phone{width:393px;background:var(--surface);border-radius:36px;overflow:hidden;box-shadow:0 12px 60px rgba(0,0,0,.25);position:relative}
+  /* status bar */
+  .status{background:var(--saffron);color:#fff;font-size:12px;display:flex;justify-content:space-between;padding:8px 22px 0}
+  /* top app bar */
+  .appbar{background:var(--saffron);color:#fff;padding:6px 16px 14px;display:flex;align-items:center;justify-content:space-between}
+  .appbar .title h1{margin:0;font-size:20px;font-weight:600}
+  .appbar .title p{margin:0;font-size:12px;opacity:.85}
+  .appbar .actions{display:flex;gap:6px}
+  .iconbtn{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.15);font-size:18px}
+  /* scroll body */
+  .body{padding:12px;display:flex;flex-direction:column;gap:10px;height:720px;overflow-y:auto}
+  /* welcome */
+  .welcome{background:var(--blue);color:#fff;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+  .avatar{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:22px}
+  .welcome h3{margin:0;font-size:16px;font-weight:600}
+  .welcome p{margin:2px 0 0;font-size:13px;opacity:.85}
+  /* shortcuts */
+  .shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .sc{background:#fff;border-radius:14px;padding:12px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .sc .ico{font-size:22px;color:var(--saffron)}
+  .sc .lbl{font-size:12px;margin-top:4px;font-weight:500}
+  /* notices */
+  .notices{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .notices h3{margin:0 0 8px;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600}
+  .notices h3 .ico{color:var(--saffron)}
+  .notice{display:flex;align-items:flex-start;gap:10px;padding:6px 0}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--saffron);margin-top:8px;flex-shrink:0}
+  .notice .t{font-size:14px}
+  .notice .d{font-size:12px;color:#777}
+  /* section heading */
+  .section{font-size:18px;font-weight:600;margin:6px 4px 0}
+  /* dept grid */
+  .deptgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .dept{aspect-ratio:0.95;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .dept .badge{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.55);display:grid;place-items:center;color:var(--blue);font-size:20px;margin-bottom:6px}
+  .dept .name{font-size:11px;line-height:1.2;font-weight:500;color:#1a1a1a}
+  /* bottom nav */
+  .bnav{position:sticky;bottom:0;background:#fff;border-top:1px solid #e7e7e7;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 0}
+  .bnav .item{text-align:center;font-size:11px;color:#666}
+  .bnav .item.active{color:var(--saffron);font-weight:600}
+  .bnav .item .ico{font-size:20px;display:block;margin-bottom:2px}
+  /* tile palette */
+  .t0{background:#FFE0B2}.t1{background:#BBDEFB}.t2{background:#C8E6C9}.t3{background:#F8BBD0}
+  .t4{background:#D1C4E9}.t5{background:#FFF9C4}.t6{background:#B2DFDB}.t7{background:#FFCCBC}
+  .t8{background:#D7CCC8}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>📶 🔋</span></div>
+  <div class="appbar">
+    <div class="title">
+      <h1>अधिकारी डायरी</h1>
+      <p>महाराष्ट्र शासन कर्मचारी मार्गदर्शिका</p>
+    </div>
+    <div class="actions">
+      <div class="iconbtn">🔔</div>
+      <div class="iconbtn">👤</div>
+    </div>
+  </div>
+  <div class="body">
+    <!-- welcome -->
+    <div class="welcome">
+      <div class="avatar">👤</div>
+      <div>
+        <h3>नमस्कार</h3>
+        <p>वैयक्तिक माहितीसाठी कृपया लॉगिन करा</p>
+      </div>
+    </div>
+    <!-- shortcuts -->
+    <div class="shortcuts">
+      <div class="sc"><div class="ico">🤖</div><div class="lbl">AI सहाय्यक</div></div>
+      <div class="sc"><div class="ico">🔍</div><div class="lbl">शोध</div></div>
+      <div class="sc"><div class="ico">🕒</div><div class="lbl">अलीकडे पाहिलेले</div></div>
+      <div class="sc"><div class="ico">⭐</div><div class="lbl">आवडते</div></div>
+    </div>
+    <!-- notices -->
+    <div class="notices">
+      <h3><span class="ico">📢</span> ताज्या सूचना / शासन निर्णय</h3>
+      <div class="notice"><div class="dot"></div><div><div class="t">७ वा वेतन आयोग – नवीन शासन निर्णय</div><div class="d">०५ जून २०२६</div></div></div>
+      <div class="notice"><div class="dot"></div><div><div class="t">बाल संगोपन रजा – सुधारित मार्गदर्शक तत्त्वे</div><div class="d">०१ जून २०२६</div></div></div>
+      <div class="notice"><div class="dot"></div><div><div class="t">GPF व्याज दर – त्रैमासिक अद्यतन</div><div class="d">२८ मे २०२६</div></div></div>
+    </div>
+    <div class="section">महाराष्ट्र शासन विभाग</div>
+    <!-- dept grid -->
+    <div class="deptgrid" id="grid"></div>
+  </div>
+  <div class="bnav">
+    <div class="item active"><span class="ico">🏠</span>मुख्यपृष्ठ</div>
+    <div class="item"><span class="ico">📂</span>विषय</div>
+    <div class="item"><span class="ico">🤖</span>AI सहाय्यक</div>
+    <div class="item"><span class="ico">🌐</span>संकेतस्थळे</div>
+    <div class="item"><span class="ico">⭐</span>आवडते</div>
+  </div>
+</div>
+<script>
+const depts = [
+  ["सामान्य प्रशासन विभाग","🏛"],["गृह विभाग","🛡"],["वित्त विभाग","💰"],["नियोजन विभाग","📘"],
+  ["महसूल विभाग","🏞"],["वने विभाग","🌲"],["ग्रामविकास विभाग","🏠"],["पंचायत राज विभाग","👥"],
+  ["नगर विकास विभाग","🏙"],["सार्वजनिक बांधकाम विभाग","🛠"],["जलसंपदा विभाग","💧"],["पाणीपुरवठा व स्वच्छता","🚰"],
+  ["कृषी विभाग","🌾"],["पशुसंवर्धन, दुग्ध व मत्स्यविकास","🐄"],["सहकार, पणन व वस्त्रोद्योग","🤝"],["उद्योग विभाग","🏭"],
+  ["ऊर्जा विभाग","⚡"],["कामगार विभाग","🧰"],["शालेय शिक्षण व क्रीडा","🏏"],["उच्च व तंत्र शिक्षण","🎓"],
+  ["वैद्यकीय शिक्षण व औषधी","⚕"],["सार्वजनिक आरोग्य विभाग","🏥"],["महिला व बाल विकास","👶"],["सामाजिक न्याय व विशेष सहाय्य","⚖"],
+  ["आदिवासी विकास विभाग","🪶"],["इतर मागास बहुजन कल्याण","🤲"],["अल्पसंख्याक विकास विभाग","🌍"],["पर्यटन विभाग","🗺"],
+  ["सांस्कृतिक कार्य विभाग","🎭"],["पर्यावरण व वातावरणीय बदल","🌳"],["परिवहन व बंदरे विभाग","⛴"],["अन्न, नागरी पुरवठा","🍱"],
+  ["विधि व न्याय विभाग","🏛"],["कौशल्य, रोजगार व उद्योजकता","🎯"],["माहिती व जनसंपर्क","📣"],["मराठी भाषा विभाग","अ"]
+];
+const g = document.getElementById("grid");
+depts.forEach((d,i)=>{
+  const tile=document.createElement("div");
+  tile.className="dept t"+(i%9);
+  tile.innerHTML=`<div class="badge">${d[1]}</div><div class="name">${d[0]}</div>`;
+  g.appendChild(tile);
+});
+</script>
+</body>
+</html>
