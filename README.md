@@ -15,7 +15,7 @@ AI assistant that answers service-rule questions grounded in the GR text.
 - **Calculators** — Pay Fixation, Income Tax, DA, Gratuity, Pension, GPF, GIS,
   with XLSX export.
 - **AI assistant** — TF-IDF retrieval over GR names/keywords/text (Marathi-aware
-  tokenizer with Devanagari-digit and ordinal normalization) feeding Gemini.
+  tokenizer with Devanagari-digit and ordinal normalization) feeding NVIDIA Nemotron 3 Ultra.
 - **Help board** — peer help-requests via Firestore.
 - **Bookmarks, search, reference books, department websites.**
 
@@ -24,7 +24,7 @@ AI assistant that answers service-rule questions grounded in the GR text.
 - Kotlin + Jetpack Compose (Material 3), Navigation Compose
 - Firebase Auth + Firestore
 - Cloudflare R2 for GR PDF/text hosting
-- Gemini API (via OkHttp) for the assistant
+- NVIDIA Nemotron 3 Ultra (via OkHttp, OpenAI-compatible API) for the assistant
 - `minSdk 24`, `targetSdk 35`, `applicationId com.officerdiary`
 
 ## Project layout
@@ -39,6 +39,8 @@ docs/           Firestore rules, sharing/distribution notes
 
 1. Create `local.properties` (git-ignored) with:
    ```properties
+   NVIDIA_API_KEY=your-key
+   # only needed for the scripts/ocr_scanned_grs.py content pipeline tool:
    GEMINI_API_KEY=your-key
    # release signing (optional):
    RELEASE_STORE_FILE=keystore/your-release.jks

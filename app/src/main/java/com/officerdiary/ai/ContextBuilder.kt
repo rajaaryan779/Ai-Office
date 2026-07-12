@@ -27,7 +27,24 @@ data class GrHit(
     val score: Int,
 )
 
+/** A GR whose actual text we fetched — the only thing the AI is allowed to answer from. */
+data class GrSource(
+    val hit: GrHit,
+    val text: String,
+) {
+    val gr: RemoteGr get() = hit.entry.gr
+}
+
 object ContextBuilder {
+
+    /**
+     * The top GR is treated as *the* answer source when it outscores the runner-up by
+     * this factor — i.e. the question named a specific GR/topic, so anything else is noise.
+     */
+    private const val DOMINANCE_RATIO = 1.4
+
+    /** Nemotron 3 Ultra has a 1M-token window, so a GR can go in whole rather than clipped. */
+    private const val GR_TEXT_BUDGET = 40_000
 
     private val STOPWORDS_MR = setOf(
         "व", "आणि", "किंवा", "तर", "आहे", "आहेत", "नाही", "मला", "तुला", "त्याला",
@@ -126,6 +143,47 @@ object ContextBuilder {
             .take(maxBooks)
     }
 
+    /**
+     * Narrows the fetched GRs down to the ones the answer must come from.
+     *
+     * When the best match clearly outranks the next one, the question is about that ONE GR —
+     * return only it, so the model reads inside that GR and answers from nothing else.
+     * When the scores are close we can't tell which GR the user meant, so a few stay in.
+     */
+    fun focusSources(sources: List<GrSource>, maxAmbiguous: Int = 3): List<GrSource> {
+        if (sources.size <= 1) return sources
+        val ranked = sources.sortedByDescending { it.hit.score }
+        val top = ranked[0].hit.score
+        val next = ranked[1].hit.score
+        return if (next <= 0 || top >= next * DOMINANCE_RATIO) listOf(ranked[0])
+               else ranked.take(maxAmbiguous)
+    }
+
+    /**
+     * Context for a question that maps to GR(s) whose text we have: ONLY that text.
+     * No topic map, no other GR names, no reference books — nothing the model could
+     * answer from instead of the GR itself.
+     */
+    fun buildGrTextSnippet(sources: List<GrSource>): String = buildString {
+        append(
+            if (sources.size == 1)
+                "खालील एकाच शासन निर्णयाचा (GR) प्रत्यक्ष मजकूर दिला आहे. हाच तुमचा एकमेव स्रोत आहे —\n" +
+                "याच मजकुरात प्रश्नाचे उत्तर शोधा आणि त्यातूनच उत्तर द्या.\n\n"
+            else
+                "खालील शासन निर्णयांचा (GR) प्रत्यक्ष मजकूर दिला आहे. हेच तुमचे एकमेव स्रोत आहेत —\n" +
+                "याच मजकुरात प्रश्नाचे उत्तर शोधा आणि त्यातूनच उत्तर द्या.\n\n"
+        )
+        sources.forEach { s ->
+            append("════ 【GR: ").append(s.gr.name).append("】 ════\n")
+            append(s.text.take(GR_TEXT_BUDGET)).append('\n')
+            append("════════════════════════════════════════════\n\n")
+        }
+        append(
+            "(उत्तर वरील मजकुरातच असले पाहिजे. या मजकुरात उत्तर नसेल, तर फक्त एवढेच सांगा: " +
+            "\"या प्रश्नाचे नेमके उत्तर उपलब्ध GR मजकुरात आढळले नाही.\" — स्वतःहून कोणतीही माहिती जोडू नका.)"
+        )
+    }
+
     /** A compact map of EVERY topic available in the app — grounds the AI on its scope. */
     fun buildTopicsOverview(topicNames: List<String>): String {
         if (topicNames.isEmpty()) return ""
@@ -151,16 +209,24 @@ object ContextBuilder {
         }
         // Actual GR text (the most important context) — answer FROM this.
         if (grTexts.isNotEmpty()) {
-            sb.append("════ संबंधित GR चा प्रत्यक्ष मजकूर (याच आधारे उत्तर द्या) ════\n")
+            sb.append("════ संबंधित GR चा प्रत्यक्ष मजकूर (याच मजकुरातूनच उत्तर द्या) ════\n")
             grTexts.forEach { (gr, text) ->
                 sb.append("\n【GR: ").append(gr.name).append("】\n")
-                sb.append(text.take(4000)).append('\n')
+                sb.append(text.take(6000)).append('\n')
             }
-            sb.append("════════════════════════════════════════════\n\n")
+            sb.append("════════════════════════════════════════════\n")
+            sb.append("(वरील मजकुरात उत्तर असेल तरच द्या; नसेल तर 'उपलब्ध GR मजकुरात आढळले नाही' सांगा.)\n\n")
         }
         if (topicHits.isEmpty() && bookHits.isEmpty() && grHits.isEmpty()) {
-            sb.append("(या प्रश्नाशी थेट जुळणारा विशिष्ट शा.नि. कीवर्डने सापडला नाही — वरील विषयांच्या यादीतून सर्वात योग्य विषय निवडून मार्गदर्शन करा.)")
+            sb.append("या प्रश्नाशी संबंधित कोणताही GR अ‍ॅपमध्ये सापडला नाही. ")
+            sb.append("कृपया वापरकर्त्याला फक्त एवढेच सांगा: \"हा विषय / प्रश्न सध्या अ‍ॅपमध्ये उपलब्ध नाही.\" ")
+            sb.append("स्वतःहून कोणतेही सामान्य उत्तर, सल्ला किंवा माहिती देऊ नका.")
             return sb.toString()
+        }
+        // GR names matched but their full text isn't loaded — do NOT let the model improvise.
+        if (grTexts.isEmpty()) {
+            sb.append("(टीप: वरील प्रश्नाशी संबंधित GR चा प्रत्यक्ष मजकूर उपलब्ध नाही. ")
+            sb.append("स्वतः तपशील तयार करू नका — खाली दिलेले संबंधित GR उघडून पाहण्यास सुचवा.)\n\n")
         }
         // GR-level matches grouped by topic — the actual content "inside" each topic.
         if (grHits.isNotEmpty()) {

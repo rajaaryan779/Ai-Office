@@ -11,7 +11,7 @@ val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
-val geminiKey: String = localProps.getProperty("GEMINI_API_KEY", "")
+val nvidiaKey: String = localProps.getProperty("NVIDIA_API_KEY", "")
 val releaseStoreFile: String? = localProps.getProperty("RELEASE_STORE_FILE")
 val releaseStorePassword: String? = localProps.getProperty("RELEASE_STORE_PASSWORD")
 val releaseKeyAlias: String? = localProps.getProperty("RELEASE_KEY_ALIAS")
@@ -31,7 +31,7 @@ android {
         vectorDrawables { useSupportLibrary = true }
         // Marathi-only UI: default resources are Marathi; no locale qualifiers.
 
-        buildConfigField("String", "GEMINI_API_KEY", "\"$geminiKey\"")
+        buildConfigField("String", "NVIDIA_API_KEY", "\"$nvidiaKey\"")
     }
 
     buildFeatures {

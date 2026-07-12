@@ -49,3 +49,7 @@ scripts/_captcha.jpg
 # dev screenshots
 _screen.png
 screen_check.png
+
+# Python bytecode cache
+__pycache__/
+*.pyc

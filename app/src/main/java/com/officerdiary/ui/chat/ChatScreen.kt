@@ -60,8 +60,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.officerdiary.R
 import com.officerdiary.ai.ContextBuilder
-import com.officerdiary.ai.GeminiRepository
-import com.officerdiary.ai.GeminiResult
+import com.officerdiary.ai.GrSource
+import com.officerdiary.ai.NemotronRepository
+import com.officerdiary.ai.NemotronResult
 import com.officerdiary.data.Book
 import com.officerdiary.bookmarks.Bookmark
 import com.officerdiary.bookmarks.BookmarkRepository
@@ -119,29 +120,48 @@ fun ChatScreen() {
         messages += ChatItem.Pending(pendingId)
         scope.launch {
             val allGrs = GrRepository.getAllGrs(context)
-            val topicNames = GrRepository.getCachedTopics().map { it.labelMr }
             val grHits = ContextBuilder.pickTopGrs(allGrs, q, maxGrs = 15)
-            // Pull the ACTUAL text of the top GRs that have it, so the AI answers from content.
-            val grTexts = grHits.map { it.entry.gr }
-                .filter { it.hasText }
-                .take(3)
-                .mapNotNull { gr -> GrTextRepository.fetch(gr)?.let { gr to it } }
-            val hits = ContextBuilder.pickTopHits(context, q)
-            val bookHits = ContextBuilder.pickTopBooks(context, q)
-            val snippet = ContextBuilder.buildContextSnippet(hits, bookHits, grHits, topicNames, grTexts)
-            val result = GeminiRepository.ask(q, snippet)
+
+            // Pull the ACTUAL text of the strongest candidates, best-scoring first.
+            val fetched = grHits
+                .filter { it.entry.gr.hasText }
+                .take(5)
+                .mapNotNull { hit -> GrTextRepository.fetch(hit.entry.gr)?.let { GrSource(hit, it) } }
+
+            // A specific question resolves to one GR: read inside it and answer from it alone.
+            // Only when the top scores are too close do several GRs stay in the context.
+            val focus = ContextBuilder.focusSources(fetched)
+
+            val snippet: String
+            val citedGrs: List<RemoteGr>
+            val citedBooks: List<Book>
+            if (focus.isNotEmpty()) {
+                snippet = ContextBuilder.buildGrTextSnippet(focus)
+                // Cite exactly the GR(s) the answer came from — not merely the top-scoring names.
+                citedGrs = focus.map { it.gr }.distinctBy { it.storagePath }
+                citedBooks = emptyList()
+            } else {
+                // No GR text to read. Fall back to the topic/GR map so the reply can point at the
+                // right GR to open, rather than inventing an answer without a source.
+                val topicNames = GrRepository.getCachedTopics().map { it.labelMr }
+                val hits = ContextBuilder.pickTopHits(context, q)
+                val bookHits = ContextBuilder.pickTopBooks(context, q)
+                snippet = ContextBuilder.buildContextSnippet(hits, bookHits, grHits, topicNames)
+                citedGrs = grHits.map { it.entry.gr }.distinctBy { it.storagePath }.take(3)
+                citedBooks = bookHits.map { it.book }.take(2)
+            }
+
+            val result = NemotronRepository.ask(q, snippet)
             val idx = messages.indexOfFirst { it.id == pendingId }
             if (idx >= 0) {
                 messages[idx] = when (result) {
-                    is GeminiResult.Success -> ChatItem.AssistantMessage(
+                    is NemotronResult.Success -> ChatItem.AssistantMessage(
                         id = pendingId,
                         text = result.text,
-                        citations = grHits.map { it.entry.gr }
-                            .distinctBy { it.storagePath }
-                            .take(3),
-                        bookCitations = bookHits.map { it.book }.take(2),
+                        citations = citedGrs,
+                        bookCitations = citedBooks,
                     )
-                    is GeminiResult.Failure -> ChatItem.Error(pendingId, result.messageMr)
+                    is NemotronResult.Failure -> ChatItem.Error(pendingId, result.messageMr)
                 }
             }
         }

@@ -84,14 +84,14 @@ fun PrivacyPolicyScreen(navController: NavController) {
             ) }
 
             item { PolicySection("AI Assistant · AI सहाय्यक",
-                "The in-app AI assistant uses Google Gemini API to answer your questions. Your queries are sent to Google's servers for processing. Please do not share sensitive personal or confidential information in the chat.\n\n" +
+                "The in-app AI assistant uses the NVIDIA Nemotron 3 Ultra API to answer your questions. Your queries are sent to NVIDIA's servers for processing. Please do not share sensitive personal or confidential information in the chat.\n\n" +
                 "Chat history is stored locally on your device only and is not sent to our servers."
             ) }
 
             item { PolicySection("Third-Party Services · तृतीय-पक्ष सेवा",
                 "This app uses the following third-party services:\n" +
                 "• Google Firebase (Authentication, Firestore) — google.com/firebase\n" +
-                "• Google Gemini API (AI responses) — ai.google.dev\n" +
+                "• NVIDIA Nemotron 3 Ultra API (AI responses) — build.nvidia.com\n" +
                 "• Cloudflare R2 (PDF storage) — cloudflare.com\n\n" +
                 "Each service has its own privacy policy. We recommend reviewing them."
             ) }
