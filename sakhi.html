@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakhi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+<style>
+  :root{
+    --bg: #F2FBF9;
+    --panel: #FFFFFF;
+    --panel-2: #E6F3F7;
+    --line: #BFE3DD;
+    --text: #143A3D;
+    --muted: #5C8B8A;
+    --gold: #2E9E8F;
+    --pink: #D6427B;
+    --teal: #1D7A9C;
+    --pink-bg: rgba(214,66,123,0.10);
+    --gold-bg: rgba(46,158,143,0.12);
+    --teal-bg: rgba(29,122,156,0.10);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans Devanagari', 'Inter', -apple-system, Roboto, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  h1,h2,h3{ font-family:'Fraunces', 'Noto Sans Devanagari', Georgia, serif; }
+  .app{ max-width: 1080px; margin: 0 auto; padding: 26px 18px 70px; }
+
+  header{ margin-bottom: 18px; display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+  .eyebrow{
+    font-family:'IBM Plex Mono'; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color: var(--muted); display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow .dot{ width:6px; height:6px; border-radius:50%; background: var(--gold); box-shadow:0 0 8px var(--gold); }
+  h1{ font-size: clamp(28px, 5vw, 40px); font-weight:700; margin-top:6px; letter-spacing:-0.01em; }
+  h1 span{ color: var(--pink); }
+  .sub{ color: var(--muted); font-size:14px; max-width:62ch; margin-top:8px; line-height:1.6; }
+
+  .lang-switch{ display:flex; gap:8px; flex-shrink:0; }
+  .lang-btn{
+    font-family:'IBM Plex Mono'; font-size:12px; padding:8px 14px; border-radius:999px;
+    border:1px solid var(--line); background: var(--panel); color: var(--muted); cursor:pointer;
+  }
+  .lang-btn.active{ background: var(--pink); color:#fff; border-color: var(--pink); }
+
+  /* 3D Tabs */
+  .tabs-wrap{ perspective: 900px; margin-top:26px; }
+  .tabs{ display:flex; gap:10px; overflow-x:auto; padding: 6px 4px 14px; }
+  .tab{
+    font-family:'IBM Plex Mono'; font-size:12px; white-space:nowrap; flex-shrink:0;
+    padding: 11px 16px; border-radius: 11px; cursor:pointer; color: var(--muted);
+    background: var(--panel); border:1px solid var(--line);
+    box-shadow: 0 5px 0 var(--line), 0 6px 10px rgba(20,58,61,0.08);
+    transform: translateY(0) rotateX(0deg);
+    transition: transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease;
+    transform-style: preserve-3d;
+  }
+  .tab:hover{ transform: translateY(-3px) rotateX(6deg); box-shadow: 0 8px 0 var(--line), 0 14px 18px rgba(20,58,61,0.12); }
+  .tab.active{
+    background: var(--pink); color:#fff; border-color: var(--pink);
+    transform: translateY(3px) rotateX(-4deg);
+    box-shadow: 0 2px 0 #a8285c, 0 3px 6px rgba(214,66,123,0.3);
+  }
+
+  .content{ margin-top:8px; }
+  .card{
+    background: var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:20px; margin-bottom:16px;
+  }
+  .card h2{ font-size:19px; font-weight:600; margin-bottom:4px; }
+  .card .meta{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--muted); margin-bottom:14px; }
+  ul.bullets{ list-style:none; }
+  ul.bullets li{
+    padding: 9px 0; border-bottom:1px dashed var(--line); font-size:13.5px; line-height:1.6;
+    display:flex; gap:10px;
+  }
+  ul.bullets li:last-child{ border-bottom:none; }
+  ul.bullets li::before{ content:"—"; color: var(--pink); flex-shrink:0; }
+
+  .grid2{ display:grid; grid-template-columns:1fr; gap:16px; }
+  @media(min-width:700px){ .grid2{ grid-template-columns:1fr 1fr; } }
+
+  .helpline-box{
+    background: var(--teal-bg); border:1px solid rgba(29,122,156,0.35); border-radius:12px;
+    padding:16px; margin-top:6px;
+  }
+  .helpline-box h3{ font-size:13px; color: var(--teal); margin-bottom:10px; font-family:'IBM Plex Mono'; text-transform:uppercase; letter-spacing:.05em; }
+  .helpline-row{ display:flex; justify-content:space-between; font-size:13px; padding:6px 0; border-bottom:1px dashed rgba(29,122,156,0.2); }
+  .helpline-row:last-child{ border-bottom:none; }
+  .helpline-row .num{ font-family:'IBM Plex Mono'; color:var(--teal); font-weight:600; }
+  .helpline-note{ font-size:10.5px; color:var(--muted); margin-top:10px; font-family:'IBM Plex Mono'; line-height:1.6; }
+
+  .selector-row{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+  .select-group{ flex:1; min-width:150px; }
+  .select-group label{ font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; display:block; margin-bottom:6px; }
+  select{
+    width:100%; background: var(--panel-2); border:1px solid var(--line); color:var(--text);
+    padding:9px 10px; border-radius:9px; font-family:'Noto Sans Devanagari','Inter'; font-size:13px;
+  }
+
+  .look-card{
+    background: linear-gradient(135deg, var(--teal-bg), var(--gold-bg), var(--pink-bg));
+    border:1px solid var(--pink); border-radius:14px; padding:20px; margin-top:6px;
+  }
+  .look-card h3{ font-family:'Fraunces'; font-size:17px; margin-bottom:12px; }
+  .look-item{ display:flex; justify-content:space-between; font-size:13px; padding:7px 0; border-bottom:1px dashed rgba(20,58,61,0.15); }
+  .look-item:last-child{ border-bottom:none; }
+  .look-item .tag{ font-family:'IBM Plex Mono'; font-size:10px; color:var(--muted); text-transform:uppercase; }
+
+  .fest-grid{ display:grid; grid-template-columns:1fr; gap:14px; }
+  @media(min-width:700px){ .fest-grid{ grid-template-columns:1fr 1fr; } }
+  .fest-card{ background: var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .fest-card h3{ font-size:15px; color: var(--teal); margin-bottom:8px; }
+  .fest-row{ font-size:12.5px; padding:4px 0; color: var(--text); }
+  .fest-row b{ color: var(--muted); font-weight:500; }
+
+  .doc-item{
+    display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:13.5px;
+  }
+  .doc-item input{ width:16px; height:16px; accent-color: var(--pink); }
+  .doc-item.checked span{ color: var(--muted); text-decoration:line-through; }
+
+  .acc-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:16px; }
+  @media(min-width:600px){ .acc-grid{ grid-template-columns: repeat(4, 1fr); } }
+  .acc-card{ perspective: 700px; height:160px; cursor:pointer; }
+  .acc-inner{
+    position:relative; width:100%; height:100%; transform-style: preserve-3d;
+    transition: transform .15s ease-out;
+  }
+  .acc-face{
+    position:absolute; inset:0; border-radius:14px; backface-visibility:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    padding:10px; border:1px solid var(--line);
+  }
+  .acc-front{ background: var(--panel-2); }
+  .acc-back{ background: var(--teal); color:#fff; transform: rotateY(180deg); justify-content:flex-start; padding-top:14px; gap:2px; }
+  .acc-icon{ font-size:34px; margin-bottom:6px; }
+  .acc-name{ font-family:'Fraunces','Noto Sans Devanagari'; font-size:13px; font-weight:600; }
+  .acc-hint{ font-family:'IBM Plex Mono'; font-size:9.5px; color:var(--muted); margin-top:4px; }
+  .acc-back .acc-name{ margin-bottom:4px; }
+  .acc-detail{ font-size:10px; line-height:1.4; text-align:left; width:100%; }
+  .acc-detail b{ opacity:.85; }
+
+  .upload-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .upload-row input[type="file"]{ font-family:'IBM Plex Mono'; font-size:11.5px; color: var(--muted); }
+  .analyze-btn{
+    font-family:'Fraunces'; font-weight:600; font-size:13px; background: var(--teal); color:#fff;
+    border:none; padding:9px 16px; border-radius:9px; cursor:pointer;
+  }
+  .analyze-btn:disabled{ opacity:.45; cursor:default; }
+  .photo-preview{ max-width:160px; border-radius:12px; margin-bottom:10px; display:block; border:1px solid var(--line); }
+  .analyze-status{ font-family:'IBM Plex Mono'; font-size:11.5px; color: var(--muted); margin-bottom:10px; }
+  .report-features{ font-size:13.5px; font-style:italic; color: var(--muted); margin-bottom:14px; }
+
+  .law-list{ display:flex; flex-direction:column; gap:10px; }
+  .law-item{ border-left:3px solid var(--pink); padding-left:12px; }
+  .law-title{ font-size:13.5px; font-weight:600; margin-bottom:2px; }
+  .law-desc{ font-size:12.5px; color: var(--muted); line-height:1.5; }
+
+  footer{
+    max-width:1080px; margin: 30px auto 0; color: var(--muted); font-size:11.5px;
+    font-family:'IBM Plex Mono'; line-height:1.7; border-top:1px solid var(--line); padding:16px 18px 0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <div class="eyebrow"><span class="dot"></span><span id="eyebrowText">DEMO</span></div>
+      <h1>Sakhi <span id="taglineSpan">— साथी</span></h1>
+      <p class="sub" id="subText"></p>
+    </div>
+    <div class="lang-switch">
+      <button class="lang-btn" data-lang="mr" onclick="setLang('mr')">मराठी</button>
+      <button class="lang-btn" data-lang="hi" onclick="setLang('hi')">हिंदी</button>
+      <button class="lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+    </div>
+  </header>
+
+  <div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
+  <div class="content" id="content"></div>
+
+  <footer id="footerText"></footer>
+</div>
+
+<script>
+let currentLang = 'mr';
+let currentTab = 'health';
+
+const TABS_ORDER = ['health','suraksha','education','career','style','festivals','documents','problems','business'];
+
+const TR = {
+  mr: {
+    eyebrow: "डेमो — नमुना माहिती",
+    tagline: "— साथी",
+    sub: "आरोग्य, सुरक्षा, शिक्षण, करिअर, स्टाईल, सण, कागदपत्रे, रोजच्या समस्या आणि घरगुती व्यवसाय — सर्व एका ठिकाणी.",
+    footer: "येथील माहिती सामान्य मार्गदर्शनासाठी आहे — वैद्यकीय, कायदेशीर किंवा आर्थिक सल्ला नाही. सुरक्षा हेल्पलाइन क्रमांक भारतभर लागू आहेत; आणीबाणीत वापरण्यापूर्वी स्थानिक पातळीवर खात्री करा.",
+    tabLabels: {health:'🩺 आरोग्य', suraksha:'🛡 सुरक्षा', education:'📚 शिक्षण', career:'💼 करिअर', style:'💄 स्टाईल', festivals:'🎉 सण', documents:'📄 कागदपत्रे', problems:'🧩 समस्या व उपाय', business:'🏠 घरगुती व्यवसाय'},
+    sectionTitles: {health:'आरोग्य तपासणी यादी', education:'शिक्षणाचा मार्ग', career:'करिअर पर्याय', problems:'सामान्य समस्या व उपाय', business:'घरगुती व्यवसाय कल्पना', suraksha:'सुरक्षा — मूलभूत गोष्टी', documents:'वैयक्तिक कागदपत्रांची यादी', law:'महिला सुरक्षा कायदे — सोप्या भाषेत', accHead:'ॲक्सेसरीज', accSub:'चिन्हावर स्पर्श करा — टिल्ट होईल, पुन्हा टॅप करा — तपशील दिसतील', uploadHead:'तुमचा फोटो अपलोड करा — खरा स्टाईल रिपोर्ट मिळवा', uploadSub:'फोटो थेट Claude कडे विश्लेषणासाठी पाठवला जातो — या ॲपमध्ये साठवला जात नाही', analyzeBtn:'माझा स्टाईल रिपोर्ट मिळवा', lookHead:"आजची निवड", styleHead:'स्टाईल — तुमचा लूक तयार करा', styleSub:'चेहऱ्याचा आकार, त्वचेचा रंग व प्रसंग निवडा', hairHead:'केशरचना मार्गदर्शक', hairSub:'चेहऱ्याच्या आकारानुसार', gogglesHead:'गॉगल्स मार्गदर्शक', gogglesSub:'चेहऱ्याच्या आकारानुसार', lipHead:'लिपस्टिक शेड्स', lipSub:'त्वचेच्या रंगानुसार', dressHead:'ड्रेस / साडी', dressSub:'प्रसंगानुसार', festHead:'सणांसाठी स्टाईल मार्गदर्शक', festSub:'प्रत्येक सणासाठी लूक व सुरक्षा टीप'},
+    faceLabel:'चेहऱ्याचा आकार', toneLabel:'त्वचेचा रंग', occLabel:'प्रसंग',
+    faceOptions:{oval:'ओव्हल', round:'गोल', square:'चौकोनी', heart:'हार्ट-आकार', long:'लांबट'},
+    toneOptions:{fair:'गोरा', wheatish:'गव्हाळ', deep:'सावळा'},
+    occOptions:{office:'ऑफिस', casual:'कॅज्युअल', festive:'सणासुदी', wedding:'लग्नसमारंभ'},
+    tagOutfit:'ड्रेस', tagHair:'केस', tagEye:'गॉगल्स', tagLips:'लिप्स',
+    lawNote:"ही माहिती फक्त जागरूकतेसाठी सोपी करून दिली आहे — कायदेशीर सल्ला नाही. भारतात IPC ऐवजी भारतीय न्याय संहिता (BNS) लागू झाली असून यात वेळोवेळी बदल होतात. तुमच्या परिस्थितीसाठी वकील, जवळचे कायदेशीर मदत केंद्र किंवा 181 वर संपर्क करा.",
+    health: ["वर्षातून एकदा पूर्ण तपासणी करा — रक्तदाब, साखर, थायरॉईड व स्त्रीरोग तपासणी.","लोह व कॅल्शियमयुक्त आहार घ्या; मासिक पाळीचे चक्र लक्षात ठेवा.","रोज ७–८ तास झोप घ्या — मानसिक आरोग्यही शारीरिक आरोग्याइतकेच महत्त्वाचे आहे.","दर १–२ वर्षांनी दात व डोळ्यांची तपासणी करा."],
+    suraksha: ["एकटे बाहेर पडताना विश्वासू व्यक्तीसोबत लाइव्ह लोकेशन शेअर करा.","आणीबाणीचे क्रमांक स्पीड-डायलवर ठेवा — असुरक्षित वाटल्यास आपल्या मनाचा आवाज ऐका.","कॅब, भाड्याची खोली, नोकरीची ऑफर — स्वतंत्रपणे पडताळून पाहा.","सेफ्टी ॲप किंवा पेपर स्प्रे जवळ ठेवा व ते वापरायला शिका."],
+    education: ["मजबूत पाया तयार करा, मग खरी आवड लक्षात घेऊन शाखा किंवा कौशल्य निवडा.","SWAYAM, NPTEL, Skill India सारख्या मोफत व्यासपीठांचा वापर करा.","आयुष्यभर शिकत राहा — कोणत्याही वयात नवीन कौशल्य किंवा भाषा शिकणे मौल्यवान असते.","आर्थिक साक्षरता ही पदवीइतकीच महत्त्वाची आहे — ती लवकर शिका."],
+    career: ["पदवीसोबत एक प्रमाणित कौशल्य जोडा — डिजिटल मार्केटिंग, कोडिंग, डिझाईन, फायनान्स.","सरकारी परीक्षा, फ्रीलान्सिंग व रिटर्नशिप कार्यक्रम समांतर पर्याय म्हणून पाहा.","पगार ठरवताना बाजारभाव तपासा — नोकरी स्वीकारण्याआधी वाटाघाटी करा.","करिअरच्या नंतरच्या टप्प्यात सल्लागार किंवा मार्गदर्शक बनणे हा चांगला पर्याय आहे."],
+    problems: ["काम व जीवन यांचा समतोल — स्पष्ट सीमा ठरवा, नकार द्यायला शिका.","कुटुंब किंवा नात्यातील दबाव — तुमची वेळ शांतपणे व स्पष्टपणे कळवा.","आर्थिक ताण — ३–६ महिन्यांचा खर्च भागेल असा आपत्कालीन निधी तयार करा.","थकवा (बर्नआउट) — स्वतःसाठी वेळ काढणे पर्यायी नाही, गरजेचे आहे."],
+    business: ["होम बेकरी, टिफिन सेवा, बुटीक/शिवणकाम, फ्रीलान्स डिझाईन किंवा लेखन.","महिला उद्योजकांसाठी मुद्रा लोन व स्टँड-अप इंडिया योजना पाहा.","व्यवसाय वाढल्यावर उद्यम नोंदणी करा — अधिक सरकारी योजनांचा लाभ मिळेल.","बचत गट (SHG) सुरुवातीसाठी सामुदायिक आधार व छोटी कर्जे देतात."],
+    documents: ["आधार कार्ड","पॅन कार्ड","मतदार ओळखपत्र","पासपोर्ट","बँक खाते व केवायसी कागदपत्रे","शैक्षणिक प्रमाणपत्रे","विवाह प्रमाणपत्र (लागू असल्यास)","विमा पॉलिसी व नामनिर्देशन तपशील","मृत्युपत्र / मालमत्तेची कागदपत्रे"],
+    helplines: [{name:"महिला हेल्पलाइन", num:"181"},{name:"पोलीस", num:"100"},{name:"रुग्णवाहिका", num:"108"},{name:"बालक हेल्पलाइन", num:"1098"},{name:"सायबर क्राईम हेल्पलाइन", num:"1930"},{name:"घरगुती हिंसा हेल्पलाइन", num:"181"}],
+    lawList: [
+      {title:"BNS कलम ८५ व ८६ (क्रूरता)", desc:"पती किंवा नातेवाइकांकडून होणाऱ्या क्रूरतेसाठी ३ वर्षांपर्यंत तुरुंगवास व दंड — जुन्या IPC 498A ची जागा."},
+      {title:"घरगुती हिंसाचारापासून महिलांचे संरक्षण अधिनियम, २००५", desc:"संरक्षण आदेश, घरात राहण्याचा हक्क व निर्वाह भत्ता — २०२६ मध्ये सुधारित."},
+      {title:"पॉश कायदा (POSH), २०१३", desc:"१०+ कर्मचारी असलेल्या प्रत्येक कार्यालयात लैंगिक छळ तक्रार समिती असणे बंधनकारक."},
+      {title:"हुंडा प्रतिबंधक कायदा, १९६१", desc:"हुंडा देणे व घेणे हा दंडनीय गुन्हा आहे."},
+      {title:"झिरो एफआयआर", desc:"कोणत्याही पोलीस स्टेशनमध्ये तक्रार नोंदवता येते — नंतर योग्य ठिकाणी हस्तांतरित होते."},
+      {title:"वन स्टॉप सेंटर योजना", desc:"कायदेशीर मदत, वैद्यकीय सेवा, समुपदेशन व निवारा — एकाच ठिकाणी."}
+    ],
+    festivals: [
+      {name:"होळी", saree:"नाजूक सिल्क टाळा — पांढरा/फिकट रंगाचा सुती पोशाख", lip:"वॉटरप्रूफ मॅट लाल", hair:"वेणी बांधा, केसांना तेल लावा", tip:"रंगापासून बचावासाठी गॉगल्स व तेल वापरा"},
+      {name:"रक्षाबंधन", saree:"पिवळ्या किंवा लाल रंगाचा सुती/सिल्क सूट", lip:"कोरल किंवा पीच", hair:"अर्ध बांधलेले केस, ताजी फुले", tip:"साधे पण सणासुदीचे दागिने घाला"},
+      {name:"नवरात्री / गरबा", saree:"आरशाच्या कामाची रंगीबेरंगी चनिया चोली", lip:"गडद लाल किंवा मरून", hair:"मोकळे कुरळे केस किंवा वेणी", tip:"आरामदायक चप्पल घाला — नाचायचे आहे"},
+      {name:"दिवाळी", saree:"बनारसी/सिल्क साडी किंवा अनारकली — सोनेरी व रत्नजडित रंग", lip:"क्लासिक लाल किंवा वाईन", hair:"नीटनेटका बन किंवा मऊ कर्ल्स", tip:"गर्दीच्या बाजारात पर्स जवळ ठेवा, फटाक्यांपासून सावध राहा"},
+      {name:"ईद", saree:"पेस्टल/सोनेरी रंगाचा अनारकली किंवा शरारा", lip:"न्यूड-पिंक किंवा सौम्य कोरल", hair:"साइड-स्वेप्ट कर्ल्स", tip:"लांब नमाज/जमावासाठी हलके कापड निवडा"},
+      {name:"लग्नसमारंभ (पाहुणे)", saree:"रिच लेहेंगा/साडी — नवरीपेक्षा लाल रंग टाळा", lip:"गडद बेरी किंवा गुलाबी", hair:"नीटनेटका अपडू", tip:"पिन, सेफ्टी पिन, ब्लॉटिंग पेपरचे किट सोबत ठेवा"}
+    ],
+    hairByFace: {oval:["बहुतेक सर्व स्टाईल्स शोभतात — लांब लेयर्ड कट किंवा मऊ कर्टन बँग्ज ट्राय करा"],round:["हनुवटीच्या खाली लांब लेयर्स चेहरा लांब दिसवतात","साइड-स्वेप्ट बँग्ज निवडा, फुल ब्लंट बँग्ज टाळा"],square:["मऊ वेव्ह्ज किंवा लेयर्ड लॉब जबड्याची कठोरता कमी करतात"],heart:["हनुवटीपर्यंतचा बॉब किंवा साइड-स्वेप्ट फ्रिंज समतोल राखतो"],long:["ब्लंट बॉब किंवा खांद्यापर्यंतचा कट रुंदी वाढवतो"]},
+    gogglesByFace: {oval:["जवळपास कोणताही फ्रेम शोभतो — बोल्ड चौकोनी किंवा एव्हिएटर ट्राय करा"],round:["कोनदार, चौकोनी किंवा आयताकृती फ्रेम्स चेहऱ्याला आकार देतात"],square:["गोल किंवा ओव्हल फ्रेम्स कठोर जबडा व कपाळ सौम्य करतात"],heart:["कॅट-आय किंवा रिमलेस फ्रेम्स अरुंद हनुवटीशी समतोल राखतात"],long:["मोठ्या गोल किंवा रुंद फ्रेम्स चेहरा लहान भासवतात"]},
+    lipstickByTone: {fair:["रोझवूड, डस्टी पिंक, कोरल — दिवसासाठी","गडद बेरी किंवा क्लासिक लाल — संध्याकाळ/सणासुदीसाठी"],wheatish:["ब्रिक रेड, टेराकोटा, वॉर्म न्यूड — दिवसासाठी","मरून किंवा वाईन — सणासुदीसाठी"],deep:["ब्राइट कोरल, फुशिया किंवा खरा लाल — दिवसासाठी","गडद प्लम किंवा बरगंडी — सणासुदीसाठी"]},
+    dressByOccasion: {office:["सुती/लिनन कुर्ता सेट किंवा साधी साडी","कमी दागिने, फ्लॅट्स किंवा कमी हील्स"],casual:["कुर्ती + जीन्स किंवा साधा सुती ड्रेस","आरामदायक फ्लॅट्स, हलके दागिने"],festive:["सिल्क किंवा बनारसी साडी / जड अनारकली","स्टेटमेंट झुमके, बिंदी, बांगड्या"],wedding:["लेहेंगा किंवा कांजीवरम साडी — जरी वर्क असलेली","पूर्ण दागिन्यांचा सेट, मॅचिंग पोटली बॅग"]},
+    accessories: {watch:{icon:'⌚', name:'मनगटी घड्याळ', office:'स्लिम ॲनालॉग डायल, लेदर/स्टील पट्टा', casual:'स्पोर्टी किंवा कॅनव्हास पट्ट्याचे घड्याळ', festive:'रोझ-गोल्ड किंवा मेटॅलिक पट्ट्याचे घड्याळ', wedding:'अनेकदा बांगड्यांसाठी टाळले जाते, किंवा स्टेटमेंट ज्वेल घड्याळ'}, sandal:{icon:'👡', name:'चप्पल/सँडल', office:'ब्लॉक हील, साधी स्ट्रॅपी स्टाईल', casual:'फ्लॅट्स किंवा जुत्ती', festive:'नक्षीदार कोल्हापुरी किंवा ब्लॉक हील', wedding:'भरजरी भरतकाम केलेल्या हील्स किंवा ब्रायडल जुत्ती'}, tikli:{icon:'💠', name:'टिकली (माथापट्टी)', office:'साधारणपणे घातली जात नाही', casual:'टाळले जाते, किंवा छोटी साधी टिकली', festive:'साधी माथापट्टी किंवा एक-स्टोन टिकली', wedding:'दागिन्यांशी जुळणारी भव्य माथापट्टी'}, bindi:{icon:'🔴', name:'बिंदी', office:'लहान, साधी, त्वचेच्या रंगाची किंवा मरून', casual:'लहान गोल बिंदी किंवा नाही', festive:'पोशाखाशी जुळणारी मध्यम आकाराची बिंदी', wedding:'ब्रायडल-लाल किंवा स्टोन-जडित स्टेटमेंट बिंदी'}}
+  },
+  hi: {
+    eyebrow: "डेमो — नमूना जानकारी",
+    tagline: "— साथी",
+    sub: "स्वास्थ्य, सुरक्षा, शिक्षा, करियर, स्टाइल, त्योहार, दस्तावेज़, रोज़मर्रा की समस्याएं और घरेलू व्यवसाय — सब एक जगह।",
+    footer: "यहां दी गई जानकारी सामान्य मार्गदर्शन के लिए है — चिकित्सा, कानूनी या वित्तीय सलाह नहीं है। सुरक्षा हेल्पलाइन नंबर पूरे भारत में लागू हैं; आपातकाल में उपयोग से पहले स्थानीय स्तर पर पुष्टि करें।",
+    tabLabels: {health:'🩺 स्वास्थ्य', suraksha:'🛡 सुरक्षा', education:'📚 शिक्षा', career:'💼 करियर', style:'💄 स्टाइल', festivals:'🎉 त्योहार', documents:'📄 दस्तावेज़', problems:'🧩 समस्या व समाधान', business:'🏠 घरेलू व्यवसाय'},
+    sectionTitles: {health:'स्वास्थ्य जांच सूची', education:'शिक्षा की राह', career:'करियर विकल्प', problems:'सामान्य समस्याएं व समाधान', business:'घरेलू व्यवसाय के विचार', suraksha:'सुरक्षा — ज़रूरी बातें', documents:'व्यक्तिगत दस्तावेज़ों की सूची', law:'महिला सुरक्षा कानून — सरल भाषा में', accHead:'एक्सेसरीज़', accSub:'आइकन को छुएं — यह झुकेगा, फिर टैप करें — विवरण दिखेगा', uploadHead:'अपनी फोटो अपलोड करें — असली स्टाइल रिपोर्ट पाएं', uploadSub:'फोटो सीधे Claude को विश्लेषण के लिए भेजी जाती है — इस ऐप में सेव नहीं होती', analyzeBtn:'मेरी स्टाइल रिपोर्ट पाएं', lookHead:"आज का लुक", styleHead:'स्टाइल — अपना लुक बनाएं', styleSub:'चेहरे का आकार, त्वचा का रंग और अवसर चुनें', hairHead:'हेयरस्टाइल गाइड', hairSub:'चेहरे के आकार के अनुसार', gogglesHead:'चश्मा गाइड', gogglesSub:'चेहरे के आकार के अनुसार', lipHead:'लिपस्टिक शेड्स', lipSub:'त्वचा के रंग के अनुसार', dressHead:'ड्रेस / साड़ी', dressSub:'अवसर के अनुसार', festHead:'त्योहारों के लिए स्टाइल गाइड', festSub:'हर त्योहार के लिए लुक व सुरक्षा टिप'},
+    faceLabel:'चेहरे का आकार', toneLabel:'त्वचा का रंग', occLabel:'अवसर',
+    faceOptions:{oval:'ओवल', round:'गोल', square:'चौकोर', heart:'हार्ट-शेप', long:'लंबा'},
+    toneOptions:{fair:'गोरा', wheatish:'गेहुंआ', deep:'सांवला'},
+    occOptions:{office:'ऑफिस', casual:'कैज़ुअल', festive:'त्योहार', wedding:'शादी समारोह'},
+    tagOutfit:'ड्रेस', tagHair:'बाल', tagEye:'चश्मा', tagLips:'लिप्स',
+    lawNote:"यह जानकारी केवल जागरूकता के लिए सरल बनाई गई है — कानूनी सलाह नहीं है। भारत में IPC की जगह भारतीय न्याय संहिता (BNS) लागू हुई है, और इसमें समय-समय पर बदलाव होते रहते हैं। अपनी स्थिति के लिए वकील, नज़दीकी कानूनी सहायता केंद्र या 181 पर संपर्क करें।",
+    health: ["साल में एक बार पूरी जांच कराएं — ब्लड प्रेशर, शुगर, थायरॉइड और स्त्री रोग जांच।","आयरन व कैल्शियम युक्त भोजन लें; मासिक धर्म चक्र पर नज़र रखें।","रोज़ 7–8 घंटे नींद लें — मानसिक स्वास्थ्य भी शारीरिक स्वास्थ्य जितना ज़रूरी है।","हर 1–2 साल में दांत और आंखों की जांच कराएं।"],
+    suraksha: ["अकेले बाहर जाते समय किसी भरोसेमंद व्यक्ति के साथ लाइव लोकेशन शेयर करें।","आपातकालीन नंबर स्पीड-डायल पर रखें — असुरक्षित महसूस हो तो अपने मन की सुनें।","कैब, किराए के कमरे, नौकरी के ऑफर — स्वयं स्वतंत्र रूप से जांचें।","सेफ्टी ऐप या पेपर स्प्रे साथ रखें और उसका उपयोग करना सीखें।"],
+    education: ["मज़बूत नींव बनाएं, फिर असली रुचि के आधार पर स्ट्रीम या स्किल चुनें।","SWAYAM, NPTEL, Skill India जैसे मुफ्त प्लेटफॉर्म का उपयोग करें।","जीवनभर सीखते रहें — किसी भी उम्र में नई स्किल या भाषा सीखना मूल्यवान है।","वित्तीय साक्षरता किसी भी डिग्री जितनी ज़रूरी है — इसे जल्दी सीखें।"],
+    career: ["डिग्री के साथ एक प्रमाणित स्किल जोड़ें — डिजिटल मार्केटिंग, कोडिंग, डिज़ाइन, फाइनेंस।","सरकारी परीक्षाएं, फ्रीलांसिंग और रिटर्नशिप प्रोग्राम को समानांतर विकल्प के रूप में देखें।","सैलरी तय करते समय बाज़ार दर जांचें — ऑफर स्वीकार करने से पहले बातचीत करें।","करियर के बाद के चरण में सलाहकार या मेंटर बनना एक अच्छा विकल्प है।"],
+    problems: ["काम और जीवन में संतुलन — स्पष्ट सीमाएं तय करें, बिना अपराधबोध के मना करना सीखें।","परिवार या रिश्तों का दबाव — अपनी समयसीमा शांति से और स्पष्ट रूप से बताएं।","आर्थिक तनाव — 3–6 महीने के खर्च जितना आपातकालीन फंड बनाएं।","बर्नआउट — खुद के लिए समय निकालना वैकल्पिक नहीं, ज़रूरी है।"],
+    business: ["होम बेकरी, टिफिन सेवा, बुटीक/सिलाई, फ्रीलांस डिज़ाइन या लेखन।","महिला उद्यमियों के लिए मुद्रा लोन व स्टैंड-अप इंडिया योजनाएं देखें।","व्यवसाय बढ़ने पर उद्यम पंजीकरण कराएं — अधिक सरकारी योजनाओं का लाभ मिलेगा।","स्वयं सहायता समूह (SHG) शुरुआत के लिए सामुदायिक सहयोग व छोटे लोन देते हैं।"],
+    documents: ["आधार कार्ड","पैन कार्ड","वोटर आईडी","पासपोर्ट","बैंक खाता व केवाईसी दस्तावेज़","शैक्षणिक प्रमाणपत्र","विवाह प्रमाणपत्र (यदि लागू हो)","बीमा पॉलिसी व नॉमिनी विवरण","वसीयत / संपत्ति दस्तावेज़"],
+    helplines: [{name:"महिला हेल्पलाइन", num:"181"},{name:"पुलिस", num:"100"},{name:"एम्बुलेंस", num:"108"},{name:"चाइल्ड हेल्पलाइन", num:"1098"},{name:"साइबर क्राइम हेल्पलाइन", num:"1930"},{name:"घरेलू हिंसा हेल्पलाइन", num:"181"}],
+    lawList: [
+      {title:"BNS धारा 85 व 86 (क्रूरता)", desc:"पति या रिश्तेदारों द्वारा क्रूरता पर 3 साल तक की कैद व जुर्माना — पुराने IPC 498A की जगह।"},
+      {title:"घरेलू हिंसा से महिला संरक्षण अधिनियम, 2005", desc:"संरक्षण आदेश, घर में रहने का अधिकार व गुज़ारा भत्ता — 2026 में संशोधित।"},
+      {title:"पॉश एक्ट (POSH), 2013", desc:"10+ कर्मचारियों वाले हर कार्यस्थल पर यौन उत्पीड़न शिकायत समिति अनिवार्य।"},
+      {title:"दहेज प्रतिषेध अधिनियम, 1961", desc:"दहेज देना व लेना दंडनीय अपराध है।"},
+      {title:"ज़ीरो एफआईआर", desc:"किसी भी थाने में शिकायत दर्ज कराई जा सकती है — बाद में सही जगह स्थानांतरित होती है।"},
+      {title:"वन स्टॉप सेंटर योजना", desc:"कानूनी सहायता, चिकित्सा, परामर्श और आश्रय — एक ही जगह पर।"}
+    ],
+    festivals: [
+      {name:"होली", saree:"नाज़ुक सिल्क से बचें — सफेद/हल्के रंग का सूती पहनावा", lip:"वॉटरप्रूफ मैट लाल", hair:"चोटी बांधें, बालों में तेल लगाएं", tip:"रंग से बचाव के लिए चश्मा व तेल इस्तेमाल करें"},
+      {name:"रक्षाबंधन", saree:"पीले या लाल रंग का सूती/सिल्क सूट", lip:"कोरल या पीच", hair:"आधे बंधे बाल, ताज़े फूल", tip:"सादे पर त्योहार वाले गहने पहनें"},
+      {name:"नवरात्रि / गरबा", saree:"मिरर-वर्क वाली रंग-बिरंगी चनिया चोली", lip:"गहरा लाल या मरून", hair:"खुले घुंघराले बाल या चोटी", tip:"आरामदायक जूते पहनें — नाचना है"},
+      {name:"दिवाली", saree:"बनारसी/सिल्क साड़ी या अनारकली — सुनहरे व रत्न रंग", lip:"क्लासिक लाल या वाइन", hair:"सलीके से बना बन या मुलायम कर्ल्स", tip:"भीड़भाड़ वाले बाज़ार में बैग पास रखें, पटाखों से सावधान रहें"},
+      {name:"ईद", saree:"पेस्टल/सुनहरे रंग का अनारकली या शरारा", lip:"न्यूड-पिंक या हल्का कोरल", hair:"साइड-स्वेप्ट कर्ल्स", tip:"लंबी नमाज़/समारोह के लिए हल्का कपड़ा चुनें"},
+      {name:"शादी समारोह (मेहमान)", saree:"शानदार लहंगा/साड़ी — दुल्हन जैसा लाल रंग न पहनें", lip:"गहरा बेरी या गुलाबी", hair:"सलीकेदार अपडू", tip:"पिन, सेफ्टी पिन, ब्लॉटिंग पेपर की किट साथ रखें"}
+    ],
+    hairByFace: {oval:["लगभग हर स्टाइल सूट करती है — लंबा लेयर्ड कट या मुलायम कर्टन बैंग्स आज़माएं"],round:["ठोड़ी से नीचे लंबे लेयर्स चेहरे को लंबा दिखाते हैं","साइड-स्वेप्ट बैंग्स चुनें, फुल ब्लंट बैंग्स से बचें"],square:["मुलायम वेव्स या लेयर्ड लॉब जबड़े की सख्ती कम करते हैं"],heart:["ठोड़ी तक का बॉब या साइड-स्वेप्ट फ्रिंज संतुलन बनाता है"],long:["ब्लंट बॉब या कंधे तक का कट चौड़ाई बढ़ाता है"]},
+    gogglesByFace: {oval:["लगभग कोई भी फ्रेम सूट करता है — बोल्ड चौकोर या एविएटर आज़माएं"],round:["कोणीय, चौकोर या आयताकार फ्रेम्स चेहरे को आकार देते हैं"],square:["गोल या ओवल फ्रेम्स सख्त जबड़े व माथे को नरम करते हैं"],heart:["कैट-आई या रिमलेस फ्रेम्स संकरी ठोड़ी को संतुलित करते हैं"],long:["बड़े गोल या चौड़े फ्रेम्स चेहरा छोटा दिखाते हैं"]},
+    lipstickByTone: {fair:["रोज़वुड, डस्टी पिंक, कोरल — दिन के लिए","गहरा बेरी या क्लासिक लाल — शाम/त्योहार के लिए"],wheatish:["ब्रिक रेड, टेराकोटा, वॉर्म न्यूड — दिन के लिए","मरून या वाइन — त्योहार के लिए"],deep:["ब्राइट कोरल, फूशिया या असली लाल — दिन के लिए","गहरा प्लम या बरगंडी — त्योहार के लिए"]},
+    dressByOccasion: {office:["सूती/लिनन कुर्ता सेट या सादी साड़ी","कम गहने, फ्लैट्स या कम हील्स"],casual:["कुर्ती + जींस या सादा सूती ड्रेस","आरामदायक फ्लैट्स, हल्के गहने"],festive:["सिल्क या बनारसी साड़ी / भारी अनारकली","स्टेटमेंट झुमके, बिंदी, चूड़ियां"],wedding:["लहंगा या कांजीवरम साड़ी — ज़री वर्क वाली","पूरा गहनों का सेट, मैचिंग पोटली बैग"]},
+    accessories: {watch:{icon:'⌚', name:'कलाई घड़ी', office:'स्लिम एनालॉग डायल, लेदर/स्टील पट्टी', casual:'स्पोर्टी या कैनवास पट्टी वाली घड़ी', festive:'रोज़-गोल्ड या मेटैलिक पट्टी वाली घड़ी', wedding:'अक्सर चूड़ियों के लिए छोड़ी जाती है, या स्टेटमेंट ज्वेल घड़ी'}, sandal:{icon:'👡', name:'सैंडल', office:'ब्लॉक हील, सादी स्ट्रैपी स्टाइल', casual:'फ्लैट्स या जूती', festive:'कढ़ाई वाली कोल्हापुरी या ब्लॉक हील', wedding:'भारी कढ़ाई वाली हील्स या ब्राइडल जूती'}, tikli:{icon:'💠', name:'टिकली (माथापट्टी)', office:'आमतौर पर नहीं पहनी जाती', casual:'छोड़ी जाती है, या छोटी सादी टिकली', festive:'सादी माथापट्टी या एक-स्टोन टिकली', wedding:'गहनों से मेल खाती भव्य माथापट्टी'}, bindi:{icon:'🔴', name:'बिंदी', office:'छोटी, सादी, स्किन-टोन या मरून', casual:'छोटी गोल बिंदी या नहीं', festive:'पहनावे से मेल खाती मध्यम आकार की बिंदी', wedding:'ब्राइडल-लाल या स्टोन-जड़ित स्टेटमेंट बिंदी'}}
+  },
+  en: {
+    eyebrow: "DEMO — SAMPLE CONTENT",
+    tagline: "— everyday companion",
+    sub: "Health, safety, education, career, style, festivals, documents, everyday problems, and household business — all in one place.",
+    footer: "Content here is general guidance only — not medical, legal, or financial advice. Safety helpline numbers are India-wide; verify locally before relying on them in an emergency.",
+    tabLabels: {health:'🩺 Health', suraksha:'🛡 Safety', education:'📚 Education', career:'💼 Career', style:'💄 Style', festivals:'🎉 Festivals', documents:'📄 Documents', problems:'🧩 Problems & Solutions', business:'🏠 Household Business'},
+    sectionTitles: {health:'Health checklist', education:'Education pathway', career:'Career options', problems:'Common problems & solutions', business:'Household business ideas', suraksha:'Safety essentials', documents:'Personal documents checklist', law:'Women safety laws — in plain language', accHead:'Accessories', accSub:'Touch an icon to tilt it, tap again to see details', uploadHead:'Upload your photo for a real style report', uploadSub:'Sent directly to Claude for one-time analysis — not stored by this app', analyzeBtn:'Get my style report', lookHead:"Today's combination", styleHead:'Style — build your look', styleSub:'Choose your face shape, skin tone & occasion', hairHead:'Hairstyle guide', hairSub:'By face shape', gogglesHead:'Sunglasses guide', gogglesSub:'By face shape', lipHead:'Lipstick shades', lipSub:'By skin tone', dressHead:'Dress / saree', dressSub:'By occasion', festHead:'Festival style guide', festSub:'Look + safety note for each occasion'},
+    faceLabel:'Face shape', toneLabel:'Skin tone', occLabel:'Occasion',
+    faceOptions:{oval:'Oval', round:'Round', square:'Square', heart:'Heart', long:'Long'},
+    toneOptions:{fair:'Fair', wheatish:'Wheatish', deep:'Deep'},
+    occOptions:{office:'Office', casual:'Casual', festive:'Festive', wedding:'Wedding'},
+    tagOutfit:'outfit', tagHair:'hair', tagEye:'eyewear', tagLips:'lips',
+    lawNote:"These are simplified summaries for awareness only — not legal advice. India moved from IPC to the Bharatiya Nyaya Sanhita (BNS), with further amendments since. For your own situation, consult a lawyer, the nearest legal aid cell, or call 181.",
+    health: ["Get a yearly check-up: blood pressure, sugar, thyroid, and a gynaecological check.","Eat iron- and calcium-rich food; keep track of your menstrual cycle.","Get 7–8 hours of sleep — mental health matters as much as physical health.","Dental and eye check-ups once every 1–2 years."],
+    suraksha: ["Share your live location with a trusted person when out alone.","Save emergency numbers as speed-dial — trust your instincts if something feels unsafe.","Verify cabs, rented rooms, and job offers independently before trusting them.","Keep a safety app or pepper spray handy and know how to use it."],
+    education: ["Build a strong foundation, then pick a stream or skill based on genuine interest.","Use free platforms like SWAYAM, NPTEL, and Skill India for upskilling.","Keep learning throughout life — a new skill or language adds value at any age.","Financial literacy is as important as any degree — learn it early."],
+    career: ["Combine a degree with one certified skill — digital marketing, coding, design, finance.","Explore government exams, freelancing, and returnship programs as parallel paths.","Research the market rate and negotiate before accepting a salary offer.","Consulting or mentoring others is a strong option later in your career."],
+    problems: ["Work-life balance — set clear boundaries and learn to say no without guilt.","Family or relationship pressure — communicate your timeline calmly and clearly.","Financial stress — build an emergency fund covering 3–6 months of expenses.","Burnout — treat personal time as non-negotiable, not optional."],
+    business: ["Home bakery, tiffin service, boutique/tailoring, or freelance design and writing.","Explore Mudra Loan and Stand-Up India schemes for women entrepreneurs.","Register as Udyam once you scale, to access more government schemes.","Self-Help Groups (SHGs) offer community support and micro-loans to get started."],
+    documents: ["Aadhaar card","PAN card","Voter ID","Passport","Bank account & KYC documents","Educational certificates","Marriage certificate (if applicable)","Insurance policies & nominee details","Will / property documents"],
+    helplines: [{name:"Women Helpline", num:"181"},{name:"Police", num:"100"},{name:"Ambulance", num:"108"},{name:"Child Helpline", num:"1098"},{name:"Cyber Crime Helpline", num:"1930"},{name:"Domestic Abuse Helpline", num:"181"}],
+    lawList: [
+      {title:"BNS Sections 85 & 86 (cruelty)", desc:"Cruelty by a husband or relatives can mean up to 3 years' imprisonment plus a fine — replaced the old IPC 498A."},
+      {title:"Protection of Women from Domestic Violence Act, 2005", desc:"Civil remedies: protection orders, the right to stay in the shared home, and maintenance — amended in 2026."},
+      {title:"POSH Act, 2013", desc:"Any workplace with 10+ employees must have an Internal Complaints Committee for sexual harassment."},
+      {title:"Dowry Prohibition Act, 1961", desc:"Giving or taking dowry is a punishable offence."},
+      {title:"Zero FIR", desc:"You can file an FIR at any police station — it gets transferred to the right jurisdiction."},
+      {title:"One Stop Centre Scheme", desc:"Legal aid, medical help, counselling, and shelter, all under one roof."}
+    ],
+    festivals: [
+      {name:"Holi", saree:"Avoid delicate silks — white/pastel cotton", lip:"Waterproof matte red", hair:"Braided/tied up, oil-protected", tip:"Sunglasses & hair oil protect against colour stains"},
+      {name:"Raksha Bandhan", saree:"Bright cotton/silk suit in yellow or red", lip:"Coral or peach", hair:"Half-tied with fresh flowers", tip:"Simple but festive jewellery"},
+      {name:"Navratri / Garba", saree:"Mirror-work chaniya choli in vibrant colours", lip:"Bold red or maroon", hair:"Loose curls or a braid", tip:"Comfortable footwear — you'll be dancing"},
+      {name:"Diwali", saree:"Banarasi/silk saree or anarkali in gold & jewel tones", lip:"Classic red or wine", hair:"Sleek bun or soft curls", tip:"Keep your bag close in crowded markets; watch for firecracker safety"},
+      {name:"Eid", saree:"Anarkali or sharara in pastel/gold", lip:"Nude-pink or soft coral", hair:"Side-swept curls", tip:"Light, breathable fabric for long prayers/gatherings"},
+      {name:"Wedding season (guest)", saree:"Rich lehenga/saree — avoid outshining the bride in red", lip:"Deep berry or rose", hair:"Elegant updo", tip:"Keep a touch-up kit — pins, safety pins, blotting paper"}
+    ],
+    hairByFace: {oval:["Most styles suit you — try a long layered cut or soft curtain bangs"],round:["Long layers past the chin elongate the face","Side-swept bangs work better than full blunt bangs"],square:["Soft waves or a layered lob soften the jawline"],heart:["A chin-length bob or side-swept fringe balances the jaw"],long:["A blunt bob or shoulder-length cut adds width"]},
+    gogglesByFace: {oval:["Almost any frame works — try bold square or aviator"],round:["Angular, square or rectangular frames add definition"],square:["Round or oval frames soften strong jaw & forehead lines"],heart:["Cat-eye or rimless frames balance a narrower chin"],long:["Oversized round or wide frames reduce visual length"]},
+    lipstickByTone: {fair:["Rosewood, dusty pink, coral for daywear","Deep berry or classic red for evening/festive"],wheatish:["Brick red, terracotta, warm nude for daywear","Maroon or wine for festive occasions"],deep:["Bright coral, fuchsia or true red for daywear","Deep plum or burgundy for festive occasions"]},
+    dressByOccasion: {office:["Cotton/linen kurta set or a simple saree","Minimal jewellery, flats or low heels"],casual:["Kurti + jeans or a simple cotton dress","Comfortable flats, light accessories"],festive:["Silk or banarasi saree / heavy anarkali","Statement jhumkas, bindi, bangles"],wedding:["Lehenga or Kanjeevaram saree with zari work","Full jewellery set, matching potli bag"]},
+    accessories: {watch:{icon:'⌚', name:'Wrist watch', office:'Slim analog dial, leather or steel strap', casual:'Sporty or canvas-strap watch', festive:'Rose-gold or metallic-strap watch', wedding:'Often skipped for bangles, or a jewelled statement watch'}, sandal:{icon:'👡', name:'Sandals', office:'Block heel, simple strappy style', casual:'Flats or juttis', festive:'Embellished kolhapuris or block heels', wedding:'Heavily embroidered heels or bridal juttis'}, tikli:{icon:'💠', name:'Tikli (maang tikka)', office:'Not typically worn', casual:'Skipped, or a tiny plain tikli', festive:'Simple matha patti or single-stone tikli', wedding:'Elaborate matha patti matched to jewellery'}, bindi:{icon:'🔴', name:'Bindi', office:'Small, subtle, skin-tone or maroon', casual:'Small round bindi or none', festive:'Colour-matched, medium size', wedding:'Bridal-red or stone-studded statement bindi'}}
+  }
+};
+
+function t(){ return TR[currentLang]; }
+
+function setLang(l){
+  currentLang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang===l));
+  document.getElementById('eyebrowText').textContent = t().eyebrow;
+  document.getElementById('taglineSpan').textContent = t().tagline;
+  document.getElementById('subText').textContent = t().sub;
+  document.getElementById('footerText').textContent = t().footer;
+  renderTabs();
+  renderContent();
+}
+
+function renderTabs(){
+  const wrap = document.getElementById('tabs');
+  wrap.innerHTML = TABS_ORDER.map(id => `<div class="tab ${id===currentTab?'active':''}" onclick="setTab('${id}')">${t().tabLabels[id]}</div>`).join('');
+}
+function setTab(id){ currentTab = id; renderTabs(); renderContent(); }
+
+function bulletCard(title, items){
+  return `<div class="card"><h2>${title}</h2><ul class="bullets">${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+}
+
+function renderContent(){
+  const el = document.getElementById('content');
+  const L = t();
+
+  if(currentTab === 'suraksha'){
+    el.innerHTML = bulletCard(L.sectionTitles.suraksha, L.suraksha) +
+      `<div class="helpline-box"><h3>${currentLang==='en'?'Emergency numbers (India)':(currentLang==='hi'?'आपातकालीन नंबर (भारत)':'आणीबाणी क्रमांक (भारत)')}</h3>${L.helplines.map(h=>`<div class="helpline-row"><span>${h.name}</span><span class="num">${h.num}</span></div>`).join('')}</div>` +
+      `<div class="card"><h2>${L.sectionTitles.law}</h2>
+        <div class="law-list">${L.lawList.map(x=>`<div class="law-item"><div class="law-title">${x.title}</div><div class="law-desc">${x.desc}</div></div>`).join('')}</div>
+        <div class="helpline-note" style="margin-top:12px;">${L.lawNote}</div>
+      </div>`;
+    return;
+  }
+  if(['health','education','career','problems','business'].includes(currentTab)){
+    el.innerHTML = bulletCard(L.sectionTitles[currentTab], L[currentTab]);
+    return;
+  }
+  if(currentTab === 'documents'){
+    el.innerHTML = `<div class="card"><h2>${L.sectionTitles.documents}</h2>${L.documents.map((d,i)=>`<div class="doc-item"><input type="checkbox" id="doc${i}" onchange="this.parentElement.classList.toggle('checked')"><span>${d}</span></div>`).join('')}</div>`;
+    return;
+  }
+  if(currentTab === 'style'){ renderStyle(el); return; }
+  if(currentTab === 'festivals'){ renderFestivals(el); return; }
+}
+
+function renderStyle(el){
+  const L = t();
+  el.innerHTML = `
+    <div class="card">
+      <h2>${L.sectionTitles.styleHead}</h2>
+      <div class="meta">${L.sectionTitles.styleSub}</div>
+      <div class="selector-row">
+        <div class="select-group"><label>${L.faceLabel}</label>
+          <select id="faceShape" onchange="renderLook()">${Object.keys(L.faceOptions).map(k=>`<option value="${k}">${L.faceOptions[k]}</option>`).join('')}</select>
+        </div>
+        <div class="select-group"><label>${L.toneLabel}</label>
+          <select id="skinTone" onchange="renderLook()">${Object.keys(L.toneOptions).map(k=>`<option value="${k}">${L.toneOptions[k]}</option>`).join('')}</select>
+        </div>
+        <div class="select-group"><label>${L.occLabel}</label>
+          <select id="occasion" onchange="renderLook()">${Object.keys(L.occOptions).map(k=>`<option value="${k}">${L.occOptions[k]}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div id="lookCard"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>${L.sectionTitles.hairHead}</h2><div class="meta">${L.sectionTitles.hairSub}</div><ul class="bullets" id="hairList"></ul></div>
+      <div class="card"><h2>${L.sectionTitles.gogglesHead}</h2><div class="meta">${L.sectionTitles.gogglesSub}</div><ul class="bullets" id="gogglesList"></ul></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>${L.sectionTitles.lipHead}</h2><div class="meta">${L.sectionTitles.lipSub}</div><ul class="bullets" id="lipList"></ul></div>
+      <div class="card"><h2>${L.sectionTitles.dressHead}</h2><div class="meta">${L.sectionTitles.dressSub}</div><ul class="bullets" id="dressList"></ul></div>
+    </div>
+    <div class="card">
+      <h2>${L.sectionTitles.accHead}</h2>
+      <div class="meta">${L.sectionTitles.accSub}</div>
+      <div class="acc-grid" id="accGrid"></div>
+    </div>
+    <div class="card">
+      <h2>${L.sectionTitles.uploadHead}</h2>
+      <div class="meta">${L.sectionTitles.uploadSub}</div>
+      <div class="upload-row">
+        <input type="file" accept="image/*" id="photoInput" onchange="onPhotoChosen(event)">
+        <button class="analyze-btn" id="analyzeBtn" onclick="analyzePhoto()" disabled>${L.sectionTitles.analyzeBtn}</button>
+      </div>
+      <div id="photoPreviewWrap"></div>
+      <div id="analyzeStatus" class="analyze-status"></div>
+      <div id="reportWrap"></div>
+    </div>
+  `;
+  renderLook();
+  renderAccessories();
+}
+
+function renderLook(){
+  const L = t();
+  const face = document.getElementById('faceShape').value;
+  const tone = document.getElementById('skinTone').value;
+  const occ = document.getElementById('occasion').value;
+  document.getElementById('hairList').innerHTML = L.hairByFace[face].map(i=>`<li>${i}</li>`).join('');
+  document.getElementById('gogglesList').innerHTML = L.gogglesByFace[face].map(i=>`<li>${i}</li>`).join('');
+  document.getElementById('lipList').innerHTML = L.lipstickByTone[tone].map(i=>`<li>${i}</li>`).join('');
+  document.getElementById('dressList').innerHTML = L.dressByOccasion[occ].map(i=>`<li>${i}</li>`).join('');
+  document.getElementById('lookCard').innerHTML = `
+    <div class="look-card">
+      <h3>${L.sectionTitles.lookHead}</h3>
+      <div class="look-item"><span>${L.dressByOccasion[occ][0]}</span><span class="tag">${L.tagOutfit}</span></div>
+      <div class="look-item"><span>${L.hairByFace[face][0]}</span><span class="tag">${L.tagHair}</span></div>
+      <div class="look-item"><span>${L.gogglesByFace[face][0]}</span><span class="tag">${L.tagEye}</span></div>
+      <div class="look-item"><span>${L.lipstickByTone[tone][occ==='festive'||occ==='wedding' ? 1 : 0] || L.lipstickByTone[tone][0]}</span><span class="tag">${L.tagLips}</span></div>
+    </div>`;
+}
+
+function renderAccessories(){
+  const L = t();
+  const grid = document.getElementById('accGrid');
+  grid.innerHTML = Object.keys(L.accessories).map(key => {
+    const a = L.accessories[key];
+    return `<div class="acc-card" id="acc-${key}" onmousemove="tiltCard(event,'${key}')" onmouseleave="resetTilt('${key}')" ontouchmove="tiltCard(event,'${key}')" ontouchend="resetTilt('${key}')" onclick="flipCard('${key}')">
+      <div class="acc-inner" id="acc-inner-${key}">
+        <div class="acc-face acc-front"><div class="acc-icon">${a.icon}</div><div class="acc-name">${a.name}</div><div class="acc-hint">tap</div></div>
+        <div class="acc-face acc-back">
+          <div class="acc-name">${a.name}</div>
+          <div class="acc-detail"><b>${L.occOptions.office}:</b> ${a.office}</div>
+          <div class="acc-detail"><b>${L.occOptions.casual}:</b> ${a.casual}</div>
+          <div class="acc-detail"><b>${L.occOptions.festive}:</b> ${a.festive}</div>
+          <div class="acc-detail"><b>${L.occOptions.wedding}:</b> ${a.wedding}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+const flippedState = {};
+function tiltCard(e, key){
+  const card = document.getElementById(`acc-${key}`);
+  const rect = card.getBoundingClientRect();
+  const point = e.touches ? e.touches[0] : e;
+  const x = point.clientX - rect.left;
+  const y = point.clientY - rect.top;
+  const rotY = ((x / rect.width) - 0.5) * 22;
+  const rotX = -((y / rect.height) - 0.5) * 22;
+  const inner = document.getElementById(`acc-inner-${key}`);
+  const flip = flippedState[key] ? 180 : 0;
+  inner.style.transform = `rotateY(${flip + rotY}deg) rotateX(${rotX}deg)`;
+}
+function resetTilt(key){
+  const inner = document.getElementById(`acc-inner-${key}`);
+  const flip = flippedState[key] ? 180 : 0;
+  inner.style.transform = `rotateY(${flip}deg) rotateX(0deg)`;
+}
+function flipCard(key){ flippedState[key] = !flippedState[key]; resetTilt(key); }
+
+let uploadedImageBase64 = null;
+let uploadedImageMediaType = null;
+
+function onPhotoChosen(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  uploadedImageMediaType = file.type;
+  const reader = new FileReader();
+  reader.onload = () => {
+    uploadedImageBase64 = reader.result.split(',')[1];
+    document.getElementById('photoPreviewWrap').innerHTML = `<img src="${reader.result}" class="photo-preview" alt="preview">`;
+    document.getElementById('analyzeBtn').disabled = false;
+    document.getElementById('reportWrap').innerHTML = '';
+    document.getElementById('analyzeStatus').textContent = '';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function analyzePhoto(){
+  if(!uploadedImageBase64) return;
+  const btn = document.getElementById('analyzeBtn');
+  const status = document.getElementById('analyzeStatus');
+  const reportWrap = document.getElementById('reportWrap');
+  btn.disabled = true;
+  status.textContent = '...';
+  reportWrap.innerHTML = '';
+  const langName = currentLang==='mr' ? 'Marathi' : (currentLang==='hi' ? 'Hindi' : 'English');
+  try{
+    const prompt = `You are a respectful, professional personal stylist. Look at the attached photo and give a short, kind style report, written entirely in ${langName}. Respond ONLY with valid JSON, no markdown fences, no preamble, in exactly this shape:
+{"features":"one short sentence on visible face shape, skin undertone, and hair type, phrased kindly and generally, in ${langName}",
+"office":{"outfit":"...","hair":"...","lips":"...","accessories":"..."},
+"casual":{"outfit":"...","hair":"...","lips":"...","accessories":"..."},
+"festive":{"outfit":"...","hair":"...","lips":"...","accessories":"..."},
+"wedding_guest":{"outfit":"...","hair":"...","lips":"...","accessories":"..."}}
+All text values must be in ${langName}. Keep every field to one short sentence. Be warm, practical, and body-positive. Do not comment on age, weight, or make assumptions beyond what styling requires.`;
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: [
+          { type: "image", source: { type: "base64", media_type: uploadedImageMediaType, data: uploadedImageBase64 } },
+          { type: "text", text: prompt }
+        ]}]
+      })
+    });
+    const data = await response.json();
+    const textBlock = (data.content || []).find(b => b.type === 'text');
+    if(!textBlock) throw new Error('No response text');
+    const clean = textBlock.text.replace(/```json|```/g,'').trim();
+    const report = JSON.parse(clean);
+    renderReport(report);
+    status.textContent = '';
+  } catch(err){
+    console.error(err);
+    status.textContent = currentLang==='en' ? "Couldn't complete the analysis — try a clearer photo." : (currentLang==='hi' ? "विश्लेषण पूरा नहीं हो सका — साफ फोटो आज़माएं।" : "विश्लेषण पूर्ण होऊ शकले नाही — स्पष्ट फोटो वापरून पहा.");
+  } finally { btn.disabled = false; }
+}
+
+function renderReport(report){
+  const L = t();
+  const occasions = [
+    {key:'office', label:L.occOptions.office}, {key:'casual', label:L.occOptions.casual},
+    {key:'festive', label:L.occOptions.festive}, {key:'wedding_guest', label:L.occOptions.wedding}
+  ];
+  document.getElementById('reportWrap').innerHTML = `
+    <div class="report-features">${report.features || ''}</div>
+    <div class="fest-grid">
+      ${occasions.map(o => {
+        const d = report[o.key] || {};
+        return `<div class="fest-card"><h3>${o.label}</h3>
+          <div class="fest-row"><b>${L.tagOutfit}:</b> ${d.outfit||'—'}</div>
+          <div class="fest-row"><b>${L.tagHair}:</b> ${d.hair||'—'}</div>
+          <div class="fest-row"><b>${L.tagLips}:</b> ${d.lips||'—'}</div>
+          <div class="fest-row"><b>Accessories:</b> ${d.accessories||'—'}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderFestivals(el){
+  const L = t();
+  el.innerHTML = `<div class="card"><h2>${L.sectionTitles.festHead}</h2><div class="meta">${L.sectionTitles.festSub}</div>
+    <div class="fest-grid">${L.festivals.map(f=>`
+      <div class="fest-card">
+        <h3>${f.name}</h3>
+        <div class="fest-row"><b>${L.tagOutfit}:</b> ${f.saree}</div>
+        <div class="fest-row"><b>${L.tagLips}:</b> ${f.lip}</div>
+        <div class="fest-row"><b>${L.tagHair}:</b> ${f.hair}</div>
+        <div class="fest-row"><b>Tip:</b> ${f.tip}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+setLang('mr');
+</script>
+</body>
+</html>

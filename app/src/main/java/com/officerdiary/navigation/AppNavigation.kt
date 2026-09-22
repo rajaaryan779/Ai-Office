@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -41,25 +40,68 @@ import com.officerdiary.auth.AppPreferences
 import com.officerdiary.auth.AuthRepository
 import com.officerdiary.ui.auth.LoginScreen
 import com.officerdiary.ui.legal.PrivacyPolicyScreen
-import com.officerdiary.ui.books.BooksScreen
 import com.officerdiary.ui.bookmarks.BookmarksScreen
 import com.officerdiary.ui.chat.ChatScreen
 import com.officerdiary.ui.dashboard.DashboardScreen
+import com.officerdiary.ui.SavedFormsScreen
 import com.officerdiary.ui.dept.DepartmentScreen
-import com.officerdiary.ui.help.HelpScreen
+import com.officerdiary.ui.gr.GrDirectoryScreen
 import com.officerdiary.ui.profile.ProfileScreen
 import com.officerdiary.ui.search.SearchScreen
 import com.officerdiary.ui.tools.DaCalculatorScreen
-import com.officerdiary.ui.tools.GisCalculatorScreen
+import com.officerdiary.ui.tools.DaHraTaScreen
+import com.officerdiary.ui.tools.UgcCasProgressionScreen
+import com.officerdiary.ui.tools.AbhilekhJatanScreen
+import com.officerdiary.ui.tools.PensionGeneratorScreen
+import com.officerdiary.ui.tools.NikalPatrakScreen
+import com.officerdiary.ui.tools.LocalFundScreen
+import com.officerdiary.ui.tools.LocalFundAuditScreen
+import com.officerdiary.ui.tools.AasthapanaScreen
+import com.officerdiary.ui.tools.SevaPustakScreen
+import com.officerdiary.ui.tools.ArjitRajaScreen
+import com.officerdiary.ui.tools.NirlekhanGhasaraScreen
+import com.officerdiary.ui.tools.McsrLeaveRulesScreen
+import com.officerdiary.ui.tools.McsrPayRulesScreen
+import com.officerdiary.ui.tools.GstIncomeTaxScreen
+import com.officerdiary.ui.tools.KharediPrakriyaScreen
+import com.officerdiary.ui.tools.VittiyaAdhikarScreen
+import com.officerdiary.ui.tools.VaRuleDetailScreen
+import com.officerdiary.ui.tools.KoshagarAakshepScreen
+import com.officerdiary.ui.tools.KoshagarNiyamScreen
+import com.officerdiary.ui.tools.DigitalBooksScreen
+import com.officerdiary.ui.tools.EnquiryManualScreen
+import com.officerdiary.ui.tools.GpfNiyamScreen
+import com.officerdiary.ui.tools.AakasmikKharchScreen
+import com.officerdiary.ui.tools.NagariSevaNiyamScreen
+import com.officerdiary.ui.tools.McsSarvasadharanShartiScreen
+import com.officerdiary.ui.tools.PadgrahanAvadhiScreen
+import com.officerdiary.ui.tools.BalanceSheetScreen
+import com.officerdiary.ui.tools.AakshepTopicScreen
+import com.officerdiary.ui.tools.VibhagiyaChaukashiScreen
+import com.officerdiary.ui.tools.AarakshanScreen
+import com.officerdiary.ui.tools.BandhkamScreen
+import com.officerdiary.ui.tools.SarvBandhkamPatrakScreen
+import com.officerdiary.ui.tools.KrishiSahayakPatrakScreen
+import com.officerdiary.ui.tools.LocalFundLawScreen
 import com.officerdiary.ui.tools.GpfCalculatorScreen
+import com.officerdiary.ui.tools.AnukampaChecklistScreen
+import com.officerdiary.ui.tools.AuditChecklistScreen
+import com.officerdiary.ui.tools.CollegeGrantChecklistScreen
 import com.officerdiary.ui.tools.GratuityCalculatorScreen
+import com.officerdiary.ui.tools.LeaveEncashmentScreen
+import com.officerdiary.ui.tools.NonGovFixationScreen
+import com.officerdiary.ui.tools.NpsUpsRnpsScreen
+import com.officerdiary.ui.tools.UgcFixationScreen
 import com.officerdiary.ui.tools.PayFixationScreen
 import com.officerdiary.ui.tools.PensionCalculatorScreen
+import com.officerdiary.ui.tools.RoyaltyCalculatorScreen
 import com.officerdiary.ui.tools.TaxCalculatorScreen
+import com.officerdiary.ui.tools.TransferTaScreen
+import com.officerdiary.ui.tools.TribalFixationScreen
 import com.officerdiary.ui.topics.TopicDetailScreen
 import com.officerdiary.ui.topics.TopicsScreen
 import com.officerdiary.ui.websites.WebViewScreen
-import com.officerdiary.ui.websites.WebsitesScreen
+import com.officerdiary.ui.subscription.SubscriptionScreen
 
 private data class Tab(
     val route: String,
@@ -71,7 +113,6 @@ private val tabs = listOf(
     Tab("dashboard", R.string.tab_dashboard, Icons.Filled.Dashboard),
     Tab("topics", R.string.tab_topics, Icons.Filled.Folder),
     Tab("chat", R.string.tab_chat, Icons.Filled.SmartToy),
-    Tab("help", R.string.tab_help, Icons.Filled.HelpOutline),
     Tab("bookmarks", R.string.tab_bookmarks, Icons.Filled.Bookmark),
 )
 
@@ -85,12 +126,18 @@ fun AppNavigation() {
     var loginVersion by remember { mutableStateOf(0) }
 
     val disclaimerFlow = remember { AppPreferences.disclaimerAcceptedFlow(context) }
-    val disclaimerAccepted by disclaimerFlow.collectAsState(initial = true)
+    // DataStore चे डीफॉल्ट false आहे; इथे initial = true ठेवल्याने पहिल्या वेळी
+    // अस्वीकरण न दाखवताच डॅशबोर्ड दिसत होता. म्हणून initial = false.
+    val disclaimerAccepted by disclaimerFlow.collectAsState(initial = false)
 
     if (user == null) {
         LoginScreen(onAuthenticated = { loginVersion++ })
         return
     }
+
+    // Note: subscription status is NOT a hard gate here — free tools stay free.
+    // Users reach the subscription screen via the Profile "Upgrade" card (route "subscription"),
+    // and individual premium features should check BillingRepository.userSubscription themselves.
 
     if (!disclaimerAccepted) {
         AlertDialog(
@@ -99,15 +146,18 @@ fun AppNavigation() {
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(
-                        "This is a private / independent app and is NOT directly affiliated with the Government. " +
+                        "This is a private / independent app and is NOT affiliated with, endorsed by, or connected to the Government. " +
                         "All original rights belong to the Government of Maharashtra. " +
                         "Only official public Government Resolutions (GRs) — meant for citizens and employees — are included, " +
                         "sourced from the public domain for informational purposes only. " +
                         "Please verify all documents on the official portal maharashtra.gov.in before making any decision. " +
                         "The developer is not responsible for any errors or omissions.\n\n" +
-                        "हे एक खाजगी / अंतर्गत अ‍ॅप असून याचा सरकारशी थेट संबंध नाही. मूळ हक्क शासनाचे आहेत. " +
+                        "हे एक खाजगी व स्वतंत्र अ‍ॅप असून याचा सरकारशी थेट संबंध नाही. मूळ हक्क शासनाचे आहेत. " +
                         "केवळ सामान्य जनतेसाठी व कर्मचाऱ्यांसाठी असलेल्या अधिकृत सार्वजनिक GR चाच समावेश केला आहे. " +
-                        "कोणताही निर्णय घेण्यापूर्वी कृपया अधिकृत संकेतस्थळ maharashtra.gov.in वर कागदपत्रांची पडताळणी करा.",
+                        "कोणताही निर्णय घेण्यापूर्वी कृपया अधिकृत संकेतस्थळ maharashtra.gov.in वर कागदपत्रांची पडताळणी करा.\n\n" +
+                        "ऍप मधील माहिती ही आपआपल्या विभागाचे शासन निर्णयानुसार पडताळणी करून पहावी. " +
+                        "ऍप मधील आकडेवारी अचूक असल्याचा कुठलाही दावा करण्यात येत नाही. " +
+                        "आपले स्तरावर प्रत्येक बाबीची पडताळणी करावी.",
                     )
                 }
             },
@@ -161,10 +211,16 @@ private fun MainContent() {
             modifier = Modifier.padding(padding),
         ) {
             composable("dashboard") { DashboardScreen(navController) }
+            composable("savedforms") { SavedFormsScreen(navController) }
             composable("topics") { TopicsScreen(navController = navController) }
-            composable("chat") { ChatScreen() }
-            composable("websites") { WebsitesScreen(navController) }
-            composable("help") { HelpScreen() }
+            composable("chat") { ChatScreen(navController) }
+            composable(
+                route = "grdir/{deptIndex}",
+                arguments = listOf(navArgument("deptIndex") { type = NavType.IntType }),
+            ) { entry ->
+                val idx = entry.arguments?.getInt("deptIndex") ?: 0
+                GrDirectoryScreen(navController, idx)
+            }
             composable("bookmarks") { BookmarksScreen(navController) }
             composable(
                 route = "webview/{url}/{title}",
@@ -192,16 +248,124 @@ private fun MainContent() {
                 TopicDetailScreen(navController, topicId)
             }
             composable("search") { SearchScreen(navController) }
-            composable("books") { BooksScreen(navController) }
-            composable("tax") { TaxCalculatorScreen(navController) }
-            composable("payfix") { PayFixationScreen(navController) }
-            composable("da") { DaCalculatorScreen(navController) }
-            composable("gratuity") { GratuityCalculatorScreen(navController) }
-            composable("pension") { PensionCalculatorScreen(navController) }
-            composable("gpf") { GpfCalculatorScreen(navController) }
-            composable("gis") { GisCalculatorScreen(navController) }
+            composable(
+                route = "tax?formId={formId}",
+                arguments = listOf(navArgument("formId") {
+                    type = NavType.StringType; nullable = true; defaultValue = null
+                }),
+            ) { entry -> TaxCalculatorScreen(navController, entry.arguments?.getString("formId")) }
+            composable(
+                route = "payfix?formId={formId}",
+                arguments = listOf(navArgument("formId") {
+                    type = NavType.StringType; nullable = true; defaultValue = null
+                }),
+            ) { entry -> PayFixationScreen(navController, entry.arguments?.getString("formId")) }
+            composable(
+                route = "tribal?formId={formId}",
+                arguments = listOf(navArgument("formId") {
+                    type = NavType.StringType; nullable = true; defaultValue = null
+                }),
+            ) { entry -> TribalFixationScreen(navController, entry.arguments?.getString("formId")) }
+            composable(
+                route = "leave?formId={formId}",
+                arguments = listOf(navArgument("formId") {
+                    type = NavType.StringType; nullable = true; defaultValue = null
+                }),
+            ) { entry -> LeaveEncashmentScreen(navController, entry.arguments?.getString("formId")) }
+            composable(
+                route = "royalty?formId={formId}",
+                arguments = listOf(navArgument("formId") {
+                    type = NavType.StringType; nullable = true; defaultValue = null
+                }),
+            ) { entry -> RoyaltyCalculatorScreen(navController, entry.arguments?.getString("formId")) }
+            composable(
+                route = "transferta?formId={formId}",
+                arguments = listOf(navArgument("formId") {
+                    type = NavType.StringType; nullable = true; defaultValue = null
+                }),
+            ) { entry -> TransferTaScreen(navController, entry.arguments?.getString("formId")) }
+            composable("audit") { AuditChecklistScreen(navController) }
+            composable("anukampa") { AnukampaChecklistScreen(navController) }
+            composable("abhilekhjatan") { AbhilekhJatanScreen(navController) }
+            composable("collegegrant") { CollegeGrantChecklistScreen(navController) }
+            composable("nongovfix") { NonGovFixationScreen(navController) }
+            composable("npsppt") { NpsUpsRnpsScreen(navController) }
+            composable(
+                route = "ugcfix?formId={formId}",
+                arguments = listOf(navArgument("formId") {
+                    type = NavType.StringType; nullable = true; defaultValue = null
+                }),
+            ) { entry -> UgcFixationScreen(navController, entry.arguments?.getString("formId")) }
+            composable(
+                route = "da?formId={formId}",
+                arguments = listOf(navArgument("formId") {
+                    type = NavType.StringType; nullable = true; defaultValue = null
+                }),
+            ) { entry -> DaCalculatorScreen(navController, entry.arguments?.getString("formId")) }
+            composable("dahrata") { DaHraTaScreen(navController) }
+            composable("ugccas") { UgcCasProgressionScreen(navController) }
+            composable("pensiongen") { PensionGeneratorScreen(navController) }
+            composable("nikalpatrak") { NikalPatrakScreen(navController) }
+            composable("localfund") { LocalFundScreen(navController) }
+            composable("localfundaudit") { LocalFundAuditScreen(navController) }
+            composable("aasthapana") { AasthapanaScreen(navController) }
+            composable("sevapustak") { SevaPustakScreen(navController) }
+            composable("arjitraja") { ArjitRajaScreen(navController) }
+            composable("nirlekhan") { NirlekhanGhasaraScreen(navController) }
+            composable("mcsrleave") { McsrLeaveRulesScreen(navController) }
+            composable("mcsrpay") { McsrPayRulesScreen(navController) }
+            composable("gstincometax") { GstIncomeTaxScreen(navController) }
+            composable("kharedi") { KharediPrakriyaScreen(navController) }
+            composable("vittiyaadhikar") { VittiyaAdhikarScreen(navController) }
+            composable(
+                "varule/{idx}",
+                arguments = listOf(navArgument("idx") { type = NavType.IntType }),
+            ) { entry ->
+                VaRuleDetailScreen(navController, entry.arguments?.getInt("idx") ?: 0)
+            }
+            composable("koshagar") { KoshagarAakshepScreen(navController) }
+            composable("koshagarniyam") { KoshagarNiyamScreen(navController) }
+            composable("digitalbooks") { DigitalBooksScreen(navController) }
+            composable("gpfniyam") { GpfNiyamScreen(navController) }
+            composable("enquirymanual") { EnquiryManualScreen(navController) }
+            composable("aakasmikkharch") { AakasmikKharchScreen(navController) }
+            composable("nagarisevaniyam") { NagariSevaNiyamScreen(navController) }
+            composable("mcssharti") { McsSarvasadharanShartiScreen(navController) }
+            composable("padgrahan") { PadgrahanAvadhiScreen(navController) }
+            composable("balancesheet") { BalanceSheetScreen(navController) }
+            composable(
+                "aakshep/{idx}",
+                arguments = listOf(navArgument("idx") { type = NavType.IntType }),
+            ) { entry ->
+                AakshepTopicScreen(navController, entry.arguments?.getInt("idx") ?: 0)
+            }
+            composable("vibhagiyachaukashi") { VibhagiyaChaukashiScreen(navController) }
+            composable("aarakshan") { AarakshanScreen(navController) }
+            composable("bandhkam") { BandhkamScreen(navController) }
+            composable("bandhkampatrak") { SarvBandhkamPatrakScreen(navController) }
+            composable("krishipatrak") { KrishiSahayakPatrakScreen(navController) }
+            composable("localfundlaw") { LocalFundLawScreen(navController) }
+            composable(
+                route = "gratuity?formId={formId}",
+                arguments = listOf(navArgument("formId") {
+                    type = NavType.StringType; nullable = true; defaultValue = null
+                }),
+            ) { entry -> GratuityCalculatorScreen(navController, entry.arguments?.getString("formId")) }
+            composable(
+                route = "pension?formId={formId}",
+                arguments = listOf(navArgument("formId") {
+                    type = NavType.StringType; nullable = true; defaultValue = null
+                }),
+            ) { entry -> PensionCalculatorScreen(navController, entry.arguments?.getString("formId")) }
+            composable(
+                route = "gpf?formId={formId}",
+                arguments = listOf(navArgument("formId") {
+                    type = NavType.StringType; nullable = true; defaultValue = null
+                }),
+            ) { entry -> GpfCalculatorScreen(navController, entry.arguments?.getString("formId")) }
             composable("profile") { ProfileScreen(navController) }
             composable("privacy") { PrivacyPolicyScreen(navController) }
+            composable("subscription") { SubscriptionScreen(navController) }
         }
     }
 }

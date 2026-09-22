@@ -146,7 +146,8 @@ fun TopicDetailScreen(navController: NavController, topicId: String) {
                     items(grs, key = { it.id }) { gr ->
                         val bookmarkId = "pdf:${gr.storagePath}"
                         val isDownloading = downloadingPath == gr.storagePath
-                        val isCached = PdfDownloader.isCached(context, gr.storagePath)
+                        // Bundled PDFs ship in the APK, so they are always "on device".
+                        val isCached = gr.isBundled || PdfDownloader.isCached(context, gr.storagePath)
 
                         GrRow(
                             gr = gr,
@@ -154,7 +155,16 @@ fun TopicDetailScreen(navController: NavController, topicId: String) {
                             isDownloading = isDownloading,
                             isCached = isCached,
                             onClick = {
-                                scope.launch {
+                                if (gr.isBundled) {
+                                    // Ships inside the APK — open from assets, no download.
+                                    PdfOpener.open(context, gr.assetName) {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.pdf_open_failed),
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                } else scope.launch {
                                     downloadingPath = gr.storagePath
                                     val cached = PdfDownloader.cacheFile(context, gr.storagePath)
                                     val file = if (cached.exists() && cached.length() > 0) {

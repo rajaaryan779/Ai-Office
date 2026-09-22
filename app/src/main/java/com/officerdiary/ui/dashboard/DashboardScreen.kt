@@ -25,8 +25,8 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Logout
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -53,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -79,13 +80,6 @@ fun DashboardScreen(navController: NavController) {
     val profile by UserPreferences.profileFlow(context)
         .collectAsState(initial = UserProfile())
     var showLogout by remember { mutableStateOf(false) }
-
-    var topics by remember { mutableStateOf<List<Topic>>(emptyList()) }
-    var topicsLoading by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) {
-        topics = GrRepository.getTopics(context)
-        topicsLoading = false
-    }
 
     if (showLogout) {
         AlertDialog(
@@ -127,12 +121,21 @@ fun DashboardScreen(navController: NavController) {
                     }
                 },
                 actions = {
-                    IconButton(onClick = { }) {
-                        Icon(Icons.Filled.Notifications, contentDescription = null,
+                    // शोध — पूर्वी नोंदणीकृत असूनही कुठूनही उघडता येत नव्हता.
+                    // (इथे आधी निष्क्रिय सूचना-घंटा होती; ती काढून टाकली आहे.)
+                    IconButton(onClick = { navController.navigate("search") }) {
+                        Icon(Icons.Filled.Search,
+                            contentDescription = stringResource(R.string.search_title),
                             tint = MaterialTheme.colorScheme.onPrimary)
                     }
                     IconButton(onClick = { navController.navigate("profile") }) {
                         Icon(Icons.Filled.Person, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary)
+                    }
+                    // बाहेर पडा — प्रोफाइल पानाच्या तळाशी असलेला पर्याय येथे थेट उपलब्ध.
+                    IconButton(onClick = { showLogout = true }) {
+                        Icon(Icons.Filled.Logout,
+                            contentDescription = stringResource(R.string.action_logout),
                             tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
@@ -156,30 +159,8 @@ fun DashboardScreen(navController: NavController) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 ToolsCard(DashboardTools) { route -> navController.navigate(route) }
             }
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                SectionHeading(stringResource(R.string.topics_title))
-            }
-            if (topicsLoading) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(24.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { CircularProgressIndicator() }
-                }
-            } else if (topics.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        text = stringResource(R.string.topics_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                        modifier = Modifier.padding(8.dp),
-                    )
-                }
-            } else {
-                items(topics, key = { it.id }, span = { GridItemSpan(maxLineSpan) }) { topic ->
-                    DashboardTopicRow(topic) { navController.navigate("topic/${topic.id}") }
-                }
-            }
+            // Topics are reached from the bottom "विषय" tab (next to AI सहाय्यक); the home
+            // screen shows only the tools, so the same list is not repeated below them.
             item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(8.dp)) }
         }
     }
@@ -252,11 +233,15 @@ private fun WelcomeCard(profile: UserProfile) {
                     color = MaterialTheme.colorScheme.onSecondary,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Text(
-                    text = dept?.nameMr ?: stringResource(R.string.welcome_login_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.85f),
-                )
+                // विभाग निवडलेला असेल तरच दाखवा. पूर्वी येथे "लॉगिन करा" असा संदेश
+                // दिसत होता — वापरकर्ता लॉगिन असतानाही — जो दिशाभूल करणारा होता.
+                dept?.let {
+                    Text(
+                        text = it.nameMr,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.85f),
+                    )
+                }
             }
         }
     }
@@ -288,6 +273,7 @@ private fun QuickShortcutsRow(items: List<QuickShortcut>, onClick: (String) -> U
                         style = MaterialTheme.typography.labelLarge,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -345,6 +331,7 @@ private fun ToolsCard(tools: List<ToolShortcut>, onClick: (String) -> Unit) {
                                         fontWeight = FontWeight.SemiBold,
                                         textAlign = TextAlign.Center,
                                         maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                             }
@@ -368,45 +355,3 @@ private fun SectionHeading(title: String) {
     )
 }
 
-@Composable
-private fun DashboardTopicRow(topic: Topic, onClick: () -> Unit) {
-    val tint = TileTints[topic.id.hashCode().let { if (it < 0) -it else it } % TileTints.size]
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
-        onClick = onClick,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                Surface(color = tint, shape = CircleShape, modifier = Modifier.fillMaxSize()) {}
-                Icon(
-                    Icons.Filled.Folder,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
-                )
-            }
-            Spacer(Modifier.size(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = topic.labelMr,
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = "${topic.pdfCount} " + stringResource(R.string.pdf_count_suffix),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                )
-            }
-            Icon(
-                Icons.Filled.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-            )
-        }
-    }
-}

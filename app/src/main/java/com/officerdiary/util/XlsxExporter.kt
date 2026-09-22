@@ -23,10 +23,25 @@ object XlsxExporter {
     private const val S_RUPEE = 2
     private const val S_RUPEE2 = 3
     private const val S_LABEL = 4 // bold left label
+    private const val S_RUPEE_BOLD = 5 // bold rupee (bill totals)
 
     sealed interface Cell
     data class TextCell(val value: String, val header: Boolean = false, val label: Boolean = false) : Cell
     data class NumberCell(val value: Double, val decimals: Int = 0) : Cell
+
+    /**
+     * A live spreadsheet formula, e.g. `SUM(C5:C12)` (no leading "="). Excel / Sheets recalculate
+     * it on open, so a generated bill stays editable — change a figure and the totals follow.
+     *
+     * [cached] is the value we computed, written alongside so the number is visible even before
+     * the app recalculates.
+     */
+    data class FormulaCell(
+        val formula: String,
+        val cached: Double = 0.0,
+        val decimals: Int = 0,
+        val bold: Boolean = false,
+    ) : Cell
 
     fun text(v: String) = TextCell(v)
     fun header(v: String) = TextCell(v, header = true)
@@ -34,6 +49,14 @@ object XlsxExporter {
     fun rupee(v: Double) = NumberCell(v, 0)
     fun rupee(v: Long) = NumberCell(v.toDouble(), 0)
     fun number(v: Double, decimals: Int = 2) = NumberCell(v, decimals)
+
+    /** Live formula cell (rupee-formatted). [cached] is the pre-computed result. */
+    fun formula(f: String, cached: Double = 0.0, bold: Boolean = false) =
+        FormulaCell(f.removePrefix("="), cached, 0, bold)
+
+    /** Live formula cell with decimals (e.g. a per-day rate). */
+    fun formulaNum(f: String, cached: Double = 0.0, decimals: Int = 2) =
+        FormulaCell(f.removePrefix("="), cached, decimals, false)
 
     /**
      * Builds rows for a simple key/value report: a bold title row, a bold
@@ -133,6 +156,20 @@ object XlsxExporter {
                         append(trimNumber(cell.value))
                         append("</v></c>")
                     }
+                    is FormulaCell -> {
+                        // <f> is the live formula; <v> is the cached result so the figure shows
+                        // immediately, before the spreadsheet app recalculates.
+                        val style = when {
+                            cell.bold -> S_RUPEE_BOLD
+                            cell.decimals > 0 -> S_RUPEE2
+                            else -> S_RUPEE
+                        }
+                        append("""<c r="$ref" s="$style"><f>""")
+                        append(escape(cell.formula))
+                        append("</f><v>")
+                        append(trimNumber(cell.cached))
+                        append("</v></c>")
+                    }
                 }
             }
             append("</row>")
@@ -202,7 +239,8 @@ object XlsxExporter {
         """</Relationships>"""
 
     // numFmt 164 = Indian-grouped integer rupees, 165 = with 2 decimals.
-    // Styles: 0 normal, 1 header (bold + fill), 2 rupee int, 3 rupee 2dp, 4 bold label.
+    // Styles: 0 normal, 1 header (bold + fill), 2 rupee int, 3 rupee 2dp, 4 bold label,
+    // 5 bold rupee (bill totals).
     private const val STYLES =
         """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>""" +
         """<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">""" +
@@ -217,16 +255,17 @@ object XlsxExporter {
         """<fills count="3">""" +
         """<fill><patternFill patternType="none"/></fill>""" +
         """<fill><patternFill patternType="gray125"/></fill>""" +
-        """<fill><patternFill patternType="solid"><fgColor rgb="FFFFE0B2"/><bgColor indexed="64"/></patternFill></fill>""" +
+        """<fill><patternFill patternType="solid"><fgColor rgb="FFD6F0DE"/><bgColor indexed="64"/></patternFill></fill>""" +
         """</fills>""" +
         """<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>""" +
         """<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>""" +
-        """<cellXfs count="5">""" +
+        """<cellXfs count="6">""" +
         """<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>""" +
         """<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>""" +
         """<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>""" +
         """<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>""" +
         """<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>""" +
+        """<xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>""" +
         """</cellXfs>""" +
         """<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>""" +
         """</styleSheet>"""

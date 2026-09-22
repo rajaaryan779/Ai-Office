@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>पदग्रहण अवधी गणक — महाराष्ट्र शासकीय कर्मचारी</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F3EA; --ledger:#FFFDF9; --line:#dcf0e2;
+    --ink:#1B2A4A; --ink-soft:#54607A;
+    --seal:#0f5c32; --seal-soft:#F3DEDE;
+    --brass:#4ebe7a; --brass-soft:#e9f7ee;
+    --good:#1b7a3d; --good-soft:#DEEFE4;
+    --bad:#1b7a3d; --bad-soft:#F7E0DE;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans Devanagari',sans-serif;}
+  h1,h2,h3,.serif{font-family:'Tiro Devanagari Marathi', serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  .topbar{background:linear-gradient(180deg,var(--ink) 0%, #14203a 100%); color:var(--paper); padding:22px 28px 20px; border-bottom:4px solid var(--brass);}
+  .topbar h1{margin:0; font-size:23px; font-weight:400;}
+  .topbar .sub{font-size:13px; color:#C9CEDD; margin-top:5px; max-width:800px; line-height:1.6;}
+  .topbar .src{font-size:11.5px; color:var(--brass-soft); margin-top:8px; font-family:'JetBrains Mono',monospace;}
+
+  .wrap{max-width:1100px; margin:0 auto; padding:24px 20px 70px; display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  @media (max-width:880px){ .wrap{grid-template-columns:1fr;} }
+
+  .card{background:var(--ledger); border:1px solid var(--line); border-radius:8px; padding:20px 22px;}
+  .card h2{margin:0 0 4px; font-size:18px; font-weight:400; color:var(--ink);}
+  .card .rule-tag{font-size:11px; color:var(--brass); font-family:'JetBrains Mono',monospace; margin-bottom:14px; display:block;}
+
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12.5px; color:var(--ink-soft); margin-bottom:4px;}
+  .field select, .field input{
+    width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:5px;
+    font-family:'Noto Sans Devanagari',sans-serif; font-size:13.5px; background:#fff;
+  }
+  .radio-group{display:flex; flex-direction:column; gap:8px;}
+  .radio-opt{display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border:1px solid var(--line); border-radius:5px; cursor:pointer;}
+  .radio-opt:hover{background:#FBF8F1;}
+  .radio-opt input{margin-top:3px;}
+  .radio-opt .lab{font-size:13px; line-height:1.4;}
+  .radio-opt .lab .en{display:block; font-size:11px; color:var(--ink-soft); font-style:italic;}
+
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+
+  details.special{border:1px dashed var(--line); border-radius:6px; padding:8px 12px; margin-top:6px; margin-bottom:14px;}
+  details.special summary{cursor:pointer; font-size:12.5px; color:var(--brass); font-weight:600;}
+  details.special .opt{font-size:12px; padding:6px 4px; display:flex; gap:6px; align-items:flex-start;}
+
+  .btn{background:var(--seal); color:#fff; border:none; padding:12px 20px; border-radius:6px; font-size:14px; cursor:pointer; width:100%; font-family:'Noto Sans Devanagari',sans-serif;}
+  .btn:hover{background:#5f1c25;}
+
+  .result-card{background:var(--ledger); border:2px solid var(--ink); border-radius:8px; padding:20px 22px; grid-column:1 / -1;}
+  .result-card.empty{border:1px dashed var(--line); color:var(--ink-soft); text-align:center; padding:40px 20px;}
+  .result-head{display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid var(--brass); padding-bottom:10px; margin-bottom:16px;}
+  .result-head h2{margin:0; font-size:20px;}
+  .badge-days{font-family:'JetBrains Mono',monospace; font-size:26px; font-weight:700; color:var(--seal);}
+
+  .breakdown{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:18px;}
+  .bd-item{background:#FBF8F1; border-radius:6px; padding:10px 12px; border:1px solid var(--line);}
+  .bd-item .n{font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:700; color:var(--ink);}
+  .bd-item .l{font-size:11px; color:var(--ink-soft); margin-top:2px;}
+
+  .date-strip{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:16px;}
+  .date-box{flex:1; min-width:200px; background:var(--good-soft); border:1px solid var(--good); border-radius:6px; padding:12px 14px;}
+  .date-box.end{background:var(--seal-soft); border-color:var(--seal);}
+  .date-box .l{font-size:11.5px; color:var(--ink-soft);}
+  .date-box .v{font-family:'JetBrains Mono',monospace; font-size:17px; font-weight:700; margin-top:2px;}
+
+  .rule-note{background:var(--brass-soft); border-left:4px solid var(--brass); padding:10px 14px; border-radius:4px; font-size:12.5px; margin-bottom:10px; line-height:1.6;}
+  .rule-note b{color:var(--ink);}
+  .rule-note .cite{display:block; margin-top:4px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--seal);}
+
+  .warn{background:var(--bad-soft); border:1px solid var(--bad); color:var(--bad); padding:12px 16px; border-radius:6px; font-size:13px; margin-bottom:14px;}
+
+  .ref-table{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px;}
+  .ref-table th, .ref-table td{border:1px solid var(--line); padding:7px 9px; text-align:left;}
+  .ref-table th{background:var(--ink); color:#fff; font-weight:600;}
+  .ref-table tr:nth-child(even) td{background:#FBF8F1;}
+  .ref-table td.num{font-family:'JetBrains Mono',monospace; text-align:center;}
+
+  .source-box{grid-column:1/-1; background:#FBF8F1; border:1px solid var(--line); border-radius:8px; padding:16px 20px; font-size:12px; color:var(--ink-soft); line-height:1.7;}
+  .source-box b{color:var(--ink);}
+
+/* ── गडद रंगसंगती (dark mode) ─────────────────────────────────────────
+   फोन गडद थीमवर असताना ही पाने डोळ्यांना त्रास देणारी पांढरीशुभ्र दिसत होती.
+   येथे फक्त रंग बदलतात — मजकूर, रचना व नियम जसेच्या तसे राहतात. */
+@media (prefers-color-scheme: dark) {
+  html, body { background: #0f1810 !important; color: #e6f0e0 !important; }
+  table, th, td, .card, .box, section, article, .panel, .rule, .wrap, main, header, footer {
+    background-color: transparent !important;
+    border-color: #3a5c32 !important;
+  }
+  th { background: #17563a !important; color: #ffffff !important; }
+  tr:nth-child(even) td { background: #1a1f17 !important; }
+  a { color: #8fe8b4 !important; }
+  h1, h2, h3, h4, h5, h6 { color: #cfecdc !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>पदग्रहण अवधी गणक — महाराष्ट्र शासकीय कर्मचारी</h1>
+  <div class="sub">Automated Joining-Time (Padgrahan Avadhi) Calculator — बदलीनंतर नवीन पदावर रुजू होण्यासाठी अनुज्ञेय पदग्रहण अवधी, प्रारंभ/अंतिम तारीख व शिल्लक रजा नोंद आपोआप काढते.</div>
+  <div class="src">आधार: महाराष्ट्र नागरी सेवा (पदग्रहण अवधी, स्वीयेतर सेवा आणि निलंबन, बडतर्फी व सेवेतून काढून टाकणे यांच्या काळातील प्रदाने) नियम, १९८१ — नियम ९,१०,११,१२,१४,१५,१६,१७,२७,२८,२९,३०</div>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>१. बदलीचा तपशील</h2>
+    <span class="rule-tag">नियम ९(२७), १०, ११, २८</span>
+
+    <div class="field">
+      <label>बदलीचा प्रकार / Type of Transfer</label>
+      <div class="radio-group" id="transferType">
+        <label class="radio-opt"><input type="radio" name="ttype" value="admin" checked>
+          <span class="lab">प्रशासकीय कारणास्तव बदली<span class="en">Administrative transfer — joining time admissible</span></span></label>
+        <label class="radio-opt"><input type="radio" name="ttype" value="request">
+          <span class="lab">स्वतःच्या विनंतीवरून बदली<span class="en">Transfer on own request — NO joining time (नियम २८); फक्त रजा घेता येते</span></span></label>
+        <label class="radio-opt"><input type="radio" name="ttype" value="selection">
+          <span class="lab">स्पर्धा परीक्षा/मुलाखतीनिकालानुसार नवीन नियुक्ती<span class="en">New appointment via open competitive exam/interview — joining time admissible</span></span></label>
+      </div>
+    </div>
+
+    <details class="special" id="specialBlock">
+      <summary>विशेष १-दिवसीय पदग्रहण अवधी प्रकरण लागू आहे का? (नियम १२)</summary>
+      <div class="opt"><input type="checkbox" name="special" value="s1"> <span>एकाच ठिकाणी दोन वेगळ्या इमारतींतील कार्यालयांदरम्यान बदली</span></div>
+      <div class="opt"><input type="checkbox" name="special" value="s2"> <span>एका ठिकाणाहून दुसऱ्या ठिकाणी बदली, पण निवासस्थान बदलण्याची शक्यता नाही</span></div>
+      <div class="opt"><input type="checkbox" name="special" value="s3"> <span>सहायक/उपजिल्हाधिकारी कार्यालयांदरम्यान (त्याच ठिकाणी) बदली</span></div>
+      <div class="opt"><input type="checkbox" name="special" value="s4"> <span>एकाच इमारतीतील कार्यालयांदरम्यान साखळी-पद्धतीने बदली</span></div>
+    </details>
+
+    <div class="field" id="districtField">
+      <label>जिल्हा संबंध (जुने व नवीन कार्यस्थळ) / District Relationship</label>
+      <select id="districtRel">
+        <option value="same">तोच जिल्हा (Same district)</option>
+        <option value="adjoining">लगतचा (सीमा-संलग्न) जिल्हा (Adjoining district)</option>
+        <option value="beyond">बिगर-संलग्न / दूरचा जिल्हा (Non-adjoining / beyond)</option>
+      </select>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>कार्यभार सोडल्याची तारीख / Relief Date</label>
+        <input type="date" id="reliefDate">
+      </div>
+      <div class="field">
+        <label>कार्यभार सोडल्याची वेळ / Time of Relief</label>
+        <select id="reliefTime">
+          <option value="am">मध्यान्हपूर्व (दुपारी १२ पूर्वी)</option>
+          <option value="pm">मध्यान्होत्तर (दुपारी १२ नंतर)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>२. लवकर रुजू / शिल्लक रजा तपासणी</h2>
+    <span class="rule-tag">नियम १४ (परिच्छेद २) — शिल्लक अर्जित रजा जमा</span>
+    <div class="rule-note">
+      जर आदेशान्वये अनुज्ञेय पदग्रहण अवधी पूर्ण न घेता कर्मचाऱ्यास लवकर रुजू होण्यास सांगितले असेल, तर <b>न वापरलेले दिवस (जास्तीत जास्त १० दिवसांच्या मर्यादेत)</b> शिल्लक अर्जित रजा म्हणून जमा होतात. कर्मचाऱ्याने स्वतःहून लवकर रुजू होण्याचे ठरवल्यास हा फायदा मिळत नाही.
+      <span class="cite">स्रोत: नियम १४ व १५(१)(२)</span>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" id="earlyJoin"> आदेशान्वये लवकर रुजू होण्यास सांगितले होते का?</label>
+    </div>
+    <div class="field" id="actualDaysField" style="display:none;">
+      <label>प्रत्यक्ष वापरलेले पदग्रहण अवधीचे दिवस / Days Actually Availed</label>
+      <input type="number" id="actualDays" min="0" step="1" placeholder="उदा. ४">
+    </div>
+
+    <div class="field" style="margin-top:18px;">
+      <label style="font-weight:600; color:var(--ink);">पदग्रहण अवधी वेतन (नियम ३०)</label>
+      <div class="rule-note" style="margin-top:6px;">
+        पदग्रहण अवधी हा कर्तव्य कालावधी समजला जातो. जुन्या पदावर मिळत असलेले वेतन व भत्ते याच दराने पदग्रहण अवधीत मिळतात. बदली लोकहितार्थ नसल्यास पदग्रहण अवधीत वेतन मिळत नाही.
+        <span class="cite">स्रोत: नियम ३०</span>
+      </div>
+    </div>
+
+    <button class="btn" onclick="calculate()">पदग्रहण अवधी काढा / Calculate</button>
+  </div>
+
+  <div class="result-card empty" id="resultCard">
+    वरील तपशील भरून "पदग्रहण अवधी काढा" दाबा — निकाल इथे दिसेल.
+  </div>
+
+  <div class="source-box">
+    <b>महत्त्वाची टीप:</b> हा गणक महाराष्ट्र नागरी सेवा (पदग्रहण अवधी, स्वीयेतर सेवा आणि निलंबन, बडतर्फी व सेवेतून काढून टाकणे यांच्या काळातील प्रदाने) नियम, १९८१ मधील नियम ९ ते ३० वरील सर्वसाधारण तरतुदींवर आधारित मार्गदर्शक अंदाज देतो. रविवार वगळणे व सार्वजनिक सुट्ट्यांची गणना यात अंदाजे धरली आहे; प्रत्यक्ष तारखा स्थानिक सुट्ट्यांनुसार बदलू शकतात. ३० दिवसांपेक्षा अधिक पदग्रहण अवधीसाठी व नियम २७ अंतर्गत अपवादात्मक प्रकरणांसाठी विभाग प्रमुखांची मान्यता आवश्यक आहे. अंतिम निर्णयासाठी आपल्या आस्थापना/लेखा शाखेशी व मूळ नियमपुस्तिकेशी पडताळणी करावी.
+  </div>
+
+  <div class="source-box">
+    <h3 style="margin:0 0 8px;">नियम संदर्भ सूची / Rule Quick-Reference</h3>
+    <table class="ref-table">
+      <tr><th>नियम</th><th>विषय</th></tr>
+      <tr><td class="num">९, १०, ११</td><td>पदग्रहण अवधीची अनुज्ञेयता — प्रशासकीय बदली/सामुदायिक स्थलांतर/स्पर्धा परीक्षा नियुक्तीवेळी</td></tr>
+      <tr><td class="num">१२(१)(२)(३)</td><td>१ दिवसाचा पदग्रहण अवधी — विशेष प्रकरणे (एकाच ठिकाणी/इमारतीत बदली)</td></tr>
+      <tr><td class="num">१४, १५(१)(२)</td><td>पदग्रहण अवधीची गणना — ७ दिवस तयारी + प्रवास दिवस (तोच/लगतचा जिल्हा=१, दूरचा जिल्हा=२); कमाल ३० दिवस</td></tr>
+      <tr><td class="num">१६</td><td>संक्रमण काळात नियुक्तीत बदल झाल्यास — पुन्हा ७ दिवस तयारी मिळत नाही, प्रवास कालावधी वाढू शकतो</td></tr>
+      <tr><td class="num">१७</td><td>संक्रमण काळात खाजगी/वैद्यकीय रजा घेतल्यास गणना क्रम</td></tr>
+      <tr><td class="num">२७</td><td>कर्मचाऱ्याचा दोष नसताना विलंब झाल्यास विभाग प्रमुखांकडून कमाल ३० दिवसांपर्यंत मान्यता</td></tr>
+      <tr><td class="num">२८</td><td>विनंतीवरून बदली झाल्यास पदग्रहण अवधी अनुज्ञेय नाही — फक्त रजा</td></tr>
+      <tr><td class="num">२९</td><td>पदग्रहण अवधी संपल्यानंतर विनाकारण गैरहजर राहणे गैरवर्तन मानले जाते</td></tr>
+      <tr><td class="num">३०</td><td>पदग्रहण अवधी वेतन — कर्तव्य कालावधी, जुन्या पदाचे वेतन/भत्ते लागू</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<script>
+document.getElementById('earlyJoin').addEventListener('change', function(){
+  document.getElementById('actualDaysField').style.display = this.checked ? 'block' : 'none';
+});
+document.querySelectorAll('input[name=ttype]').forEach(r => r.addEventListener('change', updateDistrictVisibility));
+function updateDistrictVisibility(){
+  const t = document.querySelector('input[name=ttype]:checked').value;
+  document.getElementById('districtField').style.display = (t === 'request') ? 'none' : 'block';
+}
+updateDistrictVisibility();
+
+function addDaysSkippingSunday(startDate, count){
+  // Counts `count` days, skipping Sundays (per rule 15: प्रत्यक्ष प्रवासाचे दिवस मोजताना रविवार धरला जात नाही)
+  let d = new Date(startDate);
+  let counted = 0;
+  while(counted < count){
+    d.setDate(d.getDate() + 1);
+    if(d.getDay() !== 0) counted++;
+  }
+  return d;
+}
+
+function fmtDate(d){
+  return d.toLocaleDateString('mr-IN', { year:'numeric', month:'long', day:'numeric' });
+}
+
+function calculate(){
+  const ttype = document.querySelector('input[name=ttype]:checked').value;
+  const specials = Array.from(document.querySelectorAll('input[name=special]:checked')).map(c=>c.value);
+  const distRel = document.getElementById('districtRel').value;
+  const reliefDateStr = document.getElementById('reliefDate').value;
+  const reliefTime = document.getElementById('reliefTime').value;
+  const earlyJoin = document.getElementById('earlyJoin').checked;
+  const actualDays = parseInt(document.getElementById('actualDays').value) || 0;
+
+  const card = document.getElementById('resultCard');
+  card.classList.remove('empty');
+
+  if(!reliefDateStr){
+    card.innerHTML = `<div class="warn">कृपया कार्यभार सोडल्याची तारीख भरा / Please enter the relief date.</div>`;
+    return;
+  }
+
+  // ---- Case: Request transfer -> no joining time ----
+  if(ttype === 'request'){
+    card.innerHTML = `
+      <div class="result-head"><h2>निकाल / Result</h2><span class="badge-days">० दिवस</span></div>
+      <div class="warn">
+        <b>विनंतीवरून बदली झाल्याने पदग्रहण अवधी अनुज्ञेय नाही (नियम २८).</b><br>
+        नवीन ठिकाणी हजर होण्यासाठी आवश्यक तेवढे दिवस <b>रजा</b> (अर्जित/अर्धवेतनी/असाधारण — किरकोळ रजा नव्हे) घेता येईल. जेथून बदली झाली तेथील सक्षम प्राधिकारी अशी रजा मंजूर करतील.
+      </div>
+      <div class="rule-note">स्रोत: नियम २८, २९ — महाराष्ट्र नागरी सेवा (पदग्रहण अवधी...) नियम, १९८१</div>
+    `;
+    return;
+  }
+
+  // ---- Determine entitled days ----
+  let prepDays = 7, travelDays, isSpecialOneDay = false;
+  if(specials.length > 0){
+    isSpecialOneDay = true;
+  }
+  if(distRel === 'same' || distRel === 'adjoining') travelDays = 1;
+  else travelDays = 2;
+
+  let totalDays = isSpecialOneDay ? 1 : (prepDays + travelDays);
+  let cappedNote = '';
+  if(totalDays > 30){ totalDays = 30; cappedNote = 'कमाल ३० दिवसांच्या मर्यादेत बसवले (नियम १४/१५); अधिकसाठी विभाग प्रमुखांची मान्यता आवश्यक.'; }
+
+  // ---- Start date per relief time ----
+  const relief = new Date(reliefDateStr + 'T00:00:00');
+  let startDate = new Date(relief);
+  if(reliefTime === 'pm'){ startDate.setDate(startDate.getDate() + 1); }
+
+  // ---- End date, skipping Sundays for the counted days ----
+  const endDate = isSpecialOneDay
+    ? addDaysSkippingSunday(new Date(startDate.getTime() - 86400000), 1)
+    : addDaysSkippingSunday(new Date(startDate.getTime() - 86400000), totalDays);
+
+  // ---- Leave credit if joined early ----
+  let leaveCreditHtml = '';
+  if(earlyJoin && actualDays >= 0 && !isSpecialOneDay){
+    const unused = Math.max(0, totalDays - actualDays);
+    const credited = Math.min(unused, 10);
+    leaveCreditHtml = `
+      <div class="bd-item">
+        <div class="n">${credited} दिवस</div>
+        <div class="l">शिल्लक अर्जित रजा जमा (कमाल १० दिवस) / Earned Leave Credited</div>
+      </div>`;
+  }
+
+  card.innerHTML = `
+    <div class="result-head">
+      <h2>निकाल / Result</h2>
+      <span class="badge-days">${totalDays} दिवस</span>
+    </div>
+
+    ${isSpecialOneDay ? `<div class="rule-note"><b>विशेष प्रकरण लागू (नियम १२)</b> — फक्त १ दिवसाचा पदग्रहण अवधी अनुज्ञेय.<span class="cite">स्रोत: नियम १२(१)(२)(३)</span></div>` : `
+    <div class="breakdown">
+      <div class="bd-item"><div class="n">${prepDays} दिवस</div><div class="l">तयारीसाठी कालावधी (Preparation)</div></div>
+      <div class="bd-item"><div class="n">${travelDays} दिवस</div><div class="l">प्रवास कालावधी (${distRel==='beyond'?'दूरचा जिल्हा':'तोच/लगतचा जिल्हा'})</div></div>
+      <div class="bd-item"><div class="n">${totalDays} दिवस</div><div class="l">एकूण अनुज्ञेय पदग्रहण अवधी</div></div>
+      ${leaveCreditHtml}
+    </div>`}
+
+    <div class="date-strip">
+      <div class="date-box">
+        <div class="l">प्रारंभ तारीख / Start Date</div>
+        <div class="v">${fmtDate(startDate)}</div>
+      </div>
+      <div class="date-box end">
+        <div class="l">अंतिम तारीख (रुजू होण्याची अंतिम मुदत) / End Date</div>
+        <div class="v">${fmtDate(endDate)}</div>
+      </div>
+    </div>
+
+    ${cappedNote ? `<div class="warn">${cappedNote}</div>` : ''}
+
+    <div class="rule-note">
+      कार्यभार <b>${reliefTime==='am'?'मध्यान्हपूर्व':'मध्यान्होत्तर'}</b> सोडल्याने पदग्रहण अवधी <b>${reliefTime==='am'?'त्याच दिवसापासून':'दुसऱ्या दिवसापासून'}</b> मोजला आहे. प्रत्यक्ष मोजणीत रविवार वगळला आहे (सार्वजनिक सुट्टी वगळली जात नाही — ती वेगळी तपासा).
+      <span class="cite">स्रोत: नियम १४, १५(१)(२)</span>
+    </div>
+    <div class="rule-note">
+      पदग्रहण अवधी हा कर्तव्य कालावधी असून जुन्या पदाचे वेतन व भत्ते याच दराने मिळतात (बदली लोकहितार्थ असल्यास).
+      <span class="cite">स्रोत: नियम ३०</span>
+    </div>
+    <div class="warn" style="background:var(--good-soft); border-color:var(--good); color:var(--good);">
+      पदग्रहण अवधी संपल्यानंतर ताबडतोब नवीन ठिकाणी हजर व्हावे — अन्यथा वेतन/रजावेतन हक्क राहणार नाही व विनाकारण गैरहजेरी गैरवर्तन मानली जाईल (नियम २९). विलंब कर्मचाऱ्याच्या दोषाशिवाय झाल्यास विभाग प्रमुख कमाल ३० दिवसांपर्यंत मान्यता देऊ शकतात (नियम २७).
+    </div>
+  `;
+}
+</script>
+
+<div style="margin:18px 12px;padding:12px 14px;border:1px solid #d8d8d8;border-radius:10px;background:#fafafa;color:#444;font-size:12.5px;line-height:1.7">⚠ हे अ‍ॅप खाजगी व स्वतंत्र आहे. याचा महाराष्ट्र शासनाशी कोणताही संबंध नाही. ही माहिती केवळ संदर्भासाठी असून अधिकृत मजकुरासाठी शासनाच्या मूळ प्रकाशनाची पडताळणी करावी.</div>
+</body>
+</html>

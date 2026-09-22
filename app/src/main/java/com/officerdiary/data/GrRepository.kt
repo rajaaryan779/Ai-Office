@@ -2,6 +2,8 @@ package com.officerdiary.data
 
 import android.content.Context
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.tasks.await
 
 /** A single GR together with the topic it lives under — used for app-wide GR search. */
@@ -48,7 +50,7 @@ object GrRepository {
         cachedTopics?.let { return it }
         return try {
             val snapshot = db.collection("topics").get().await()
-            val topics = snapshot.documents.mapNotNull { doc ->
+            val remote = snapshot.documents.mapNotNull { doc ->
                 val labelMr = doc.getString("labelMr") ?: return@mapNotNull null
                 val grCount = (doc.getLong("grCount") ?: 0L).toInt()
                 Topic(
@@ -58,12 +60,15 @@ object GrRepository {
                     labelEn = doc.getString("labelEn") ?: "",
                     pdfs = List(grCount) { TopicPdf("", "", 0) },
                 )
-            }.sortedWith(topicOrder)
+            }
+            val topics = (remote + LocalTopics.topics).sortedWith(topicOrder)
             cachedTopics = topics
             topics
         } catch (_: Exception) {
             val local = try { TopicRepository.load(context) } catch (_: Exception) { null }
-            (local?.topics ?: emptyList()).sortedWith(topicOrder)
+            val fallback = (local?.topics ?: emptyList())
+                .filterNot { t -> LocalTopics.topics.any { it.id == t.id } }
+            (fallback + LocalTopics.topics).sortedWith(topicOrder)
         }
     }
 
@@ -77,8 +82,13 @@ object GrRepository {
      * Tries a single Firestore collectionGroup query first (fast); if that is
      * blocked or empty, falls back to reading each topic's `grs` subcollection.
      */
-    suspend fun getAllGrs(context: Context): List<GrEntry> {
-        cachedAllGrs?.let { return it }
+    /*
+     * संपूर्ण GR संच वाचून त्यावर mapNotNull / groupBy / sortedBy चालवले जाते.
+     * हे CPU-केंद्रित काम पूर्वी कॉल करणाऱ्याच्या थ्रेडवर (म्हणजे मुख्य थ्रेडवर)
+     * होत होते. आता ते IO थ्रेडवर होते.
+     */
+    suspend fun getAllGrs(context: Context): List<GrEntry> = withContext(Dispatchers.IO) {
+        cachedAllGrs?.let { return@withContext it }
         val topics = getTopics(context)
         val labels = topics.associate { it.id to it.labelMr }
 
@@ -117,18 +127,32 @@ object GrRepository {
             }
         }
 
-        // Warm the per-topic GR cache as well
-        list.groupBy { it.topicId }.forEach { (tid, entries) ->
-            cachedGrs[tid] = entries.map { it.gr }.sortedBy { it.name }
+        // Only cache a non-empty result. An empty list here means BOTH the
+        // collectionGroup query and every per-topic fallback failed (transient
+        // network / offline) — caching that would wedge the AI assistant and
+        // search into "no GRs" for the whole session. Leave the cache unset so
+        // the next call retries.
+        // Bundled topics never come back from Firestore — fold them in so app-wide search and the
+        // AI assistant see them too. Filter first so the per-topic fallback path can't duplicate.
+        val full = list.filterNot { LocalTopics.isLocal(it.topicId) } + LocalTopics.entries
+
+        if (list.isNotEmpty()) {
+            full.groupBy { it.topicId }.forEach { (tid, entries) ->
+                cachedGrs[tid] = entries.map { it.gr }.sortedBy { it.name }
+            }
+            cachedAllGrs = full
         }
-        cachedAllGrs = list
-        return list
+        return@withContext full
     }
 
     // ── GRs ─────────────────────────────────────────────────────────────────
 
     suspend fun getGrs(topicId: String): List<RemoteGr> {
+        LocalTopics.grs[topicId]?.let { return it }
         cachedGrs[topicId]?.let { return it }
+        // GRs bundled into a topic that also exists in Firestore are appended to whatever
+        // comes back, so they show up even when the network read fails.
+        val extras = LocalTopics.extraGrs[topicId].orEmpty()
         return try {
             val snapshot = db.collection("topics").document(topicId)
                 .collection("grs").get().await()
@@ -145,10 +169,11 @@ object GrRepository {
                     hasText = doc.getBoolean("hasText") ?: false,
                 )
             }.sortedBy { it.name }
-            cachedGrs[topicId] = grs
-            grs
+            val merged = extras + grs
+            cachedGrs[topicId] = merged
+            merged
         } catch (_: Exception) {
-            emptyList()
+            extras
         }
     }
 

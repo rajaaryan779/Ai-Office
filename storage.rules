@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Ai प्रशासन — Firebase Storage नियम.
+// वापरकर्त्याच्या संचिका फक्त त्यालाच; कमाल १० MB.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{uid}/forms/{fileName} {
+      // read वर request.resource अस्तित्वात नसतो; एकत्र ठेवल्यास डाउनलोड अडतो.
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null
+                   && request.auth.uid == uid
+                   && request.resource.size < 10 * 1024 * 1024;
+    }
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

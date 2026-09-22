@@ -53,3 +53,12 @@ screen_check.png
 # Python bytecode cache
 __pycache__/
 *.pyc
+
+# --- Firebase / service-account credentials -------------------------------
+# backend/firebase-credentials.json was a LIVE admin key sitting unignored;
+# these patterns stop any copy of a service-account key being committed.
+firebase-credentials.json
+**/firebase-credentials.json
+serviceAccountKey.json
+**/serviceAccountKey.json
+*service-account*.json

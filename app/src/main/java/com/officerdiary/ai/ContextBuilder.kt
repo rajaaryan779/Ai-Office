@@ -1,24 +1,23 @@
 package com.officerdiary.ai
 
 import android.content.Context
-import com.officerdiary.data.Book
-import com.officerdiary.data.BookRepository
 import com.officerdiary.data.GrEntry
 import com.officerdiary.data.GrRepository
+import com.officerdiary.data.PayReckonerRepository
+import com.officerdiary.data.ReckonerPostEntry
 import com.officerdiary.data.RemoteGr
 import com.officerdiary.data.Topic
 import com.officerdiary.data.TopicPdf
 import com.officerdiary.data.TopicRepository
+import com.officerdiary.tools.FixationReckoner
+import com.officerdiary.tools.GovDocType
+import com.officerdiary.tools.McsrLeaveRules
+import com.officerdiary.tools.VittiyaAdhikar
 import kotlin.math.ln
 
 data class TopicHit(
     val topic: Topic,
     val matchedPdfs: List<TopicPdf>,
-    val score: Int,
-)
-
-data class BookHit(
-    val book: Book,
     val score: Int,
 )
 
@@ -33,6 +32,18 @@ data class GrSource(
     val text: String,
 ) {
     val gr: RemoteGr get() = hit.entry.gr
+
+    /**
+     * GR चे मराठी नाव — साठवलेले नाव इंग्रजीत असले तरी.
+     *
+     * संग्रहातील काही GR ची नावे इंग्रजीत नोंदवलेली आहेत; ती नावे संदर्भात दिली की मॉडेल तीच
+     * उद्धृत करते आणि उत्तरात व "संदर्भ शा.नि." यादीत शासन निर्णय इंग्रजीत दिसतो. येथे GR चा
+     * मजकूर आधीच उतरवलेला असल्याने त्यातील "विषय :" ओळ हेच खरे मराठी नाव म्हणून वापरले जाते.
+     */
+    val nameMr: String get() = GovDocType.displayNameMr(gr.name, text)
+
+    /** प्रदर्शनासाठी मराठी नाव धारण करणारी प्रत — उघडण्याचा मार्ग (storagePath) तसाच राहतो. */
+    fun grWithMarathiName(): RemoteGr = gr.copy(name = nameMr)
 }
 
 object ContextBuilder {
@@ -130,19 +141,6 @@ object ContextBuilder {
             .take(maxGrs)
     }
 
-    fun pickTopBooks(context: Context, question: String, maxBooks: Int = 3): List<BookHit> {
-        val tokens = tokenize(question)
-        if (tokens.isEmpty()) return emptyList()
-        return BookRepository.load(context).map { b ->
-            val haystack = (b.titleMr + " " + b.titleEn + " " + b.tags.joinToString(" ")).lowercase()
-            val score = tokens.count { tok -> tokenMatches(haystack, tok) }
-            BookHit(b, score)
-        }
-            .filter { it.score > 0 }
-            .sortedByDescending { it.score }
-            .take(maxBooks)
-    }
-
     /**
      * Narrows the fetched GRs down to the ones the answer must come from.
      *
@@ -174,13 +172,51 @@ object ContextBuilder {
                 "याच मजकुरात प्रश्नाचे उत्तर शोधा आणि त्यातूनच उत्तर द्या.\n\n"
         )
         sources.forEach { s ->
-            append("════ 【GR: ").append(s.gr.name).append("】 ════\n")
+            // नाव मराठीत — इंग्रजी नाव संदर्भात गेले की मॉडेल तेच उत्तरात उद्धृत करते.
+            append("════ 【GR: ").append(s.nameMr).append("】 ════\n")
             append(s.text.take(GR_TEXT_BUDGET)).append('\n')
             append("════════════════════════════════════════════\n\n")
         }
         append(
             "(उत्तर वरील मजकुरातच असले पाहिजे. या मजकुरात उत्तर नसेल, तर फक्त एवढेच सांगा: " +
             "\"या प्रश्नाचे नेमके उत्तर उपलब्ध GR मजकुरात आढळले नाही.\" — स्वतःहून कोणतीही माहिती जोडू नका.)"
+        )
+    }
+
+    /**
+     * Context for a GR pulled from the FULL official corpus (~१,६९,००० शा.नि., see
+     * [com.officerdiary.data.ArchiveGrRepository]) rather than the curated in-app set.
+     *
+     * The GR's own Marathi text is the only source, exactly as with a curated GR.
+     *
+     * The corpus index is in English (title + department), and handing that index to the model
+     * was why GR names came back in English: given an English title, the model cited it
+     * verbatim. No English reaches the model now — the document's विषय and क्रमांक are read out
+     * of its own Marathi body instead, which is where they belong. When the OCR is poor enough
+     * that neither line is found, the header is simply omitted and the body stands on its own.
+     */
+    fun buildArchiveGrSnippet(dateMr: String, text: String): String = buildString {
+        // The corpus holds परिपत्रक and अधिसूचना as well as शासन निर्णय, so the document is
+        // named by what it actually declares itself to be — the model then refers to it
+        // correctly rather than calling every circular a GR.
+        val kind = GovDocType.of(text) ?: GovDocType.GENERIC
+        val subjectMr = GovDocType.subjectOf(text)
+        val numberMr = GovDocType.numberOf(text)
+
+        append("खालील ").append(kind).append("चा प्रत्यक्ष मराठी मजकूर दिला आहे. हाच तुमचा एकमेव स्रोत आहे —\n")
+        append("याच मजकुरात प्रश्नाचे उत्तर शोधा आणि त्यातूनच उत्तर द्या.\n\n")
+        append("════ 【").append(kind)
+        if (dateMr.isNotBlank()) append(" — दि. ").append(dateMr)
+        append("】 ════\n")
+        if (numberMr != null) append("क्रमांक : ").append(numberMr).append('\n')
+        if (subjectMr != null) append("विषय : ").append(subjectMr).append('\n')
+        if (numberMr != null || subjectMr != null) append('\n')
+        append(text.take(GR_TEXT_BUDGET)).append('\n')
+        append("════════════════════════════════════════════\n\n")
+        append(
+            "(उत्तर वरील मजकुरातच असले पाहिजे. या मजकुरात उत्तर नसेल, तर फक्त एवढेच सांगा: " +
+            "\"या प्रश्नाचे नेमके उत्तर उपलब्ध GR मजकुरात आढळले नाही.\" — स्वतःहून कोणतीही माहिती जोडू नका. " +
+            "दस्तऐवजाचा उल्लेख करताना वरील मराठी विषय व क्रमांकच वापरा; इंग्रजी नाव देऊ नका.)"
         )
     }
 
@@ -197,7 +233,6 @@ object ContextBuilder {
 
     fun buildContextSnippet(
         topicHits: List<TopicHit>,
-        bookHits: List<BookHit> = emptyList(),
         grHits: List<GrHit> = emptyList(),
         allTopicNames: List<String> = emptyList(),
         grTexts: List<Pair<RemoteGr, String>> = emptyList(),
@@ -217,7 +252,7 @@ object ContextBuilder {
             sb.append("════════════════════════════════════════════\n")
             sb.append("(वरील मजकुरात उत्तर असेल तरच द्या; नसेल तर 'उपलब्ध GR मजकुरात आढळले नाही' सांगा.)\n\n")
         }
-        if (topicHits.isEmpty() && bookHits.isEmpty() && grHits.isEmpty()) {
+        if (topicHits.isEmpty() && grHits.isEmpty()) {
             sb.append("या प्रश्नाशी संबंधित कोणताही GR अ‍ॅपमध्ये सापडला नाही. ")
             sb.append("कृपया वापरकर्त्याला फक्त एवढेच सांगा: \"हा विषय / प्रश्न सध्या अ‍ॅपमध्ये उपलब्ध नाही.\" ")
             sb.append("स्वतःहून कोणतेही सामान्य उत्तर, सल्ला किंवा माहिती देऊ नका.")
@@ -254,13 +289,205 @@ object ContextBuilder {
                 pdfs.take(5).forEach { p -> sb.append("   - ").append(p.name).append('\n') }
             }
         }
-        if (bookHits.isNotEmpty()) {
-            sb.append("\nसंबंधित संदर्भ ग्रंथ (DAT महाकोष):\n")
-            bookHits.forEach { bh ->
-                sb.append(" - ").append(bh.book.titleMr).append(" (").append(bh.book.titleEn).append(")\n")
+        return sb.toString()
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    //  Department pay data + fixation rules  (RPS-2019 reckoner)
+    //  Lets the AI answer "what is the pay level / grade pay of <post>?" and
+    //  "what are the fixation rules?" from the same official data the reckoner uses.
+    // ──────────────────────────────────────────────────────────────────────────
+
+    data class ReckonerMatch(val deptName: String, val post: ReckonerPostEntry, val score: Int)
+
+    /** Keywords that mark a pay / fixation question (so rules are always attached). */
+    private val FIXATION_KEYWORDS = setOf(
+        "वेतन", "निश्चिती", "निश्चीती", "वेतननिश्चिती", "स्तर", "वेतनस्तर", "श्रेणी", "ग्रेड",
+        "पदोन्नती", "आश्वासित", "कालबद्ध", "आयोग", "मॅट्रिक्स", "वेतनवाढ", "बँड", "फिटमेंट",
+        "संक्रमण", "पद", "पगार",
+        "pay", "fixation", "level", "grade", "promotion", "matrix", "increment",
+        "scale", "band", "cpc", "payband", "fitment", "salary",
+    )
+
+    fun isFixationQuery(question: String): Boolean =
+        tokenize(question).any { it in FIXATION_KEYWORDS }
+
+    /**
+     * Marathi post-name → English keyword, since the schedule's designations are printed in
+     * English. Matched by prefix, so an inflected token (शिपाईचा, तलाठ्याचे) still resolves.
+     */
+    private val POST_ALIASES: Map<String, String> = mapOf(
+        "शिपाई" to "peon", "परिचर" to "peon", "सफाई" to "sweeper", "सफाईगार" to "sweeper",
+        "वाहनचालक" to "driver", "चालक" to "driver", "तलाठी" to "talathi", "तलाठ" to "talathi",
+        "कोतवाल" to "kotwal", "लिपिक" to "clerk", "कारकून" to "clerk", "टंकलेखक" to "typist",
+        "लघुलेखक" to "steno", "स्टेनो" to "steno", "आचारी" to "cook", "चौकीदार" to "watchman",
+        "तहसीलदार" to "tahsildar", "नायब" to "naib", "मंडळ" to "circle", "सहायक" to "assistant",
+        "सहाय्यक" to "assistant", "अधीक्षक" to "superintendent", "लेखापाल" to "accountant",
+        "लेखाधिकारी" to "accounts", "कोषागार" to "treasury", "अभियंता" to "engineer",
+        "कनिष्ठ" to "junior", "वरिष्ठ" to "senior", "परिचारिका" to "nurse", "अधिपरिचारिका" to "nurse",
+        "वैद्यकीय" to "medical", "डॉक्टर" to "medical", "शिक्षक" to "teacher",
+        "मुख्याध्यापक" to "head master", "प्राध्यापक" to "professor", "ग्रामसेवक" to "gram",
+        "ग्रामविकास" to "gram", "वनरक्षक" to "forest guard", "वनपाल" to "forester",
+        "माळी" to "mali", "सुतार" to "carpenter", "गवंडी" to "mason", "संचालक" to "director",
+        "उपसंचालक" to "deputy director", "सचिव" to "secretary", "आयुक्त" to "commissioner",
+        "निरीक्षक" to "inspector", "अनुरेखक" to "tracer", "आरेखक" to "draughtsman",
+    )
+
+    private fun expandAliases(tokens: List<String>): List<String> {
+        if (tokens.isEmpty()) return tokens
+        val out = LinkedHashSet(tokens)
+        for (t in tokens) for ((mr, en) in POST_ALIASES) if (t.startsWith(mr)) out.add(en)
+        return out.toList()
+    }
+
+    /**
+     * Posts whose designation matches the question, across every department. Designation
+     * matches are the strong signal; a department-name match only nudges the ranking.
+     * Deduped by (designation, level) and capped so the context stays compact.
+     */
+    fun pickReckonerPosts(context: Context, question: String, max: Int = 12): List<ReckonerMatch> {
+        val tokens = expandAliases(tokenize(question))
+        if (tokens.isEmpty()) return emptyList()
+        val depts = PayReckonerRepository.load(context)
+        val hits = ArrayList<ReckonerMatch>()
+        for (d in depts) {
+            val deptHay = d.name.lowercase()
+            val deptScore = tokens.count { tokenMatches(deptHay, it) }
+            for (p in d.posts) {
+                val desgScore = tokens.count { tokenMatches(p.designation.lowercase(), it) }
+                if (desgScore == 0) continue          // must match the post name itself
+                hits.add(ReckonerMatch(d.name, p, desgScore * 4 + deptScore))
             }
         }
-        return sb.toString()
+        val best = LinkedHashMap<String, ReckonerMatch>()
+        for (m in hits.sortedByDescending { it.score }) {
+            val key = m.post.designation.lowercase() + "|" + m.post.level7th
+            if (key !in best) best[key] = m
+        }
+        return best.values.sortedByDescending { it.score }.take(max)
+    }
+
+    /** Compact fixation rules + types + occasions, for the AI context. */
+    fun buildRulesSnippet(): String = buildString {
+        append("════ वेतन निश्चिती नियम (वेतन आयोगनिहाय) ════\n")
+        FixationReckoner.CPC_RULES.forEach { r ->
+            append(r.cpcMr).append(" — ").append(r.effectiveMr).append('\n')
+            r.points.forEach { append("   • ").append(it).append('\n') }
+        }
+        append("\nवेतन निश्चितीचे प्रकार:\n")
+        FixationReckoner.TYPES.forEach { append("   • ").append(it.nameMr).append(" — ").append(it.ruleMr).append('\n') }
+        append("\nवेतन निश्चिती केव्हा (प्रसंग):\n")
+        FixationReckoner.OCCASIONS.forEach { append("   • ").append(it.nameMr).append(" — ").append(it.detailMr).append('\n') }
+        append('\n')
+    }
+
+    /**
+     * The official-data context block for a question: matching posts (department, 6th-CPC
+     * grade pay + pay band, 7th-CPC level + entry pay) and — when the question is about
+     * pay/fixation — the fixation rules. Empty string when nothing relevant is found.
+     */
+    /**
+     * ॲपमध्ये साठवलेला अधिकृत नियम-मजकूर — Firestore मधील GR संग्रहाव्यतिरिक्त.
+     *
+     * महाराष्ट्र नागरी सेवा (रजा) नियम, १९८१ (दि. २८.०१.२०२५ पर्यंत सुधारित) व वित्तीय अधिकार
+     * नियम पुस्तिका, उपविभाग एक (शा.नि. दि. ११.०८.२०२६). प्रश्नाशी जुळणारे नियमच संदर्भात
+     * दिले जातात, त्यामुळे संदर्भ आटोपशीर राहतो.
+     */
+    fun buildInAppRulesSnippet(question: String): String {
+        val toks = tokenize(question).filter { it.length >= 3 }
+        if (toks.isEmpty()) return ""
+
+        fun score(vararg fields: String): Int =
+            toks.count { t -> fields.any { it.contains(t, ignoreCase = true) } }
+
+        val leaveHits = McsrLeaveRules.RULES
+            .map { it to score(it.no, it.titleMr, it.bodyMr.take(1200)) }
+            .filter { it.second > 0 }
+            .sortedByDescending { it.second }
+            .take(3)
+
+        val vaHits = VittiyaAdhikar.SUBDIV_ONE
+            .map { r ->
+                r to score(r.srNo, r.ruleNo, r.titleMr,
+                    r.authorities.joinToString(" ") { it.authorityMr + " " + it.limitMr })
+            }
+            .filter { it.second > 0 }
+            .sortedByDescending { it.second }
+            .take(4)
+
+        if (leaveHits.isEmpty() && vaHits.isEmpty()) return ""
+
+        return buildString {
+            if (leaveHits.isNotEmpty()) {
+                append("════ महाराष्ट्र नागरी सेवा (रजा) नियम, १९८१ ")
+                append("(दि. २८.०१.२०२५ पर्यंत सुधारित) ════\n")
+                leaveHits.forEach { (r, _) ->
+                    append("【नियम ").append(r.no).append(" — ").append(r.titleMr).append("】\n")
+                    append(r.bodyMr.take(GR_TEXT_BUDGET / 2)).append("\n\n")
+                }
+                append("════════════════════════════════════════════\n\n")
+            }
+            if (vaHits.isNotEmpty()) {
+                append("════ वित्तीय अधिकार — मुंबई वित्तीय नियम, १९५९ (उपविभाग एक) ════\n")
+                append("आधार: ").append(VittiyaAdhikar.GR_2026).append('\n')
+                append("(या शासन निर्णयाच्या परिच्छेद १३ अन्वये यापूर्वीचे सर्व वित्तीय अधिकार " +
+                    "प्रदान आदेश निष्प्रभावित झाले आहेत.)\n")
+                vaHits.forEach { (r, _) ->
+                    append("【अ.क्र. ").append(r.srNo).append(" · नियम ").append(r.ruleNo)
+                    append("】 ").append(r.titleMr).append('\n')
+                    r.authorities.forEach { a ->
+                        append("   - ").append(a.authorityMr).append(" : ")
+                            .append(a.limitMr).append('\n')
+                    }
+                    if (r.noteMr.isNotBlank()) append("   अट: ").append(r.noteMr).append('\n')
+                }
+                append("════════════════════════════════════════════\n\n")
+            }
+        }
+    }
+
+    fun buildDataContext(context: Context, question: String): String {
+        val matches = pickReckonerPosts(context, question)
+        val fixationQuery = isFixationQuery(question)
+        /*
+         * A designation match alone is NOT enough to treat this as a pay question.
+         *
+         * Designations are matched on substrings, and the schedule holds 6,045 of them, so
+         * ordinary words collide constantly: "land" sits inside Land Acquisition Officer and
+         * "group" inside several cadres. On that basis a question about the Land Titling Act
+         * was answered from the pay table and the GR corpus was never consulted at all —
+         * the assistant replied "उपलब्ध नाही" about a GR it was holding.
+         *
+         * So pay data now requires actual pay intent, with one exception: a bare post name
+         * ("तलाठी?") is a pay question even though it names no pay term.
+         */
+        val postNameOnly = matches.isNotEmpty() && tokenize(question).size <= 3
+        if (!fixationQuery && !postNameOnly) return ""
+        if (matches.isEmpty() && !fixationQuery) return ""
+        return buildString {
+            if (matches.isNotEmpty()) {
+                append("════ पदनिहाय वेतन माहिती — अधिकृत RPS-२०१९ अनुसूची (महाराष्ट्र) ════\n")
+                matches.forEach { m ->
+                    val entry = PayReckonerRepository.entryPay(m.post.level7th)
+                    append("• ").append(m.post.designation)
+                    append("  —  विभाग: ").append(m.deptName).append('\n')
+                    append("   ६ वा वेतन आयोग: ग्रेड पे ₹").append(m.post.gradePay6th)
+                    append("  (पे बँड ").append(m.post.payBand6th).append(")\n")
+                    append("   ७ वा वेतन आयोग: वेतनस्तर S-").append(m.post.level7th)
+                    if (entry > 0) append(", प्रारंभिक वेतन ₹").append(entry)
+                    append('\n')
+                }
+                append('\n')
+            }
+            if (fixationQuery) append(buildRulesSnippet())
+            append("(वरील माहिती अधिकृत RPS-२०१९ अनुसूची व वेतन निश्चिती नियमांवर आधारित आहे. " +
+                "याच आधारे अचूक उत्तर द्या; स्वतःहून आकडे तयार करू नका. " +
+                // पदनामे मूळ अनुसूचीत इंग्रजीत छापलेली आहेत; ती जुळवणीसाठी तशीच ठेवली आहेत,
+                // पण उत्तरात मात्र मराठीच दिसले पाहिजे.
+                "पदनाम मूळ अनुसूचीत इंग्रजीत छापलेले असले, तरी उत्तरात ते **मराठीतच** लिहा " +
+                "(उदा. Junior Clerk → कनिष्ठ लिपिक, Talathi → तलाठी). आकडे, वेतनस्तर व " +
+                "ग्रेड पे मात्र जसेच्या तसे ठेवा.)\n")
+        }
     }
 
     // Marathi ordinal words → digit (वेतन आयोग, etc.). Both forms kept for matching.

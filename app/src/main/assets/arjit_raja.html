@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>अर्जित रजा — स्वयंचलित गणना साधन</title>
+<style>
+  /* Theme ported from निर्लेखन घसारा — official pink/white letterhead on ruled paper. */
+  :root{
+    --navy:#1b7a3d;
+    --navy-dk:#1b7a3d;
+    --maroon:#1b7a3d;
+    --bronze:#ffffff;
+    --paper:#ffffff;
+    --paper-line:#dcf0e2;
+    --ink:#2b2020;
+    --ink-soft:#8a5a72;
+    --green:#1b7a3d;
+    --red:#1b7a3d;
+    --radius:3px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Mangal','Noto Sans Devanagari',sans-serif;
+    background:var(--paper);
+    background-image:linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size:100% 42px;
+    min-height:100vh;
+    color:var(--ink);
+    font-size:15px;
+    line-height:1.6;
+    padding-bottom:60px;
+  }
+
+  /* ---------- Letterhead ---------- */
+  .letterhead{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-dk) 100%);
+    color:#ffffff;
+    padding:26px 5vw 22px;
+    position:relative;
+    border-bottom:6px solid var(--bronze);
+    margin-bottom:26px;
+  }
+  .letterhead::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:-6px; height:2px;
+    background:repeating-linear-gradient(90deg,var(--maroon) 0 14px, transparent 14px 28px);
+  }
+  .lh-row{display:flex; align-items:center; gap:18px; max-width:1100px; margin:0 auto;}
+  .seal{
+    width:64px;height:64px;border-radius:50%;
+    border:2.5px solid var(--bronze);
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;color:var(--bronze);flex-shrink:0;
+    background:rgba(255,255,255,0.03);
+  }
+  .lh-eyebrow{
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:#fbcfe0; font-weight:600; margin-bottom:3px;
+  }
+  .lh-title h1{
+    font-family:'Mangal','Noto Serif Devanagari',serif;
+    font-size:24px; font-weight:700; letter-spacing:.3px; margin:0;
+  }
+  .lh-title h1 .en{
+    display:block; font-size:12px; font-weight:500; letter-spacing:.1em;
+    text-transform:uppercase; color:#fbcfe0; margin-top:4px;
+  }
+  .lh-title p{margin:6px 0 0; font-size:13px; color:#fbcfe0; letter-spacing:.3px; max-width:660px;}
+  @media(max-width:640px){
+    .seal{display:none;}
+    .lh-title h1{font-size:20px;}
+  }
+
+  .wrap{max-width:1100px; margin:0 auto; padding:0 5vw;}
+
+  /* ---------- Panels ---------- */
+  .card{
+    background:var(--paper);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+    padding:22px 24px 26px;
+    margin-bottom:20px;
+  }
+  .card h2{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Mangal','Noto Serif Devanagari',serif;
+    color:var(--navy); font-size:17px; font-weight:700; margin:0 0 4px;
+  }
+  .card h2 .num{
+    width:26px; height:26px; border-radius:50%;
+    background:var(--maroon); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-family:inherit; flex-shrink:0;
+  }
+  .card .sub{color:var(--ink-soft); font-size:12.5px; margin:0 0 16px; line-height:1.55;}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px;}
+  label{display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:4px;}
+  input, select{
+    width:100%; padding:8px 10px;
+    border:1px solid #c9c1ac; border-radius:var(--radius);
+    font-family:inherit; font-size:14px; background:#fff; color:var(--ink);
+  }
+  input:focus, select:focus{outline:2px solid var(--navy); outline-offset:1px;}
+  .field{margin-bottom:2px;}
+  .hint{font-size:11.5px; color:var(--ink-soft); margin-top:4px; line-height:1.5;}
+
+  .rule-box{
+    background:#fdedf3; border:1px solid #f0b8d0; border-left:3px solid var(--maroon);
+    border-radius:var(--radius);
+    padding:12px 14px; font-size:12.5px; color:#a61e4d; line-height:1.6; margin-top:14px;
+  }
+  .rule-box b{color:var(--navy-dk);}
+
+  /* summary cards */
+  .summary{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-bottom:20px;}
+  .stat-card{
+    background:linear-gradient(160deg,#fff,#fdedf3);
+    border:1px solid var(--paper-line);
+    border-left:5px solid var(--navy);
+    border-radius:var(--radius);
+    padding:16px 18px; text-align:center; position:relative; overflow:hidden;
+  }
+  .stat-card.el{border-left-color:var(--navy);}
+  .stat-card.ml{border-left-color:var(--maroon);}
+  .stat-card .lbl{font-size:12px; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:.04em;}
+  .stat-card .lbl .en{display:block; font-size:10.5px; margin-top:2px;}
+  .stat-card .num{font-family:monospace; font-size:36px; font-weight:700; margin:6px 0 2px;}
+  .stat-card.el .num{color:var(--navy);}
+  .stat-card.ml .num{color:var(--maroon);}
+  .stat-card .cap{font-size:11.5px; color:var(--ink-soft);}
+  .stat-card .warn-badge{
+    display:inline-block; margin-top:8px;
+    background:#fdedf3; border:1px solid #f0b8d0; color:#a61e4d;
+    font-size:10.8px; padding:2px 8px; border-radius:20px;
+  }
+
+  /* add-entry row */
+  .add-row{display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;}
+  .add-row .field{flex:1; min-width:130px;}
+  .add-row .field.days{max-width:100px;}
+  .add-btn{
+    background:var(--navy); color:#fff; border:none;
+    padding:9px 18px; border-radius:var(--radius);
+    font-family:inherit; font-weight:700; font-size:13.5px;
+    letter-spacing:.2px; cursor:pointer; white-space:nowrap;
+  }
+  .add-btn:hover{background:var(--navy-dk);}
+
+  table{width:100%; border-collapse:collapse; font-size:13px; margin-top:14px;}
+  thead th{
+    background:var(--navy); color:#fff;
+    border:1px solid var(--navy);
+    padding:7px 9px; text-align:left; font-weight:600; font-size:12.5px;
+    letter-spacing:.02em;
+  }
+  tbody td{
+    padding:7px 9px; border:1px solid var(--paper-line);
+    font-family:monospace; vertical-align:top;
+  }
+  tbody td.desc{font-family:'Mangal','Noto Sans Devanagari',sans-serif;}
+  tbody tr:nth-child(even){background:#fdf0f6;}
+  tbody tr.credit td{color:var(--green);}
+  tbody tr.debit td{color:var(--red);}
+  tbody tr.lapse td{color:var(--ink-soft); font-style:italic;}
+  .del-cell{cursor:pointer; color:var(--red); font-weight:700; text-align:center;}
+  .table-wrap{overflow-x:auto; border:1px solid var(--paper-line); border-radius:var(--radius); margin-top:14px;}
+  .table-wrap table{margin-top:0;}
+  .empty-row{color:var(--ink-soft); text-align:center; padding:20px; font-style:italic;}
+
+  .footer-note{
+    text-align:center; color:var(--ink-soft); font-size:12px;
+    margin-top:24px; padding-top:14px; line-height:1.7;
+    border-top:1px solid var(--paper-line);
+  }
+  .footer-note a{color:var(--navy);}
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+    background:var(--navy-dk); color:#fff; padding:10px 20px;
+    border-radius:var(--radius); font-size:13px;
+    opacity:0; pointer-events:none; transition:opacity .25s; z-index:60;
+  }
+  .toast.show{opacity:1;}
+
+  @media(max-width:600px){
+    .card{padding:18px 16px 20px;}
+  }
+
+/* ── गडद रंगसंगती (dark mode) ─────────────────────────────────────────
+   फोन गडद थीमवर असताना ही पाने डोळ्यांना त्रास देणारी पांढरीशुभ्र दिसत होती.
+   येथे फक्त रंग बदलतात — मजकूर, रचना व नियम जसेच्या तसे राहतात. */
+@media (prefers-color-scheme: dark) {
+  html, body { background: #0f1810 !important; color: #e6f0e0 !important; }
+  table, th, td, .card, .box, section, article, .panel, .rule, .wrap, main, header, footer {
+    background-color: transparent !important;
+    border-color: #3a5c32 !important;
+  }
+  th { background: #17563a !important; color: #ffffff !important; }
+  tr:nth-child(even) td { background: #1a1f17 !important; }
+  a { color: #8fe8b4 !important; }
+  h1, h2, h3, h4, h5, h6 { color: #cfecdc !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="letterhead">
+  <div class="lh-row">
+<div class="lh-title">
+      <div class="lh-eyebrow">सेवा पुस्तक साधन</div>
+      <h1>अर्जित रजा — स्वयंचलित गणना साधन<span class="en">Earned &amp; Medical Leave Auto-Calculator</span></h1>
+      <p>सहा-सहा महिन्यांनी जमा होणारी अर्जित रजा व वैद्यकीय रजा, घेतलेली रजा वजा करून स्वयंचलितपणे शिल्लक दाखवते.</p>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2><span class="num">१</span> मूळ तपशील</h2>
+    <p class="sub">Basic details — सेवा प्रारंभाची तारीख व सुरुवातीची शिल्लक भरा.</p>
+    <div class="grid">
+      <div class="field">
+        <label>कर्मचाऱ्याचे नाव (ऐच्छिक)</label>
+        <input type="text" id="empName" placeholder="उदा. श्री. संतोष पाटील">
+      </div>
+      <div class="field">
+        <label>हिशोब सुरू होण्याची तारीख</label>
+        <input type="date" id="startDate">
+      </div>
+      <div class="field">
+        <label>सुरुवातीची अर्जित रजा शिल्लक (दिवस)</label>
+        <input type="number" id="openEL" value="0" min="0" step="0.5">
+      </div>
+      <div class="field">
+        <label>सुरुवातीची अर्धवेतनी रजा शिल्लक (दिवस)</label>
+        <input type="number" id="openML" value="0" min="0" step="0.5">
+      </div>
+      <div class="field">
+        <label>अर्जित रजा साठवण मर्यादा</label>
+        <input type="number" id="elCap" value="315" min="1" step="1">
+        <p class="hint">आपण नमूद केल्याप्रमाणे ३०० + १५ = ३१५. (शासन निर्णयानुसार आपल्या विभागाची मर्यादा वेगळी असल्यास येथे बदला — सर्वसाधारण नियमांनुसार ही मर्यादा ३०० दिवस आहे.)</p>
+      </div>
+      <div class="field">
+        <label>शिल्लक तपासण्याची तारीख (आजपर्यंत)</label>
+        <input type="date" id="asOfDate">
+      </div>
+    </div>
+    <div class="rule-box">
+      <b>स्वयंचलित जमा नियम:</b> दर सहा महिन्यांनी — <b>१ जानेवारी</b> व <b>१ जुलै</b> रोजी — <b>१५ दिवस अर्जित रजा</b> आणि <b>१० दिवस अर्धवेतनी रजा</b> आपोआप जमा होते <i>(म.ना.से. (रजा) नियम, १९८१ — नियम ५०)</i>. अर्जित रजा साठवण मर्यादेपर्यंतच (वर नमूद केल्याप्रमाणे) जमा होते, त्यापुढील दिवस समायोजित होत नाहीत (lapse). वैद्यकीय रजेला साठवण मर्यादा नाही.
+      <br><br>
+      <b>नियम ५१ — अर्जित रजेची गणना (प्रमाणशीर जमा):</b> ज्या <b>अर्ध्या वर्षात नियुक्ती</b> झाली असेल त्या अर्धवर्षातील सेवेच्या <b>प्रत्येक पूर्ण कॅलेंडर महिन्याला २½ दिवस</b> या दराने अर्जित रजा जमा होते. (रुजू दिनांक महिन्याच्या १ तारखेला असेल तरच तो महिना पूर्ण धरला जातो.) हाच २½ दिवस प्रति महिना दर <b>सेवानिवृत्ती / राजीनामा / बडतर्फी / सेवेत मृत्यू</b> या अर्धवर्षासाठीही लागू आहे — नियम ५१(२). हे साधन नियुक्तीच्या अर्धवर्षाची प्रमाणशीर जमा आपोआप करते.
+      <br><br>
+      <b>नियम ५१(३) — असाधारण रजा / अकार्यदिनामुळे कपात:</b> एखाद्या अर्ध्या वर्षात <b>असाधारण रजा</b> घेतली असेल आणि/किंवा काही कालावधी <b>‘अकार्यदिन’ (Dies-non)</b> समजण्यात आला असेल, तर पुढील अर्ध्या वर्षाच्या सुरुवातीस जमा करावयाची अर्जित रजा त्या कालावधीच्या <b>१/१०</b> इतकी कमी केली जाते — मात्र ही कपात <b>१५ दिवसांपेक्षा अधिक असणार नाही</b>.
+      <br><br>
+      <b>नियम ६० — अर्धवेतनी रजा:</b> दर अर्धवर्षी <b>१० दिवस</b> आगाऊ जमा. नियुक्ती / सेवानिवृत्ती / राजीनामा / बडतर्फी / मृत्यूच्या अर्धवर्षात प्रत्येक पूर्ण कॅलेंडर महिन्याला <b>५/३ दिवस</b>. अकार्यदिन कालावधीच्या <b>१/१८</b> इतकी कपात, कमाल <b>१० दिवस</b> — नियम ६०(पाच). जमा करताना अपूर्णांक <b>नजीकच्या दिवसाशी पूर्णांकित</b> — नियम ६०(सहा). ही रजा वैद्यकीय प्रमाणपत्रावर अथवा खाजगी कामासाठी घेता येते.
+    </div>
+  </div>
+
+  <div class="summary" id="summaryCards"></div>
+
+  <div class="card">
+    <h2><span class="num">२</span> रजा उपभोगिली नोंद</h2>
+    <p class="sub">Leave taken — प्रत्यक्ष घेतलेल्या रजेची नोंद येथे जोडा; शिल्लक आपोआप वजा होईल.</p>
+    <div class="add-row">
+      <div class="field">
+        <label>दिनांक</label>
+        <input type="date" id="txDate">
+      </div>
+      <div class="field">
+        <label>रजेचा प्रकार</label>
+        <select id="txType">
+          <option value="EL">अर्जित रजा (Earned Leave)</option>
+          <option value="ML">अर्धवेतनी रजा (Half Pay Leave)</option>
+          <option value="EOL">असाधारण रजा (EOL) — नियम ५१(३)</option>
+          <option value="DN">अकार्यदिन (Dies-non) — नियम ५१(३) / ६०(पाच)</option>
+        </select>
+      </div>
+      <div class="field days">
+        <label>दिवस</label>
+        <input type="number" id="txDays" value="1" min="0.5" step="0.5">
+      </div>
+      <div class="field" style="flex:2; min-width:180px;">
+        <label>तपशील (ऐच्छिक)</label>
+        <input type="text" id="txNote" placeholder="उदा. कौटुंबिक कार्यक्रमासाठी रजा">
+      </div>
+      <button class="add-btn" id="addTxBtn">+ नोंद जोडा</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">३</span> रजा लेखा — तपशीलवार नोंदवही</h2>
+    <p class="sub">Leave ledger — जमा (Cr), वजावट (Dr) व चालू शिल्लक दिनांकानुसार.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>दिनांक</th>
+            <th>तपशील</th>
+            <th>अर्जित रजा जमा/वजा</th>
+            <th>अर्जित रजा शिल्लक</th>
+            <th>अर्धवेतनी रजा जमा/वजा</th>
+            <th>अर्धवेतनी रजा शिल्लक</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="footer-note">
+    ही गणना MCS (Leave) Rules, 1981 मधील सर्वसाधारण तत्त्वांवर आधारित एक साहाय्यक अंदाज आहे — अधिकृत सेवा पुस्तकातील नोंदींना पर्याय नाही.<br>
+    वास्तविक जमा/मर्यादा आपल्या आस्थापनेच्या ताज्या शासन निर्णयाप्रमाणे पडताळून घ्यावी. आपला डेटा फक्त याच साधनात, आपल्या खासगी साठ्यात जतन होतो.
+  </p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* window.storage shim (IndexedDB-backed) so the ledger persists inside the app WebView. */
+window.storage = (function(){
+  const DB="arjit_raja", STORE="kv", VER=1;
+  function open(){return new Promise((res,rej)=>{const r=indexedDB.open(DB,VER);
+    r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE);};
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);});}
+  return {
+    async set(k,v){try{const db=await open();return await new Promise(res=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false);});}catch(e){return false;}},
+    async get(k){try{const db=await open();return await new Promise(res=>{const t=db.transaction(STORE,"readonly");const q=t.objectStore(STORE).get(k);q.onsuccess=()=>res(q.result!==undefined?{value:q.result}:null);q.onerror=()=>res(null);});}catch(e){return null;}},
+    async delete(k){try{const db=await open();return await new Promise(res=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).delete(k);t.oncomplete=()=>res(true);t.onerror=()=>res(false);});}catch(e){return false;}},
+  };
+})();
+</script>
+<script>
+const $ = id => document.getElementById(id);
+let transactions = []; // {id, date, type, days, note}
+let loaded = false;
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+function fmt(n){
+  n = Math.round(n*10)/10;
+  return (n%1===0? n.toFixed(0) : n.toFixed(1));
+}
+
+function dmy(iso){
+  const [y,m,d] = iso.split('-');
+  return d+'-'+m+'-'+y;
+}
+
+// ---------- persistence ----------
+async function saveState(){
+  const state = {
+    empName: $('empName').value,
+    startDate: $('startDate').value,
+    openEL: $('openEL').value,
+    openML: $('openML').value,
+    elCap: $('elCap').value,
+    asOfDate: $('asOfDate').value,
+    transactions
+  };
+  try{
+    await window.storage.set('arjit-raja-state', JSON.stringify(state), false);
+  }catch(e){ console.error('save failed', e); }
+}
+
+async function loadState(){
+  try{
+    const res = await window.storage.get('arjit-raja-state', false);
+    if(res && res.value){
+      const s = JSON.parse(res.value);
+      $('empName').value = s.empName || '';
+      $('startDate').value = s.startDate || '';
+      $('openEL').value = s.openEL ?? 0;
+      $('openML').value = s.openML ?? 0;
+      $('elCap').value = s.elCap ?? 315;
+      $('asOfDate').value = s.asOfDate || todayStr();
+      transactions = s.transactions || [];
+    } else {
+      $('asOfDate').value = todayStr();
+    }
+  }catch(e){
+    $('asOfDate').value = todayStr();
+  }
+  loaded = true;
+}
+
+// ---------- credit event generation ----------
+/* महाराष्ट्र नागरी सेवा (रजा) नियम, १९८१ — नियम ५१ (अर्जित रजेची गणना):
+   ज्या अर्ध्या वर्षात नियुक्ती झाली त्या अर्धवर्षातील सेवेच्या प्रत्येक पूर्ण कॅलेंडर
+   महिन्याला २½ दिवस या दराने अर्जित रजा जमा होते. (तसाच दर सेवानिवृत्ती / राजीनामा /
+   बडतर्फी / मृत्यूच्या अर्धवर्षासाठीही लागू — नियम ५१(२).)                              */
+const EL_PER_MONTH = 2.5;
+
+/* नियम ६० — अर्धवेतनी रजा: दर अर्धवर्षी १० दिवस आगाऊ; नियुक्ती / सेवानिवृत्ती / राजीनामा /
+   बडतर्फी / मृत्यूच्या अर्धवर्षासाठी प्रत्येक पूर्ण कॅलेंडर महिन्याला ५/३ दिवस.
+   नियम ६०(सहा): जमा करताना अपूर्णांक नजीकच्या दिवसाशी पूर्णांकित करावा.                  */
+const HPL_PER_MONTH = 5 / 3;
+
+/* नियम ५१(३) — अर्ध्या वर्षात घेतलेली असाधारण रजा व/किंवा अकार्यदिन कालावधीच्या १/१०
+   इतकी कपात पुढील अर्धवर्षाच्या अर्जित रजा जमेतून; कमाल १५ दिवस.
+   नियम ६०(पाच) — अकार्यदिन कालावधीच्या १/१८ इतकी कपात अर्धवेतनी रजेतून; कमाल १० दिवस.   */
+const EL_CUT_FRACTION = 1 / 10, EL_CUT_MAX = 15;
+const HPL_CUT_FRACTION = 1 / 18, HPL_CUT_MAX = 10;
+
+/** नियुक्तीच्या अर्धवर्षातील पूर्ण कॅलेंडर महिन्यांची संख्या. */
+function fullMonthsInJoiningHalf(start){
+  const m = start.getMonth();                 // 0-11
+  const lastMonth = (m < 6) ? 5 : 11;         // जून किंवा डिसेंबर
+  // रुजू दिनांक १ तारखेला असेल तरच तो महिना "पूर्ण" धरला जातो.
+  const firstFull = (start.getDate() === 1) ? m : m + 1;
+  return Math.max(0, lastMonth - firstFull + 1);
+}
+
+function generateCreditEvents(startISO, asOfISO){
+  const events = [];
+  if(!startISO || !asOfISO) return events;
+  const start = new Date(startISO+'T00:00:00');
+  const end = new Date(asOfISO+'T00:00:00');
+  if(end < start) return events;
+
+  // नियम ५१(१) व ६०(ए)(दोन) — नियुक्तीच्या अर्धवर्षाची प्रमाणशीर जमा
+  const jm = fullMonthsInJoiningHalf(start);
+  if(jm > 0){
+    const jEl  = jm * EL_PER_MONTH;
+    const jHpl = Math.round(jm * HPL_PER_MONTH);   // नियम ६०(सहा) — नजीकच्या दिवसाशी
+    events.push({
+      date: startISO,
+      type: 'CREDIT',
+      el: jEl,
+      ml: jHpl,
+      note: 'नियुक्ती अर्धवर्ष — ' + fmt(jm) + ' पूर्ण महिने · अ.र. नियम ५१(१): ' +
+            fmt(jm) + '×२½ = ' + fmt(jEl) + ' · अर्ध.र. नियम ६०(ए)(दोन): ' +
+            fmt(jm) + '×५/३ ≈ ' + fmt(jHpl)
+    });
+  }
+
+  let y = start.getFullYear();
+  // find first half-year boundary strictly after start
+  let candidates = [];
+  for(let yr = y; yr <= end.getFullYear()+1; yr++){
+    candidates.push(new Date(yr+'-01-01T00:00:00'));
+    candidates.push(new Date(yr+'-07-01T00:00:00'));
+  }
+  candidates.forEach(dt=>{
+    if(dt > start && dt <= end){
+      // मागील अर्धवर्षातील असाधारण रजा व अकार्यदिन — नियम ५१(३) व ६०(पाच)
+      const prevStart = new Date(dt); prevStart.setMonth(dt.getMonth() - 6);
+      let eol = 0, dn = 0;
+      transactions.forEach(t=>{
+        if(t.type !== 'EOL' && t.type !== 'DN') return;
+        const td = new Date(t.date + 'T00:00:00');
+        if(td >= prevStart && td < dt){
+          if(t.type === 'EOL') eol += (parseFloat(t.days) || 0);
+          else dn += (parseFloat(t.days) || 0);
+        }
+      });
+      const elCut  = Math.min((eol + dn) * EL_CUT_FRACTION, EL_CUT_MAX);
+      const hplCut = Math.min(dn * HPL_CUT_FRACTION, HPL_CUT_MAX);
+      const el  = Math.max(0, 15 - elCut);
+      const ml  = Math.max(0, 10 - Math.round(hplCut));   // नियम ६०(सहा)
+      let note = 'सहामाही जमा (' + (dt.getMonth()===0 ? '१ जानेवारी' : '१ जुलै') + ' ' + dt.getFullYear() + ')';
+      if(elCut > 0 || hplCut > 0){
+        const bits = [];
+        if(elCut > 0)  bits.push('अ.र. −' + fmt(elCut) + ' (नियम ५१(३): १/१० × ' + fmt(eol + dn) + ')');
+        if(hplCut > 0) bits.push('अर्ध.र. −' + fmt(Math.round(hplCut)) + ' (नियम ६०(पाच): १/१८ × ' + fmt(dn) + ')');
+        note += ' · कपात — ' + bits.join(' · ');
+      }
+      events.push({ date: dt.toISOString().slice(0,10), type:'CREDIT', el, ml, note });
+    }
+  });
+  return events;
+}
+
+// ---------- main compute + render ----------
+function recompute(){
+  const startISO = $('startDate').value;
+  const asOfISO = $('asOfDate').value || todayStr();
+  const openEL = parseFloat($('openEL').value) || 0;
+  const openML = parseFloat($('openML').value) || 0;
+  const elCap = parseFloat($('elCap').value) || 315;
+
+  const ledgerBody = $('ledgerBody');
+  const summaryCards = $('summaryCards');
+
+  if(!startISO){
+    ledgerBody.innerHTML = '<tr><td colspan="7" class="empty-row">कृपया वर "हिशोब सुरू होण्याची तारीख" भरा.</td></tr>';
+    summaryCards.innerHTML = '';
+    return;
+  }
+
+  const creditEvents = generateCreditEvents(startISO, asOfISO);
+  const txEvents = transactions
+    .filter(t => t.date >= startISO && t.date <= asOfISO)
+    .map(t => {
+      const DEF = { EL:'अर्जित रजा उपभोगिली', ML:'अर्धवेतनी रजा उपभोगिली',
+                    EOL:'असाधारण रजा (EOL)', DN:'अकार्यदिन (Dies-non)' };
+      return { date:t.date, type:'DEBIT', kind:t.type, days:parseFloat(t.days)||0,
+               note: t.note || DEF[t.type] || 'रजा', id:t.id };
+    });
+
+  const allEvents = [...creditEvents.map(e=>({...e, kind:'BOTH'})), ...txEvents];
+  allEvents.sort((a,b)=> a.date.localeCompare(b.date) || (a.type==='CREDIT' ? -1 : 1));
+
+  let elBal = openEL, mlBal = openML;
+  let totalLapsed = 0;
+  const rows = [];
+
+  rows.push({
+    date: startISO, cls:'', desc:'सुरुवातीची शिल्लक',
+    elChange:'—', elBal: fmt(elBal), mlChange:'—', mlBal: fmt(mlBal), id:null
+  });
+
+  allEvents.forEach(ev=>{
+    if(ev.type === 'CREDIT'){
+      elBal += ev.el;
+      mlBal += ev.ml;
+      let lapseNote = '';
+      if(elBal > elCap){
+        const lapsed = elBal - elCap;
+        totalLapsed += lapsed;
+        elBal = elCap;
+        lapseNote = ' (मर्यादेमुळे ' + fmt(lapsed) + ' दिवस समायोजित नाही)';
+      }
+      rows.push({
+        date: ev.date, cls:'credit', desc: ev.note + lapseNote,
+        elChange: '+' + fmt(ev.el), elBal: fmt(elBal),
+        mlChange: '+' + fmt(ev.ml), mlBal: fmt(mlBal), id:null
+      });
+    } else {
+      if(ev.kind === 'EOL' || ev.kind === 'DN'){
+        // शिल्लकीतून वजावट नाही — पुढील अर्धवर्षाच्या जमेत कपात होते (नियम ५१(३) / ६०(पाच)).
+        rows.push({
+          date: ev.date, cls:'lapse',
+          desc: ev.note + ' — ' + fmt(ev.days) + ' दिवस (पुढील सहामाही जमेत कपात)',
+          elChange:'—', elBal: fmt(elBal),
+          mlChange:'—', mlBal: fmt(mlBal), id: ev.id
+        });
+      } else if(ev.kind === 'EL'){
+        elBal -= ev.days;
+        rows.push({
+          date: ev.date, cls:'debit', desc: ev.note,
+          elChange: '−' + fmt(ev.days), elBal: fmt(elBal),
+          mlChange:'', mlBal: fmt(mlBal), id: ev.id
+        });
+      } else {
+        mlBal -= ev.days;
+        rows.push({
+          date: ev.date, cls:'debit', desc: ev.note,
+          elChange:'', elBal: fmt(elBal),
+          mlChange: '−' + fmt(ev.days), mlBal: fmt(mlBal), id: ev.id
+        });
+      }
+    }
+  });
+
+  ledgerBody.innerHTML = rows.map(r => `
+    <tr class="${r.cls}">
+      <td>${dmy(r.date)}</td>
+      <td class="desc">${r.desc}</td>
+      <td>${r.elChange}</td>
+      <td>${r.elBal}</td>
+      <td>${r.mlChange}</td>
+      <td>${r.mlBal}</td>
+      <td class="del-cell">${r.id ? '<span data-id="'+r.id+'" class="delTx" title="नोंद काढा">✕</span>' : ''}</td>
+    </tr>
+  `).join('');
+
+  ledgerBody.querySelectorAll('.delTx').forEach(el=>{
+    el.onclick = ()=>{
+      const id = el.getAttribute('data-id');
+      transactions = transactions.filter(t => t.id !== id);
+      recompute();
+      saveState();
+      toast('नोंद काढली.');
+    };
+  });
+
+  const elNeg = elBal < 0;
+  const mlNeg = mlBal < 0;
+
+  summaryCards.innerHTML = `
+    <div class="stat-card el">
+      <div class="lbl">चालू अर्जित रजा शिल्लक<span class="en">Current Earned Leave</span></div>
+      <div class="num">${fmt(elBal)}</div>
+      <div class="cap">कमाल मर्यादा: ${fmt(elCap)} दिवस</div>
+      ${totalLapsed>0 ? `<div class="warn-badge">एकूण ${fmt(totalLapsed)} दिवस मर्यादेमुळे समायोजित नाहीत</div>` : ''}
+      ${elNeg ? `<div class="warn-badge">⚠ शिल्लक ऋण दाखवत आहे — नोंदी तपासा</div>` : ''}
+    </div>
+    <div class="stat-card ml">
+      <div class="lbl">चालू अर्धवेतनी रजा शिल्लक<span class="en">Current Medical Leave</span></div>
+      <div class="num">${fmt(mlBal)}</div>
+      <div class="cap">साठवण मर्यादा नाही</div>
+      ${mlNeg ? `<div class="warn-badge">⚠ शिल्लक ऋण दाखवत आहे — नोंदी तपासा</div>` : ''}
+    </div>
+  `;
+}
+
+function debounce(fn, ms){
+  let t;
+  return (...args)=>{ clearTimeout(t); t = setTimeout(()=>fn(...args), ms); };
+}
+const debouncedSave = debounce(saveState, 400);
+
+['empName','startDate','openEL','openML','elCap','asOfDate'].forEach(id=>{
+  $(id).addEventListener('input', ()=>{
+    if(!loaded) return;
+    recompute();
+    debouncedSave();
+  });
+});
+
+$('addTxBtn').onclick = ()=>{
+  const date = $('txDate').value;
+  const type = $('txType').value;
+  const days = parseFloat($('txDays').value);
+  const note = $('txNote').value.trim();
+  if(!date){ toast('कृपया दिनांक निवडा.'); return; }
+  if(!days || days<=0){ toast('कृपया योग्य दिवस भरा.'); return; }
+  transactions.push({ id:'t'+Date.now()+Math.random().toString(36).slice(2,6), date, type, days, note });
+  $('txNote').value = '';
+  recompute();
+  saveState();
+  toast('नोंद जोडली.');
+};
+
+(async function init(){
+  await loadState();
+  recompute();
+})();
+</script>
+
+<div style="margin:18px 12px;padding:12px 14px;border:1px solid #d8d8d8;border-radius:10px;background:#fafafa;color:#444;font-size:12.5px;line-height:1.7">⚠ हे अ‍ॅप खाजगी व स्वतंत्र आहे. याचा महाराष्ट्र शासनाशी कोणताही संबंध नाही. ही माहिती केवळ संदर्भासाठी असून अधिकृत मजकुरासाठी शासनाच्या मूळ प्रकाशनाची पडताळणी करावी.</div>
+</body>
+</html>

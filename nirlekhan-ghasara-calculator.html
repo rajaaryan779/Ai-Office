@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>निर्लेखन घसारा गणक</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#d6336c;
+    --navy-dk:#a61e4d;
+    --maroon:#c2255c;
+    --bronze:#ffffff;
+    --paper:#ffffff;
+    --paper-line:#f5c2d8;
+    --ink:#2b2020;
+    --ink-soft:#8a5a72;
+    --green:#2e7d32;
+    --red:#c62828;
+    --radius:3px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size: 100% 42px;
+    color:var(--ink);
+    font-family:'Mangal','Noto Sans Devanagari',sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    padding-bottom:60px;
+  }
+  h1,h2,h3{font-family:'Mangal','Noto Serif Devanagari',serif; margin:0;}
+  .letterhead{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-dk) 100%);
+    color:#ffffff;
+    padding:28px 5vw 22px;
+    position:relative;
+    border-bottom:6px solid var(--bronze);
+  }
+  .letterhead::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:-6px; height:2px;
+    background:repeating-linear-gradient(90deg,var(--maroon) 0 14px, transparent 14px 28px);
+  }
+  .lh-row{display:flex; align-items:center; gap:18px; max-width:1100px; margin:0 auto;}
+  .seal{
+    width:64px;height:64px;border-radius:50%;
+    border:2.5px solid var(--bronze);
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px; color:var(--bronze); flex-shrink:0;
+    background:rgba(255,255,255,0.03);
+  }
+  .lh-title h1{font-size:26px;font-weight:700;letter-spacing:.3px;}
+  .lh-title p{margin:4px 0 0;font-size:13px;color:#fbcfe0;letter-spacing:.5px;}
+  .dept-input{
+    margin-top:14px; max-width:1100px; margin-left:auto;margin-right:auto;
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px;
+  }
+  .dept-input input{
+    width:100%; padding:9px 11px; border-radius:var(--radius);
+    border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06);
+    color:#fff; font-family:inherit; font-size:14px;
+  }
+  .dept-input input::placeholder{color:#b9b2a0;}
+  .dept-input label{font-size:11px; color:#fbcfe0; display:block; margin-bottom:3px; letter-spacing:.4px;}
+
+  .wrap{max-width:1100px;margin:0 auto;padding:0 5vw;}
+
+  .tabs{
+    display:flex; gap:2px; margin-top:26px; border-bottom:2px solid var(--navy);
+    flex-wrap:wrap;
+  }
+  .tab{
+    padding:10px 18px; cursor:pointer; background:#fdeef4; border:1px solid var(--paper-line);
+    border-bottom:none; border-radius:var(--radius) var(--radius) 0 0;
+    font-size:14px; color:var(--ink-soft); font-weight:600;
+  }
+  .tab.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+  .panel{display:none; background:#ffffff; border:1px solid var(--paper-line); border-top:none; padding:24px 24px 30px;}
+  .panel.active{display:block;}
+
+  .section-title{
+    display:flex;align-items:center;gap:10px;margin:0 0 16px;
+    font-size:17px; color:var(--navy); font-weight:700;
+  }
+  .section-title .num{
+    width:26px;height:26px;border-radius:50%;background:var(--maroon);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
+  }
+  .hint{color:var(--ink-soft); font-size:12.5px; margin:-8px 0 16px; line-height:1.55;}
+  .hint b{color:var(--maroon);}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr;}}
+  .field label{display:block; font-size:12.5px; color:var(--ink-soft); margin-bottom:4px; font-weight:600;}
+  .field input, .field select, .field textarea{
+    width:100%; padding:8px 10px; border:1px solid #c9c1ac; border-radius:var(--radius);
+    font-family:inherit; font-size:14px; background:#fff;
+  }
+
+  table.committee, table.materials{width:100%; border-collapse:collapse; margin-top:8px;}
+  table.committee th, table.committee td, table.materials th, table.materials td{
+    border:1px solid var(--paper-line); padding:7px 8px; font-size:13px; vertical-align:top;
+  }
+  table.committee th, table.materials th{background:var(--navy); color:#ffffff; font-weight:600; text-align:right; font-size:12.5px;}
+  table.materials{min-width:1400px;}
+  .tbl-scroll{overflow-x:auto; border:1px solid var(--paper-line); margin-top:10px;}
+  table.materials td input, table.materials td select{
+    width:100%; border:1px solid #d8d2c1; border-radius:2px; padding:5px 6px; font-size:12.5px; font-family:inherit;
+  }
+  table.materials td.readonly{background:#fdf0f6; font-weight:700; color:var(--navy); text-align:left; white-space:nowrap;}
+  table.materials td.tag{white-space:nowrap;}
+  .tag-wood{color:#6b4423; font-weight:700;}
+  .tag-computer{color:#1b5a8a; font-weight:700;}
+
+  .btn{
+    border:none; padding:9px 16px; border-radius:var(--radius); font-family:inherit;
+    font-size:13.5px; font-weight:700; cursor:pointer; letter-spacing:.2px;
+  }
+  .btn-navy{background:var(--navy); color:#fff;}
+  .btn-navy:hover{background:var(--navy-dk);}
+  .btn-maroon{background:var(--maroon); color:#fff;}
+  .btn-outline{background:transparent; border:1.5px solid var(--navy); color:var(--navy);}
+  .btn-ghost{background:#fdeef4; color:var(--ink);}
+  .btn-del{background:#fbdde8; color:var(--red); padding:5px 9px; font-size:12px;}
+  .btnrow{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;}
+
+  .summary-cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-top:20px;}
+  .card{
+    background:linear-gradient(160deg,#fff,#fdedf3); border:1px solid var(--paper-line);
+    border-left:5px solid var(--navy); border-radius:var(--radius); padding:14px 16px;
+  }
+  .card .lbl{font-size:12px; color:var(--ink-soft); margin-bottom:6px;}
+  .card .val{font-size:21px; font-weight:700; color:var(--navy);}
+  .card.maroon{border-left-color:var(--maroon);}
+  .card.green{border-left-color:var(--green);}
+
+  .upload-block{border:1.5px dashed #e896b8; border-radius:var(--radius); padding:16px; background:#fff5f9; margin-top:10px;}
+  .file-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-top:12px;}
+  .file-item{border:1px solid var(--paper-line); background:#fff; border-radius:var(--radius); padding:6px; text-align:center; font-size:11px;}
+  .file-item img, .file-item video{width:100%; height:80px; object-fit:cover; border-radius:2px; display:block; margin-bottom:5px;}
+  .file-item .cap{color:var(--ink-soft); word-break:break-word;}
+  .file-item .x{float:left; color:var(--red); cursor:pointer; font-weight:700; font-size:13px;}
+
+  .note-box{background:#fdedf3; border:1px solid #f0b8d0; border-radius:var(--radius); padding:12px 14px; font-size:12.5px; color:#a61e4d; margin-top:14px;}
+
+  footer.report-only{display:none;}
+  @media print{
+    .tabs, .btnrow, .no-print, .upload-block input, header .dept-input input{display:none !important;}
+    .panel{display:block !important; border:none; padding:0; box-shadow:none;}
+    .tab{display:none;}
+    body{background:#fff;}
+    .letterhead{background:#fff !important; color:#000 !important; border-bottom:2px solid #000;}
+    .lh-title h1, .lh-title p{color:#000 !important;}
+    .seal{color:#000;border-color:#000;}
+  }
+  .save-status{font-size:12px; color:var(--green); font-weight:600;}
+  .flex-between{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;}
+  .small-btn{padding:6px 11px; font-size:12px;}
+  .formula-box{background:#fdf2f7; border:1px solid #f5c2d8; border-radius:var(--radius); padding:10px 13px; font-size:12.5px; color:#a61e4d; margin-bottom:14px;}
+</style>
+</head>
+<body>
+
+<div class="letterhead">
+  <div class="lh-row">
+    <div class="seal">शा</div>
+    <div class="lh-title">
+      <h1>निर्लेखन घसारा गणक</h1>
+      <p>शासकीय साहित्य निर्लेखन व घसारा मूल्यांकन साधन — सर्व शासकीय कार्यालये / विभागांसाठी</p>
+    </div>
+  </div>
+  <div class="dept-input">
+    <div><label>कार्यालय / विभागाचे नाव</label><input id="deptName" placeholder="उदा. तहसील कार्यालय, ......."></div>
+    <div><label>निर्लेखन आदेश क्रमांक</label><input id="orderNo" placeholder="आदेश क्र."></div>
+    <div><label>आदेश दिनांक</label><input id="orderDate" type="date"></div>
+    <div><label>अहवाल दिनांक</label><input id="reportDate" type="date"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="tabs no-print">
+    <div class="tab active" data-tab="t1">१. समिती व आदेश</div>
+    <div class="tab" data-tab="t2">२. साहित्य यादी व घसारा</div>
+    <div class="tab" data-tab="t3">३. छायाचित्रे / ITI अहवाल</div>
+    <div class="tab" data-tab="t4">४. चलन भरणा</div>
+    <div class="tab" data-tab="t5">५. अंतिम अहवाल</div>
+  </div>
+
+  <!-- TAB 1: COMMITTEE -->
+  <div class="panel active" id="t1">
+    <div class="section-title"><span class="num">१</span> निर्लेखन समिती सदस्य</div>
+    <p class="hint">समितीमध्ये किमान ३ सदस्य असणे अपेक्षित आहे (अध्यक्ष, सदस्य, लेखा प्रतिनिधी). आवश्यकतेनुसार सदस्य जोडा किंवा वगळा.</p>
+    <table class="committee" id="committeeTable">
+      <thead><tr><th style="width:5%">अ.क्र.</th><th>सदस्याचे नाव</th><th>पदनाम</th><th>भूमिका</th><th style="width:8%"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="btnrow no-print">
+      <button class="btn btn-outline" onclick="addCommitteeRow()">+ सदस्य जोडा</button>
+    </div>
+
+    <div class="section-title" style="margin-top:28px;"><span class="num">२</span> निर्लेखन आदेश व अहवाल तपशील</div>
+    <div class="grid2">
+      <div class="field"><label>अहवाल क्रमांक</label><input id="reportNo" placeholder="अहवाल क्र."></div>
+      <div class="field"><label>संदर्भ शासन निर्णय / परिपत्रक क्र. (लागू असल्यास)</label><input id="grRef" placeholder="शा.नि. क्रमांक व दिनांक"></div>
+    </div>
+    <div class="field" style="margin-top:12px;"><label>अहवालातील शेरा / अभिप्राय</label><textarea id="remarks" rows="3" placeholder="समितीचा एकत्रित अभिप्राय / शिफारस"></textarea></div>
+
+    <div class="section-title" style="margin-top:28px;"><span class="num">३</span> निर्लेखन मंजुरी अधिकारी व आर्थिक मर्यादा</div>
+    <p class="hint">विभागाच्या आर्थिक अधिकार प्रदान (Delegation of Financial Powers) नुसार, साहित्याच्या किमतीनुसार मंजुरीसाठी सक्षम अधिकारी निश्चित करा. खालील पदे/मर्यादा संपादनयोग्य आहेत — कृपया आपल्या विभागाच्या लागू शासन निर्णयानुसार अचूक मर्यादा भराव्यात.</p>
+    <table class="committee" id="authorityTable">
+      <thead><tr><th style="width:5%">अ.क्र.</th><th>सक्षम अधिकारी / पद</th><th style="width:22%">मंजुरी मर्यादा ₹ पर्यंत</th><th style="width:8%"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="btnrow no-print">
+      <button class="btn btn-outline" onclick="addAuthorityRow()">+ अधिकारी स्तर जोडा</button>
+    </div>
+
+    <div class="grid2" style="margin-top:16px;">
+      <div class="field"><label>या निर्लेखन प्रकरणासाठी मंजुरी अधिकारी</label><select id="chosenAuthority" onchange="saveData(); checkAuthorityLimit();"></select></div>
+      <div class="field"><label>मंजुरी दिनांक</label><input id="approvalDate" type="date"></div>
+    </div>
+    <div id="authorityStatus" style="margin-top:12px;"></div>
+  </div>
+
+  <!-- TAB 2: MATERIALS -->
+  <div class="panel" id="t2">
+    <div class="section-title"><span class="num">४</span> साहित्य यादी व घसारा गणना</div>
+    <div class="formula-box">
+      <b>गणना पद्धत (ऱ्हासमान शेष पद्धत / Reducing Balance):</b> प्रति नग सद्य पुस्तक मूल्य = प्रति नग खरेदी किंमत × (१ − घसारा दर)<sup>वापर वर्षे</sup>, किमान अवशिष्ट मूल्याच्या मर्यादेपर्यंत; <b>संख्या (नग)</b> टाकल्यास एकूण खरेदी किंमत, पुस्तक मूल्य, कर्मचारी सवलत किंमत व अंतिम किंमत आपोआप संख्येनुसार गुणाकार होऊन मोजली जाते.
+      <b>सागवान / मौल्यवान लाकूड</b> साहित्यासाठी आजच्या बाजारभावानुसार होणारे मूल्य स्वतंत्रपणे दाखवले जाते व पुस्तकी घसारा मूल्याशी तुलना करून जास्त किंमत अंतिम विक्री/लिलाव किमतीसाठी सुचवली जाते.
+      <b>संगणक व संगणक सुटे भाग</b> — आयुर्मान ५ वर्षे निश्चित; ५ वर्षानंतर सूत्र ५००/१०० (म्हणजे खरेदी किमतीच्या ५%) प्रमाणे कर्मचारी सवलत किंमत आपोआप दाखवली जाते.
+    </div>
+    <p class="hint">खालील <b>घसारा दर% व किमान अवशिष्ट मूल्य%</b> हे संपादनयोग्य मूलभूत (डीफॉल्ट) दर आहेत — कृपया आपल्या विभागास लागू असलेल्या ताज्या शासन निर्णयानुसार दर तपासून आवश्यक तेथे बदल करा.</p>
+
+    <div class="note-box" style="margin-top:0;">
+      <b>साहित्यनिहाय उपयुक्त आयुर्मान (संदर्भ सूची):</b> ही सर्वसाधारण शासकीय प्रघातानुसार (उदा. संगणक — ५ वर्षे, दूरसंचार विभाग/टपाल विभाग परिपत्रकांनुसार सर्वमान्य निकष) घेतलेली संदर्भ मूल्ये आहेत. महाराष्ट्र शासनाच्या सर्व साहित्य प्रकारांसाठी एकत्रित आयुर्मान तक्ता असलेला एकच सर्वसमावेशक शासन निर्णय उपलब्ध नसल्याने, खालील आकडे <b>तपासणीसाठीचे संदर्भ मूल्य</b> समजावेत — अंतिम निर्णयासाठी आपल्या विभागाचा लागू शासन निर्णय/परिपत्रक पडताळून घ्यावे.
+      <table class="committee" style="margin-top:8px;">
+        <thead><tr><th>साहित्य प्रकार</th><th style="width:15%">संदर्भ आयुर्मान (वर्षे)</th></tr></thead>
+        <tbody id="lifeRefTable"></tbody>
+      </table>
+    </div>
+
+    <div class="tbl-scroll">
+    <table class="materials" id="matTable">
+      <thead>
+        <tr>
+          <th style="width:4%">अ.क्र.</th>
+          <th style="width:11%">साहित्याचे नाव</th>
+          <th style="width:7%">जडसंग्रह नोंदवही पृष्ठ क्र.</th>
+          <th style="width:6%">वस्तूचा अनुक्रमांक</th>
+          <th style="width:10%">प्रकार</th>
+          <th style="width:5%">संख्या (नग)</th>
+          <th style="width:7%">प्रति नग खरेदी किंमत ₹</th>
+          <th style="width:7%">एकूण खरेदी किंमत ₹</th>
+          <th style="width:8%">खरेदी दिनांक</th>
+          <th style="width:6%">वापर वर्षे</th>
+          <th style="width:6%">उपयुक्त आयुर्मान (वर्षे)</th>
+          <th style="width:6%">आयुर्मान स्थिती</th>
+          <th style="width:6%">घसारा दर %/वर्ष</th>
+          <th style="width:6%">किमान अवशिष्ट %</th>
+          <th style="width:9%">पुस्तक मूल्य ₹</th>
+          <th style="width:6%">लाकूड: बाजारभाव ₹/घनफूट</th>
+          <th style="width:6%">लाकूड: घनफूट</th>
+          <th style="width:8%">बाजार मूल्य ₹</th>
+          <th style="width:8%">कर्मचारी सवलत किंमत ₹ (संगणक, ५ वर्षानंतर)</th>
+          <th style="width:7%">साहित्य निरुपयोगी ITI अहवाल दिनांक</th>
+          <th style="width:9%">अंतिम निर्धारित किंमत ₹</th>
+          <th style="width:4%"></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <div class="btnrow no-print">
+      <button class="btn btn-outline" onclick="addMaterialRow()">+ साहित्य जोडा</button>
+      <button class="btn btn-ghost small-btn" onclick="recalcAll()">पुन्हा गणना करा</button>
+    </div>
+
+    <div class="summary-cards">
+      <div class="card"><div class="lbl">एकूण खरेदी किंमत</div><div class="val" id="sumBuy">₹ ०</div></div>
+      <div class="card maroon"><div class="lbl">एकूण घसारा</div><div class="val" id="sumDep">₹ ०</div></div>
+      <div class="card green"><div class="lbl">एकूण अंतिम निर्धारित किंमत</div><div class="val" id="sumFinal">₹ ०</div></div>
+      <div class="card"><div class="lbl">एकूण साहित्य नोंदी</div><div class="val" id="sumCount">०</div></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: MEDIA -->
+  <div class="panel" id="t3">
+    <div class="section-title"><span class="num">५</span> साहित्याची छायाचित्रे / व्हिडिओ</div>
+    <p class="hint">प्रत्येक साहित्यासाठी स्थिती दर्शवणारी छायाचित्रे (व शक्य असल्यास लघु व्हिडिओ) जोडा — निर्लेखन पडताळणीसाठी हा पुरावा उपयुक्त ठरतो.</p>
+    <div class="upload-block">
+      <div class="grid2">
+        <div class="field"><label>संबंधित साहित्य निवडा</label><select id="mediaMatSelect"></select></div>
+        <div class="field"><label>फाईल निवडा (फोटो / व्हिडिओ)</label><input type="file" id="mediaFileInput" accept="image/*,video/*" multiple></div>
+      </div>
+      <div class="btnrow no-print"><button class="btn btn-navy small-btn" onclick="handleMediaUpload()">अपलोड करा</button></div>
+      <div class="note-box"><b>टीप:</b> छायाचित्रे संकुचित (compressed) स्वरूपात सुरक्षित साठवली जातात व पुढील भेटीतही उपलब्ध राहतात. आकारमानाच्या मर्यादेमुळे मोठ्या व्हिडिओ फाईल्स फक्त चालू सत्रात (सेशन) दिसतील — कायमस्वरूपी साठ्यासाठी व्हिडिओ स्वतंत्रपणे विभागाच्या रेकॉर्डमध्ये जतन करावा.</div>
+      <div class="file-grid" id="mediaGrid"></div>
+    </div>
+
+    <div class="section-title" style="margin-top:26px;"><span class="num">६</span> साहित्य निरुपयोगी असल्याबाबत ITI अहवाल अपलोड</div>
+    <p class="hint">प्रत्येक साहित्यासाठी वरील यादीत ITI अहवाल दिनांक नोंदवा, आणि येथे संबंधित ITI प्रमाणपत्र/अहवालाची प्रत अपलोड करा.</p>
+    <div class="upload-block">
+      <div class="grid2">
+        <div class="field"><label>संबंधित साहित्य निवडा</label><select id="itiMatSelect"></select></div>
+        <div class="field"><label>ITI अहवाल फाईल निवडा (फोटो / PDF)</label><input type="file" id="itiFileInput" accept="image/*,.pdf" multiple></div>
+      </div>
+      <div class="btnrow no-print"><button class="btn btn-navy small-btn" onclick="handleItiUpload()">अपलोड करा</button></div>
+      <div class="file-grid" id="itiGrid"></div>
+    </div>
+
+    <div class="section-title" style="margin-top:26px;"><span class="num">७</span> निर्लेखन आदेशाची प्रत / इतर कागदपत्रे</div>
+    <div class="upload-block">
+      <input type="file" id="orderFileInput" accept="image/*,.pdf">
+      <div class="btnrow no-print"><button class="btn btn-navy small-btn" onclick="handleOrderUpload()">जोडा</button></div>
+      <div class="file-grid" id="orderGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: CHALLAN -->
+  <div class="panel" id="t4">
+    <div class="section-title"><span class="num">८</span> निर्लेखन रक्कम चलनाद्वारे बँकेत/तिजोरीत भरल्याचा पुरावा</div>
+    <p class="hint">विक्री/लिलावातून मिळालेली रक्कम शासकीय तिजोरीत/बँकेत चलनाद्वारे भरल्याचा तपशील व पावतीची प्रत येथे अपलोड करा.</p>
+    <div class="upload-block">
+      <div class="grid2">
+        <div class="field"><label>चलन क्रमांक</label><input id="chalanNo" placeholder="चलन क्र."></div>
+        <div class="field"><label>चलन दिनांक</label><input id="chalanDate" type="date"></div>
+        <div class="field"><label>बँक / तिजोरीचे नाव</label><input id="chalanBank" placeholder="बँकेचे नाव / शाखा"></div>
+        <div class="field"><label>भरलेली रक्कम ₹</label><input id="chalanAmt" type="number" placeholder="रक्कम"></div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label>चलन पावतीची प्रत अपलोड करा (फोटो / PDF)</label><input type="file" id="chalanFileInput" accept="image/*,.pdf"></div>
+      <div class="btnrow no-print"><button class="btn btn-navy small-btn" onclick="handleChalanUpload()">नोंद जोडा</button></div>
+      <div class="file-grid" id="chalanGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: REPORT -->
+  <div class="panel" id="t5">
+    <div class="section-title"><span class="num">९</span> अंतिम निर्लेखन अहवाल</div>
+    <div id="reportView"></div>
+    <div class="btnrow no-print">
+      <button class="btn btn-maroon" onclick="window.print()">अहवाल छापा / PDF जतन करा</button>
+      <button class="btn btn-navy" onclick="switchTab('t2')">साहित्य यादीत परत जा</button>
+    </div>
+  </div>
+
+  <div class="flex-between no-print" style="margin-top:18px;">
+    <span class="save-status" id="saveStatus">सर्व माहिती आपोआप जतन केली जाते.</span>
+    <button class="btn btn-ghost small-btn" onclick="clearAllData()">सर्व माहिती पुसा</button>
+  </div>
+</div>
+
+<script>
+/* ---------------- Data model ---------------- */
+let committee = [];
+let materials = [];
+let authorities = []; // [{id, designation, limit}]
+let chosenAuthorityId = null;
+let mediaFiles = {};   // matId -> [{name,type,dataUrl,sessionOnly}]
+let orderDocs = [];
+let itiReports = {};   // matId -> [{name,type,dataUrl,sessionOnly}]
+let challanDocs = [];  // [{chalanNo,chalanDate,bank,amount,name,type,dataUrl,sessionOnly}]
+
+const CATS = [
+  {key:"wood_sag", label:"फर्निचर — सागवान/मौल्यवान लाकूड", defRate:8, defResidual:10, isWood:true, isComputer:false, life:15},
+  {key:"wood_other", label:"फर्निचर — इतर लाकूड", defRate:10, defResidual:5, isWood:false, isComputer:false, life:10},
+  {key:"computer", label:"संगणक व संगणक सुटे भाग", defRate:20, defResidual:5, isWood:false, isComputer:true, fixedLife:5, life:5},
+  {key:"electronics", label:"इलेक्ट्रॉनिक उपकरण (प्रिंटर, UPS, इ.)", defRate:15, defResidual:5, isWood:false, isComputer:false, life:7},
+  {key:"vehicle", label:"वाहन", defRate:15, defResidual:10, isWood:false, isComputer:false, life:10},
+  {key:"ac_appliance", label:"वातानुकूलन / गृहोपयोगी उपकरण", defRate:12, defResidual:5, isWood:false, isComputer:false, life:8},
+  {key:"steel_metal", label:"पोलाद/धातू फर्निचर व उपकरणे", defRate:8, defResidual:5, isWood:false, isComputer:false, life:15},
+  {key:"other", label:"इतर साहित्य", defRate:10, defResidual:5, isWood:false, isComputer:false, life:10},
+];
+
+let matCounter = 0, commCounter = 0, authCounter = 0;
+
+function renderLifeRefTable(){
+  const tbody = document.getElementById("lifeRefTable");
+  if(!tbody) return;
+  tbody.innerHTML = CATS.map(c=>`<tr><td>${c.label}</td><td>${c.life||'—'} वर्षे</td></tr>`).join("");
+}
+renderLifeRefTable();
+
+/* ---------------- Tabs ---------------- */
+document.querySelectorAll(".tab").forEach(t=>{
+  t.addEventListener("click", ()=>switchTab(t.dataset.tab));
+});
+function switchTab(id){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===id));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active", p.id===id));
+  if(id==="t5") renderReport();
+  if(id==="t3"){ renderMediaSelect(); renderItiSelect(); }
+  if(id==="t4") renderChalanGrid();
+}
+
+/* ---------------- Committee ---------------- */
+function addCommitteeRow(data){
+  commCounter++;
+  const row = data || {id:commCounter, name:"", designation:"", role:""};
+  committee.push(row);
+  renderCommittee();
+}
+function renderCommittee(){
+  const tbody = document.querySelector("#committeeTable tbody");
+  tbody.innerHTML = "";
+  committee.forEach((r,i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td><input value="${esc(r.name)}" onchange="updComm(${r.id},'name',this.value)" placeholder="सदस्याचे नाव"></td>
+      <td><input value="${esc(r.designation)}" onchange="updComm(${r.id},'designation',this.value)" placeholder="पदनाम"></td>
+      <td>
+        <select onchange="updComm(${r.id},'role',this.value)">
+          <option value="">निवडा</option>
+          <option value="अध्यक्ष" ${r.role==='अध्यक्ष'?'selected':''}>अध्यक्ष</option>
+          <option value="सदस्य" ${r.role==='सदस्य'?'selected':''}>सदस्य</option>
+          <option value="सदस्य सचिव" ${r.role==='सदस्य सचिव'?'selected':''}>सदस्य सचिव</option>
+          <option value="लेखा प्रतिनिधी" ${r.role==='लेखा प्रतिनिधी'?'selected':''}>लेखा प्रतिनिधी</option>
+        </select>
+      </td>
+      <td class="no-print"><button class="btn btn-del" onclick="delComm(${r.id})">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  saveData();
+}
+function updComm(id, field, val){
+  const r = committee.find(x=>x.id===id); if(r){r[field]=val; saveData();}
+}
+function delComm(id){ committee = committee.filter(x=>x.id!==id); renderCommittee(); }
+
+/* ---------------- Sanctioning Authority & Limits ---------------- */
+function addAuthorityRow(data){
+  authCounter++;
+  const row = data || {id:authCounter, designation:"", limit:""};
+  authorities.push(row);
+  renderAuthorities();
+}
+function renderAuthorities(){
+  const tbody = document.querySelector("#authorityTable tbody");
+  tbody.innerHTML = "";
+  authorities.forEach((r,i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td><input value="${esc(r.designation)}" onchange="updAuth(${r.id},'designation',this.value)" placeholder="उदा. कार्यालय प्रमुख / जिल्हाधिकारी / सचिव"></td>
+      <td><input type="number" value="${r.limit}" onchange="updAuth(${r.id},'limit',this.value)" placeholder="₹ मर्यादा"></td>
+      <td class="no-print"><button class="btn btn-del" onclick="delAuth(${r.id})">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  renderAuthoritySelect();
+  saveData();
+}
+function updAuth(id, field, val){
+  const r = authorities.find(x=>x.id===id); if(r){r[field]=val; renderAuthoritySelect(); checkAuthorityLimit(); saveData();}
+}
+function delAuth(id){ authorities = authorities.filter(x=>x.id!==id); renderAuthorities(); }
+function renderAuthoritySelect(){
+  const sel = document.getElementById("chosenAuthority");
+  if(!sel) return;
+  const cur = chosenAuthorityId;
+  sel.innerHTML = `<option value="">निवडा</option>` + authorities.map(a=>`<option value="${a.id}" ${String(cur)===String(a.id)?'selected':''}>${esc(a.designation)||('स्तर #'+a.id)} (₹ ${fmt(parseFloat(a.limit)||0)} पर्यंत)</option>`).join("");
+  if(cur) sel.value = cur;
+  checkAuthorityLimit();
+}
+function checkAuthorityLimit(){
+  const box = document.getElementById("authorityStatus");
+  if(!box) return;
+  const sel = document.getElementById("chosenAuthority");
+  chosenAuthorityId = sel.value || null;
+  const auth = authorities.find(a=>String(a.id)===String(chosenAuthorityId));
+  const sumFinal = materials.reduce((s,r)=>s+(computeRow(r).finalPrice||0),0);
+  if(!auth){
+    box.innerHTML = `<div class="note-box">एकूण अंतिम निर्धारित किंमत: <b>₹ ${fmt(sumFinal)}</b>. कृपया मंजुरी अधिकारी निवडा.</div>`;
+    return;
+  }
+  const limit = parseFloat(auth.limit)||0;
+  if(limit>0 && sumFinal>limit){
+    box.innerHTML = `<div class="note-box" style="background:#fbe4e2;border-color:#e0a49e;color:var(--red);">
+      <b>⚠ मर्यादेपेक्षा जास्त:</b> एकूण अंतिम निर्धारित किंमत ₹ ${fmt(sumFinal)} ही निवडलेल्या अधिकाऱ्याच्या (${esc(auth.designation)}) ₹ ${fmt(limit)} या मंजुरी मर्यादेपेक्षा जास्त आहे. वरिष्ठ सक्षम अधिकाऱ्याकडे प्रकरण पाठवावे.</div>`;
+  } else {
+    box.innerHTML = `<div class="note-box" style="background:#eaf3ea;border-color:#bcd9bc;color:var(--green);">
+      <b>✓ मर्यादेत:</b> एकूण अंतिम निर्धारित किंमत ₹ ${fmt(sumFinal)} ही निवडलेल्या अधिकाऱ्याच्या (${esc(auth.designation)}) ₹ ${fmt(limit)} मर्यादेत आहे.</div>`;
+  }
+}
+
+/* ---------------- Materials ---------------- */
+function addMaterialRow(data){
+  matCounter++;
+  const row = data || {
+    id:matCounter, name:"", regPage:"", regIndex:"", cat:"wood_sag", qty:1, buy:0, buyDate:"", years:0,
+    rate:CATS[0].defRate, residual:CATS[0].defResidual, woodRate:0, woodQty:0, finalOverride:null, itiDate:""
+  };
+  materials.push(row);
+  renderMaterials();
+}
+function catInfo(key){ return CATS.find(c=>c.key===key) || CATS[CATS.length-1]; }
+
+function computeRow(r){
+  const ci = catInfo(r.cat);
+  const qty = Math.max(1, parseFloat(r.qty)||1);
+  const buyUnit = parseFloat(r.buy)||0;
+  const buy = buyUnit * qty;
+  let years = parseFloat(r.years)||0;
+  if(r.buyDate){
+    const d = new Date(r.buyDate);
+    const now = new Date();
+    years = Math.max(0, (now - d) / (1000*3600*24*365.25));
+    r.years = Math.round(years*10)/10;
+  }
+  const rate = (parseFloat(r.rate)||0)/100;
+  const residualPct = (parseFloat(r.residual)||0)/100;
+  const floorUnit = buyUnit * residualPct;
+  let bookValueUnit = buyUnit * Math.pow(1-rate, years);
+  if(bookValueUnit < floorUnit) bookValueUnit = floorUnit;
+  if(!buyUnit) bookValueUnit = 0;
+  let bookValue = bookValueUnit * qty;
+
+  let marketValue = 0;
+  if(ci.isWood){
+    marketValue = (parseFloat(r.woodRate)||0) * (parseFloat(r.woodQty)||0);
+  }
+
+  let staffPrice = null;
+  if(ci.isComputer && years >= (ci.fixedLife||5)){
+    staffPrice = buyUnit * 0.05 * qty; // 500/100 सूत्र = ५%, संख्येनुसार
+  }
+
+  let finalPrice;
+  if(r.finalOverride !== null && r.finalOverride !== "" && r.finalOverride !== undefined){
+    finalPrice = parseFloat(r.finalOverride);
+  } else if(ci.isWood){
+    finalPrice = Math.max(bookValue, marketValue);
+  } else if(staffPrice !== null){
+    finalPrice = staffPrice;
+  } else {
+    finalPrice = bookValue;
+  }
+  return {bookValue, marketValue, staffPrice, finalPrice, buy, buyUnit, qty};
+}
+
+function renderMaterials(){
+  const tbody = document.querySelector("#matTable tbody");
+  tbody.innerHTML = "";
+  let sumBuy=0, sumFinal=0;
+  materials.forEach((r,i)=>{
+    const ci = catInfo(r.cat);
+    const c = computeRow(r);
+    sumBuy += c.buy; sumFinal += (c.finalPrice||0);
+
+    const tr = document.createElement("tr");
+    let catOptions = CATS.map(cc=>`<option value="${cc.key}" ${r.cat===cc.key?'selected':''}>${cc.label}</option>`).join("");
+
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td><input value="${esc(r.name)}" onchange="updMat(${r.id},'name',this.value)" placeholder="साहित्याचे नाव"></td>
+      <td><input value="${esc(r.regPage)}" onchange="updMat(${r.id},'regPage',this.value)" placeholder="पृष्ठ क्र."></td>
+      <td><input value="${esc(r.regIndex)}" onchange="updMat(${r.id},'regIndex',this.value)" placeholder="अनुक्रमांक"></td>
+      <td class="tag ${ci.isWood?'tag-wood':(ci.isComputer?'tag-computer':'')}"><select onchange="updMat(${r.id},'cat',this.value)">${catOptions}</select></td>
+      <td><input type="number" min="1" step="1" value="${r.qty||1}" onchange="updMat(${r.id},'qty',this.value)"></td>
+      <td><input type="number" value="${r.buy}" onchange="updMat(${r.id},'buy',this.value)"></td>
+      <td class="readonly">₹ ${fmt(c.buy)}</td>
+      <td><input type="date" value="${r.buyDate}" onchange="updMat(${r.id},'buyDate',this.value)"></td>
+      <td><input type="number" step="0.1" value="${r.years}" onchange="updMat(${r.id},'years',this.value)" title="खरेदी दिनांक दिल्यास आपोआप गणना होते"></td>
+      <td class="readonly">${ci.life||'—'} वर्षे</td>
+      <td class="readonly" style="color:${(parseFloat(r.years)||0) >= (ci.life||99) ? 'var(--red)' : 'var(--green)'}">${(parseFloat(r.years)||0) >= (ci.life||99) ? 'आयुर्मान पूर्ण' : 'आयुर्मान बाकी'}</td>
+      <td><input type="number" step="0.5" value="${r.rate}" onchange="updMat(${r.id},'rate',this.value)"></td>
+      <td><input type="number" step="0.5" value="${r.residual}" onchange="updMat(${r.id},'residual',this.value)"></td>
+      <td class="readonly">₹ ${fmt(c.bookValue)}</td>
+      <td>${ci.isWood?`<input type="number" value="${r.woodRate}" onchange="updMat(${r.id},'woodRate',this.value)">`:'—'}</td>
+      <td>${ci.isWood?`<input type="number" value="${r.woodQty}" onchange="updMat(${r.id},'woodQty',this.value)">`:'—'}</td>
+      <td class="readonly">${ci.isWood?('₹ '+fmt(c.marketValue)):'—'}</td>
+      <td class="readonly">${c.staffPrice!==null?('₹ '+fmt(c.staffPrice)):'—'}</td>
+      <td><input type="date" value="${r.itiDate||''}" onchange="updMat(${r.id},'itiDate',this.value)" title="साहित्य निरुपयोगी असल्याचा ITI अहवाल दिनांक"></td>
+      <td><input type="number" value="${r.finalOverride!==null?r.finalOverride:fmt(c.finalPrice,true)}" onchange="updMat(${r.id},'finalOverride',this.value)" title="आवश्यक असल्यास स्वतः बदल करा"></td>
+      <td class="no-print"><button class="btn btn-del" onclick="delMat(${r.id})">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  document.getElementById("sumBuy").textContent = "₹ "+fmt(sumBuy);
+  document.getElementById("sumDep").textContent = "₹ "+fmt(Math.max(0,sumBuy-sumFinal));
+  document.getElementById("sumFinal").textContent = "₹ "+fmt(sumFinal);
+  document.getElementById("sumCount").textContent = materials.length;
+  saveData();
+  checkAuthorityLimit();
+}
+function updMat(id, field, val){
+  const r = materials.find(x=>x.id===id);
+  if(!r) return;
+  if(field==="cat"){
+    const ci = catInfo(val);
+    r.cat = val; r.rate = ci.defRate; r.residual = ci.defResidual; r.finalOverride=null;
+  } else if(field==="finalOverride"){
+    r[field] = val;
+  } else {
+    r[field]=val;
+  }
+  renderMaterials();
+}
+function delMat(id){ materials = materials.filter(x=>x.id!==id); delete mediaFiles[id]; delete itiReports[id]; renderMaterials(); renderMediaSelect(); renderItiSelect(); }
+function recalcAll(){ renderMaterials(); }
+
+/* ---------------- Media ---------------- */
+function renderMediaSelect(){
+  const sel = document.getElementById("mediaMatSelect");
+  sel.innerHTML = materials.map(r=>`<option value="${r.id}">${esc(r.name)||('साहित्य #'+r.id)}</option>`).join("") || `<option value="">— आधी साहित्य जोडा —</option>`;
+  renderMediaGrid();
+}
+function fileToDataUrl(file){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(file); }); }
+function compressImage(dataUrl, maxW){
+  return new Promise((resolve)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const scale = Math.min(1, maxW/img.width);
+      const w = Math.round(img.width*scale), h = Math.round(img.height*scale);
+      const canvas = document.createElement("canvas");
+      canvas.width=w; canvas.height=h;
+      canvas.getContext("2d").drawImage(img,0,0,w,h);
+      resolve(canvas.toDataURL("image/jpeg",0.7));
+    };
+    img.src = dataUrl;
+  });
+}
+async function handleMediaUpload(){
+  const matId = parseInt(document.getElementById("mediaMatSelect").value);
+  if(!matId){ alert("कृपया आधी साहित्य यादीत नोंद जोडा."); return; }
+  const files = document.getElementById("mediaFileInput").files;
+  if(!files.length) return;
+  if(!mediaFiles[matId]) mediaFiles[matId]=[];
+  for(const f of files){
+    const raw = await fileToDataUrl(f);
+    if(f.type.startsWith("image/")){
+      const small = await compressImage(raw, 700);
+      mediaFiles[matId].push({name:f.name, type:"image", dataUrl:small, sessionOnly:false});
+    } else {
+      mediaFiles[matId].push({name:f.name, type:"video", dataUrl:raw, sessionOnly:true});
+    }
+  }
+  document.getElementById("mediaFileInput").value = "";
+  renderMediaGrid();
+  saveMediaMeta();
+}
+function renderMediaGrid(){
+  const matId = parseInt(document.getElementById("mediaMatSelect").value);
+  const grid = document.getElementById("mediaGrid");
+  grid.innerHTML = "";
+  const list = mediaFiles[matId] || [];
+  list.forEach((f,idx)=>{
+    const div = document.createElement("div");
+    div.className="file-item";
+    const media = f.type==="image" ? `<img src="${f.dataUrl}">` : `<video src="${f.dataUrl}" controls></video>`;
+    div.innerHTML = `<span class="x no-print" onclick="delMedia(${matId},${idx})">✕</span>${media}<div class="cap">${esc(f.name)}${f.sessionOnly?' (फक्त या सत्रात)':''}</div>`;
+    grid.appendChild(div);
+  });
+}
+function delMedia(matId, idx){ mediaFiles[matId].splice(idx,1); renderMediaGrid(); saveMediaMeta(); }
+document.getElementById("mediaMatSelect").addEventListener("change", renderMediaGrid);
+
+async function handleOrderUpload(){
+  const f = document.getElementById("orderFileInput").files[0];
+  if(!f) return;
+  const raw = await fileToDataUrl(f);
+  let stored = raw, sessionOnly=false;
+  if(f.type.startsWith("image/")){ stored = await compressImage(raw,800); }
+  else { sessionOnly=true; }
+  orderDocs.push({name:f.name, type:f.type, dataUrl:stored, sessionOnly});
+  document.getElementById("orderFileInput").value="";
+  renderOrderGrid();
+  saveMediaMeta();
+}
+function renderOrderGrid(){
+  const grid = document.getElementById("orderGrid");
+  grid.innerHTML="";
+  orderDocs.forEach((f,idx)=>{
+    const div = document.createElement("div");
+    div.className="file-item";
+    const media = f.type.startsWith("image/") ? `<img src="${f.dataUrl}">` : `<div style="padding:18px 4px;">📄</div>`;
+    div.innerHTML = `<span class="x no-print" onclick="delOrderDoc(${idx})">✕</span>${media}<div class="cap">${esc(f.name)}${f.sessionOnly?' (फक्त या सत्रात)':''}</div>`;
+    grid.appendChild(div);
+  });
+}
+function delOrderDoc(idx){ orderDocs.splice(idx,1); renderOrderGrid(); saveMediaMeta(); }
+
+/* ---------------- ITI report uploads ---------------- */
+function renderItiSelect(){
+  const sel = document.getElementById("itiMatSelect");
+  sel.innerHTML = materials.map(r=>`<option value="${r.id}">${esc(r.name)||('साहित्य #'+r.id)}</option>`).join("") || `<option value="">— आधी साहित्य जोडा —</option>`;
+  renderItiGrid();
+}
+async function handleItiUpload(){
+  const matId = parseInt(document.getElementById("itiMatSelect").value);
+  if(!matId){ alert("कृपया आधी साहित्य यादीत नोंद जोडा."); return; }
+  const files = document.getElementById("itiFileInput").files;
+  if(!files.length) return;
+  if(!itiReports[matId]) itiReports[matId]=[];
+  for(const f of files){
+    const raw = await fileToDataUrl(f);
+    if(f.type.startsWith("image/")){
+      const small = await compressImage(raw, 900);
+      itiReports[matId].push({name:f.name, type:"image", dataUrl:small, sessionOnly:false});
+    } else {
+      itiReports[matId].push({name:f.name, type:f.type, dataUrl:raw, sessionOnly:true});
+    }
+  }
+  document.getElementById("itiFileInput").value = "";
+  renderItiGrid();
+  saveMediaMeta();
+}
+function renderItiGrid(){
+  const matId = parseInt(document.getElementById("itiMatSelect").value);
+  const grid = document.getElementById("itiGrid");
+  grid.innerHTML = "";
+  const list = itiReports[matId] || [];
+  list.forEach((f,idx)=>{
+    const div = document.createElement("div");
+    div.className="file-item";
+    const media = f.type==="image" ? `<img src="${f.dataUrl}">` : `<div style="padding:18px 4px;">📄</div>`;
+    div.innerHTML = `<span class="x no-print" onclick="delIti(${matId},${idx})">✕</span>${media}<div class="cap">${esc(f.name)}${f.sessionOnly?' (फक्त या सत्रात)':''}</div>`;
+    grid.appendChild(div);
+  });
+}
+function delIti(matId, idx){ itiReports[matId].splice(idx,1); renderItiGrid(); saveMediaMeta(); }
+document.getElementById("itiMatSelect")?.addEventListener("change", renderItiGrid);
+
+/* ---------------- Challan (bank payment proof) ---------------- */
+async function handleChalanUpload(){
+  const chalanNo = document.getElementById("chalanNo").value;
+  const chalanDate = document.getElementById("chalanDate").value;
+  const bank = document.getElementById("chalanBank").value;
+  const amount = document.getElementById("chalanAmt").value;
+  const f = document.getElementById("chalanFileInput").files[0];
+  if(!chalanNo && !f){ alert("कृपया किमान चलन क्रमांक किंवा पावतीची प्रत द्या."); return; }
+  let stored=null, type=null, sessionOnly=false, name="";
+  if(f){
+    const raw = await fileToDataUrl(f);
+    name = f.name;
+    if(f.type.startsWith("image/")){ stored = await compressImage(raw,900); type="image"; }
+    else { stored = raw; type=f.type; sessionOnly=true; }
+  }
+  challanDocs.push({chalanNo, chalanDate, bank, amount, name, type, dataUrl:stored, sessionOnly});
+  ["chalanNo","chalanDate","chalanBank","chalanAmt"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("chalanFileInput").value="";
+  renderChalanGrid();
+  saveMediaMeta();
+}
+function renderChalanGrid(){
+  const grid = document.getElementById("chalanGrid");
+  if(!grid) return;
+  grid.innerHTML="";
+  challanDocs.forEach((c,idx)=>{
+    const div = document.createElement("div");
+    div.className="file-item";
+    const media = c.dataUrl ? (c.type==="image" ? `<img src="${c.dataUrl}">` : `<div style="padding:18px 4px;">📄</div>`) : `<div style="padding:18px 4px;">🧾</div>`;
+    div.innerHTML = `<span class="x no-print" onclick="delChalan(${idx})">✕</span>${media}<div class="cap">चलन क्र.: ${esc(c.chalanNo)||'—'}<br>दि.: ${esc(c.chalanDate)||'—'}<br>₹ ${esc(c.amount)||'—'}${c.sessionOnly?'<br>(फक्त या सत्रात)':''}</div>`;
+    grid.appendChild(div);
+  });
+}
+function delChalan(idx){ challanDocs.splice(idx,1); renderChalanGrid(); saveMediaMeta(); }
+
+/* ---------------- Report ---------------- */
+function renderReport(){
+  const dept = document.getElementById("deptName").value || "———";
+  const orderNo = document.getElementById("orderNo").value || "———";
+  const orderDate = document.getElementById("orderDate").value || "———";
+  const reportNo = document.getElementById("reportNo").value || "———";
+  const reportDate = document.getElementById("reportDate").value || "———";
+  const grRef = document.getElementById("grRef").value || "———";
+  const remarks = document.getElementById("remarks").value || "";
+  const approvalDate = document.getElementById("approvalDate") ? (document.getElementById("approvalDate").value || "———") : "———";
+  const chosenAuth = authorities.find(a=>String(a.id)===String(chosenAuthorityId));
+  const authLabel = chosenAuth ? `${chosenAuth.designation} (₹ ${fmt(parseFloat(chosenAuth.limit)||0)} पर्यंत मंजुरी मर्यादा)` : "———";
+
+  let sumBuy=0, sumFinal=0;
+  const rows = materials.map((r,i)=>{
+    const ci = catInfo(r.cat);
+    const c = computeRow(r);
+    sumBuy += c.buy; sumFinal += c.finalPrice;
+    return `<tr>
+      <td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.regPage)}</td><td>${esc(r.regIndex)}</td><td>${ci.label}</td>
+      <td>${c.qty}</td><td>₹ ${fmt(c.buy)}</td><td>${r.years||0} वर्षे</td><td>${ci.life||'—'} वर्षे</td>
+      <td>₹ ${fmt(c.bookValue)}</td>
+      <td>${ci.isWood?('₹ '+fmt(c.marketValue)):'—'}</td>
+      <td>${c.staffPrice!==null?('₹ '+fmt(c.staffPrice)):'—'}</td>
+      <td>${esc(r.itiDate)||'—'}</td>
+      <td><b>₹ ${fmt(c.finalPrice)}</b></td>
+    </tr>`;
+  }).join("");
+
+  const commRows = committee.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.designation)}</td><td>${esc(r.role)}</td></tr>`).join("");
+
+  document.getElementById("reportView").innerHTML = `
+    <div style="border:1px solid var(--paper-line); padding:20px;">
+      <h2 style="text-align:center; color:var(--navy);">निर्लेखन अहवाल</h2>
+      <p style="text-align:center; color:var(--ink-soft); margin-top:4px;">(शासकीय साहित्य घसारा व निर्लेखन मूल्यांकन)</p>
+      <table class="committee" style="margin-top:18px;">
+        <tr><td style="width:30%"><b>कार्यालय/विभाग</b></td><td>${esc(dept)}</td></tr>
+        <tr><td><b>निर्लेखन आदेश क्र. / दिनांक</b></td><td>${esc(orderNo)} / ${esc(orderDate)}</td></tr>
+        <tr><td><b>अहवाल क्र. / दिनांक</b></td><td>${esc(reportNo)} / ${esc(reportDate)}</td></tr>
+        <tr><td><b>संदर्भ शासन निर्णय</b></td><td>${esc(grRef)}</td></tr>
+        <tr><td><b>निर्लेखन मंजुरी अधिकारी</b></td><td>${esc(authLabel)}</td></tr>
+        <tr><td><b>मंजुरी दिनांक</b></td><td>${esc(approvalDate)}</td></tr>
+      </table>
+
+      <h3 style="margin-top:22px; color:var(--navy); font-size:15px;">निर्लेखन समिती सदस्य</h3>
+      <table class="committee">
+        <thead><tr><th>अ.क्र.</th><th>नाव</th><th>पदनाम</th><th>भूमिका</th></tr></thead>
+        <tbody>${commRows || '<tr><td colspan="4">— नोंद नाही —</td></tr>'}</tbody>
+      </table>
+
+      <h3 style="margin-top:22px; color:var(--navy); font-size:15px;">साहित्य यादी व घसारा तपशील</h3>
+      <div class="tbl-scroll">
+      <table class="materials" style="min-width:900px;">
+        <thead><tr>
+          <th>अ.क्र.</th><th>साहित्य</th><th>जडसंग्रह नोंदवही पृष्ठ क्र.</th><th>अनुक्रमांक</th><th>प्रकार</th><th>संख्या</th><th>एकूण खरेदी किंमत</th><th>वापर वर्षे</th><th>उपयुक्त आयुर्मान</th>
+          <th>पुस्तक मूल्य</th><th>बाजार मूल्य (लाकूड)</th><th>कर्मचारी सवलत (संगणक)</th><th>ITI अहवाल दिनांक</th><th>अंतिम किंमत</th>
+        </tr></thead>
+        <tbody>${rows || '<tr><td colspan="15">— साहित्य नोंद नाही —</td></tr>'}</tbody>
+      </table>
+      </div>
+
+      <div class="summary-cards">
+        <div class="card"><div class="lbl">एकूण खरेदी किंमत</div><div class="val">₹ ${fmt(sumBuy)}</div></div>
+        <div class="card maroon"><div class="lbl">एकूण घसारा</div><div class="val">₹ ${fmt(Math.max(0,sumBuy-sumFinal))}</div></div>
+        <div class="card green"><div class="lbl">एकूण अंतिम निर्धारित किंमत</div><div class="val">₹ ${fmt(sumFinal)}</div></div>
+      </div>
+
+      <h3 style="margin-top:22px; color:var(--navy); font-size:15px;">समितीचा अभिप्राय</h3>
+      <p>${esc(remarks) || '—'}</p>
+
+      <h3 style="margin-top:22px; color:var(--navy); font-size:15px;">निर्लेखन रक्कम चलनाद्वारे बँकेत/तिजोरीत भरल्याचा तपशील</h3>
+      <table class="committee">
+        <thead><tr><th>चलन क्र.</th><th>चलन दिनांक</th><th>बँक/तिजोरी</th><th>भरलेली रक्कम ₹</th></tr></thead>
+        <tbody>${challanDocs.map(c=>`<tr><td>${esc(c.chalanNo)||'—'}</td><td>${esc(c.chalanDate)||'—'}</td><td>${esc(c.bank)||'—'}</td><td>₹ ${fmt(parseFloat(c.amount)||0)}</td></tr>`).join('') || '<tr><td colspan="4">— नोंद नाही —</td></tr>'}</tbody>
+      </table>
+
+      <h3 style="margin-top:22px; color:var(--navy); font-size:15px;">समिती सदस्यांच्या स्वाक्षऱ्या</h3>
+      <table class="committee">
+        <thead><tr><th>नाव</th><th>पदनाम</th><th>स्वाक्षरी</th></tr></thead>
+        <tbody>${committee.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.designation)}</td><td style="height:38px;"></td></tr>`).join('') || '<tr><td colspan="3">—</td></tr>'}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ---------------- Helpers ---------------- */
+function esc(s){ return (s===undefined||s===null)?"":String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function fmt(n, raw){ n = Math.round((n||0)*100)/100; return raw ? n : n.toLocaleString('en-IN'); }
+
+/* ---------------- Persistence (window.storage) ---------------- */
+let saveTimer=null;
+function saveData(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{
+      const payload = {
+        deptName: document.getElementById("deptName").value,
+        orderNo: document.getElementById("orderNo").value,
+        orderDate: document.getElementById("orderDate").value,
+        reportDate: document.getElementById("reportDate").value,
+        reportNo: document.getElementById("reportNo").value,
+        grRef: document.getElementById("grRef").value,
+        remarks: document.getElementById("remarks").value,
+        approvalDate: document.getElementById("approvalDate") ? document.getElementById("approvalDate").value : "",
+        committee, materials, matCounter, commCounter,
+        authorities, authCounter, chosenAuthorityId
+      };
+      await window.storage.set('nirlekhan-main', JSON.stringify(payload), false);
+      document.getElementById("saveStatus").textContent = "जतन झाले ✓  ("+new Date().toLocaleTimeString('mr-IN')+")";
+    }catch(e){ document.getElementById("saveStatus").textContent = "जतन करताना अडचण आली."; }
+  }, 500);
+}
+async function saveMediaMeta(){
+  try{
+    await window.storage.set('nirlekhan-media', JSON.stringify({mediaFiles, orderDocs, itiReports, challanDocs}), false);
+  }catch(e){ console.error(e); }
+}
+async function loadData(){
+  try{
+    const r = await window.storage.get('nirlekhan-main', false);
+    if(r && r.value){
+      const d = JSON.parse(r.value);
+      document.getElementById("deptName").value = d.deptName||"";
+      document.getElementById("orderNo").value = d.orderNo||"";
+      document.getElementById("orderDate").value = d.orderDate||"";
+      document.getElementById("reportDate").value = d.reportDate||"";
+      document.getElementById("reportNo").value = d.reportNo||"";
+      document.getElementById("grRef").value = d.grRef||"";
+      document.getElementById("remarks").value = d.remarks||"";
+      if(document.getElementById("approvalDate")) document.getElementById("approvalDate").value = d.approvalDate||"";
+      committee = d.committee||[];
+      materials = d.materials||[];
+      matCounter = d.matCounter||0;
+      commCounter = d.commCounter||0;
+      authorities = d.authorities||[];
+      authCounter = d.authCounter||0;
+      chosenAuthorityId = d.chosenAuthorityId||null;
+    }
+  }catch(e){ /* no data yet */ }
+  try{
+    const r2 = await window.storage.get('nirlekhan-media', false);
+    if(r2 && r2.value){
+      const d2 = JSON.parse(r2.value);
+      mediaFiles = d2.mediaFiles||{};
+      orderDocs = d2.orderDocs||[];
+      itiReports = d2.itiReports||{};
+      challanDocs = d2.challanDocs||[];
+    }
+  }catch(e){ /* no data yet */ }
+
+  if(committee.length===0) addCommitteeRow({id:++commCounter, name:"", designation:"", role:"अध्यक्ष"});
+  else renderCommittee();
+  if(authorities.length===0){
+    addAuthorityRow({id:++authCounter, designation:"कार्यालय प्रमुख / विभाग प्रमुख", limit:""});
+    addAuthorityRow({id:++authCounter, designation:"जिल्हाधिकारी / सह सचिव स्तर", limit:""});
+    addAuthorityRow({id:++authCounter, designation:"सचिव / मंत्रालय स्तर", limit:""});
+  } else renderAuthorities();
+  if(materials.length===0) addMaterialRow();
+  else renderMaterials();
+  renderMediaSelect();
+  renderItiSelect();
+  renderOrderGrid();
+  renderChalanGrid();
+}
+
+["deptName","orderNo","orderDate","reportDate","reportNo","grRef","remarks","approvalDate"].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener("input", saveData);
+});
+
+async function clearAllData(){
+  if(!confirm("सर्व माहिती (समिती, साहित्य यादी, छायाचित्रे) कायमची पुसली जाईल. पुढे जायचे आहे का?")) return;
+  committee=[]; materials=[]; mediaFiles={}; orderDocs=[]; itiReports={}; challanDocs=[]; authorities=[]; chosenAuthorityId=null; matCounter=0; commCounter=0; authCounter=0;
+  ["deptName","orderNo","orderDate","reportDate","reportNo","grRef","remarks","approvalDate"].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=""; });
+  try{ await window.storage.set('nirlekhan-main', JSON.stringify({}), false); }catch(e){}
+  try{ await window.storage.set('nirlekhan-media', JSON.stringify({}), false); }catch(e){}
+  addCommitteeRow({id:++commCounter, name:"", designation:"", role:"अध्यक्ष"});
+  addAuthorityRow({id:++authCounter, designation:"कार्यालय प्रमुख / विभाग प्रमुख", limit:""});
+  addAuthorityRow({id:++authCounter, designation:"जिल्हाधिकारी / सह सचिव स्तर", limit:""});
+  addAuthorityRow({id:++authCounter, designation:"सचिव / मंत्रालय स्तर", limit:""});
+  addMaterialRow();
+  renderMediaSelect(); renderItiSelect(); renderOrderGrid(); renderChalanGrid();
+}
+
+loadData();
+</script>
+</body>
+</html>

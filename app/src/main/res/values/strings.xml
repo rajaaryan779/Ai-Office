@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Ai प्रशासन</string>
-    <string name="app_tagline">Maharashtra Employee Guide</string>
-    <string name="home_disclaimer_marquee">⚠  हे एक खाजगी / अंतर्गत अ‍ॅप आहे — याचा सरकारशी थेट संबंध नाही. मूळ हक्क शासनाचे आहेत. केवळ अधिकृत सार्वजनिक GR चा समावेश आहे. अधिकृत माहितीसाठी maharashtra.gov.in पाहा.   •   This is a private/independent app, not affiliated with the Government. Verify official GRs at maharashtra.gov.in</string>
+    <string name="app_name">Ai Office</string>
+    <string name="app_tagline">Independent reference app</string>
+    <string name="home_disclaimer_marquee">⚠  हे एक खाजगी व स्वतंत्र अ‍ॅप आहे — याचा सरकारशी थेट संबंध नाही. मूळ हक्क शासनाचे आहेत. केवळ अधिकृत सार्वजनिक GR चा समावेश आहे. अधिकृत माहितीसाठी maharashtra.gov.in पाहा.   •   ऍप मधील माहिती ही आपआपल्या विभागाच्या शासन निर्णयानुसार पडताळणी करून पहावी. ऍप मधील आकडेवारी अचूक असल्याचा कुठलाही दावा करण्यात येत नाही. आपले स्तरावर प्रत्येक बाबीची पडताळणी करावी.   •   This is a private/independent app, not affiliated with the Government. Verify official GRs at maharashtra.gov.in</string>
 
     <string name="tab_dashboard">Home</string>
     <string name="tab_topics">Topics</string>
     <string name="tab_chat">AI Assistant</string>
     <string name="tab_websites">Websites</string>
-    <string name="tab_help">Help</string>
     <string name="tab_bookmarks">Saved</string>
 
     <string name="section_departments">Maharashtra Government Departments</string>
@@ -35,6 +34,8 @@
     <string name="auth_field_dept">Department</string>
     <string name="auth_field_email">Email</string>
     <string name="auth_field_password">Password (at least 6 characters)</string>
+    <string name="auth_password_show">Show password</string>
+    <string name="auth_password_hide">Hide password</string>
     <string name="auth_btn_login">Log in</string>
     <string name="auth_btn_signup">Sign up</string>
     <string name="auth_no_account">No account?</string>
@@ -43,6 +44,7 @@
     <string name="auth_switch_to_login">Log in</string>
     <string name="auth_error_required">Please fill all fields.</string>
     <string name="auth_error_signup_required">Please enter your name and pick a department.</string>
+    <string name="auth_error_dept_required">Please pick your department.</string>
     <string name="auth_forgot_password">Forgot password?</string>
     <string name="auth_forgot_title">Reset password</string>
     <string name="auth_forgot_body">Enter your registered email. We will send you a link to reset your password.</string>
@@ -64,6 +66,7 @@
     <string name="dept_pick_placeholder">Tap here to pick your department</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_ok">OK</string>
+    <string name="action_clear">Clear</string>
     <string name="action_export_excel">Download as Excel</string>
     <string name="export_col_item">Particulars</string>
     <string name="export_col_amount">Amount (₹)</string>
@@ -84,7 +87,6 @@
     <string name="chat_assistant_label">AI Assistant</string>
     <string name="chat_thinking">Thinking…</string>
     <string name="chat_sources_title">🔗 Source GRs (tap to open)</string>
-    <string name="chat_book_sources_title">📘 Reference books (tap to open)</string>
 
     <string name="websites_title">Websites</string>
     <string name="websites_subtitle">Useful websites for establishment matters</string>
@@ -97,64 +99,61 @@
     <string name="topic_empty_title">No GRs available for this topic yet</string>
     <string name="topic_empty_body">They will be added in a future update.</string>
 
-    <string name="books_title">Reference Books</string>
-    <string name="books_subtitle">Official DAT Mahakosh manuals and rule books. Tap to open in browser.</string>
-    <string name="books_source_dat">Source: DAT Mahakosh</string>
 
-    <string name="help_title">Colleague Help</string>
-    <string name="help_tab_post">Ask</string>
-    <string name="help_tab_open">Open requests</string>
-    <string name="help_tab_mine">My requests</string>
-    <string name="help_post_intro">Ask any government / establishment question. Your request becomes visible to all logged-in officers.</string>
-    <string name="help_field_topic">Topic (e.g. GPF, transfer, promotion)</string>
-    <string name="help_field_description">Detailed description</string>
-    <string name="help_field_contact_method">How should helpers reach you?</string>
-    <string name="help_field_phone">Mobile / WhatsApp number</string>
-    <string name="help_field_email">Email</string>
-    <string name="help_contact_phone">Phone</string>
-    <string name="help_contact_email">Email</string>
-    <string name="help_post_button">Send request</string>
-    <string name="help_post_success">Request sent successfully. See it in the \'My requests\' tab.</string>
-    <string name="help_open_empty">No open requests right now.\nPost one from the \'Ask\' tab.</string>
-    <string name="help_mine_empty">You haven\'t posted any requests yet.</string>
-    <string name="help_offer_button">I can help</string>
-    <string name="help_offer_title">Send your response</string>
-    <string name="help_offer_response_hint">A short message / suggestion to the requester</string>
-    <string name="help_response_from">Response — %1$s</string>
-    <string name="help_contact_button">Contact</string>
-    <string name="help_mark_resolved">Resolved</string>
-    <string name="help_delete">Delete</string>
-    <string name="help_status_open">Open</string>
-    <string name="help_status_in_progress">In progress</string>
-    <string name="help_status_resolved">Resolved</string>
 
-    <string name="tax_title">Income Tax Calculator</string>
+    <string name="tax_title">Income Tax Form No. 16</string>
     <string name="tax_short">Tax</string>
-    <string name="tax_fy_label">Financial year</string>
-    <string name="tax_regime_label">Tax regime</string>
-    <string name="tax_regime_new">New</string>
-    <string name="tax_regime_old">Old</string>
-    <string name="tax_gross_label">Annual gross income (₹)</string>
-    <string name="tax_old_deductions_header">Deductions (Old regime only)</string>
-    <string name="tax_80c">80C investments (PF, LIC, ELSS — max ₹1,50,000)</string>
-    <string name="tax_80d">80D health insurance (max ₹25,000–₹1,00,000)</string>
-    <string name="tax_hra">HRA exemption</string>
-    <string name="tax_loan24b">Home loan interest 24(b) (max ₹2,00,000)</string>
-    <string name="tax_other">Other deductions</string>
-    <string name="tax_enter_income_hint">Enter your annual income above. The result updates automatically.</string>
-    <string name="tax_total_tax_label">Total tax liability</string>
-    <string name="tax_monthly_tds">Monthly TDS (approx): %1$s</string>
-    <string name="tax_total_deductions">Total deductions</string>
-    <string name="tax_taxable_income">Taxable income</string>
-    <string name="tax_base_tax">Slab-wise tax</string>
-    <string name="tax_rebate_87a">87A rebate</string>
-    <string name="tax_cess">4% Health &amp; Education Cess</string>
-    <string name="tax_net_annual">Net annual take-home</string>
-    <string name="tax_net_monthly">Net monthly take-home</string>
-    <string name="tax_effective_rate">Effective tax rate</string>
-    <string name="tax_slab_breakdown_title">Slab-wise breakdown</string>
+    <string name="tax_fy_label">आर्थिक वर्ष / Financial Year</string>
+    <string name="tax_regime_label">कर पद्धत / Tax Regime</string>
+    <string name="tax_regime_new">नवीन / New</string>
+    <string name="tax_regime_old">जुनी / Old</string>
+    <string name="tax_gross_label">वार्षिक एकूण वेतन / Annual Gross Salary (₹)</string>
+    <string name="tax_old_deductions_header">वजावटी (फक्त जुनी कर पद्धत) / Deductions (Old Regime only)</string>
+    <string name="tax_80c">८०C गुंतवणूक (PF, LIC, ELSS) / 80C Investments — कमाल ₹१,५०,०००</string>
+    <string name="tax_80d">८०D आरोग्य विमा / 80D Health Insurance — ₹२५,०००–₹१,००,०००</string>
+    <string name="tax_nps_employer">शासन NPS वर्गणी ८०CCD(२) / Employer NPS 80CCD(2) — दोन्ही पद्धती</string>
+    <string name="tax_nps_employer_hint">शासनाची NPS वर्गणी — जुनी व नवीन दोन्ही कर पद्धतीत वजावट (Form 16 मध्ये दिसेल).</string>
+    <string name="tax_nps_employee">स्वतःची NPS ८०CCD(१B) / Own NPS 80CCD(1B) — कमाल ₹५०,००० (जुनी)</string>
+    <string name="tax_hra">घरभाडे भत्ता सूट / HRA Exemption</string>
+    <string name="tax_loan24b">गृहकर्ज व्याज २४(b) / Home Loan Interest — कमाल ₹२,००,०००</string>
+    <string name="tax_other">इतर वजावटी / Other Deductions</string>
+    <string name="tax_enter_income_hint">वरील १२ महिन्यांचे वेतन किंवा वार्षिक एकूण वेतन भरा — निकाल आपोआप तयार होईल.\nEnter the 12-month salary or the annual gross above; the result updates automatically.</string>
+    <string name="tax_total_tax_label">एकूण देय आयकर / Total Tax Liability</string>
+    <string name="tax_monthly_tds">मासिक TDS (अंदाजे) / Monthly TDS: %1$s</string>
+    <string name="tax_total_deductions">एकूण वजावटी / Total Deductions</string>
+    <string name="tax_taxable_income">करपात्र उत्पन्न / Taxable Income</string>
+    <string name="tax_base_tax">टप्प्यानुसार कर / Slab-wise Tax</string>
+    <string name="tax_rebate_87a">८७A सवलत / 87A Rebate</string>
+    <string name="tax_cess">४% आरोग्य व शिक्षण उपकर / Health &amp; Education Cess</string>
+    <string name="tax_net_annual">वार्षिक निव्वळ वेतन / Net Annual Take-home</string>
+    <string name="tax_net_monthly">मासिक निव्वळ वेतन / Net Monthly Take-home</string>
+    <string name="tax_effective_rate">प्रत्यक्ष कर दर / Effective Tax Rate</string>
+    <string name="tax_slab_breakdown_title">टप्प्यानुसार तपशील / Slab-wise Breakdown</string>
+    <!-- 12-month salary table feeding Form 16 -->
+    <string name="tax_months_title">१२ महिन्यांचे वेतन / 12-Month Salary</string>
+    <string name="tax_months_subtitle">एप्रिल ते मार्च — प्रत्येक महिन्याचे एकूण वेतन व कपात केलेला TDS भरा. एकूण रक्कम वार्षिक वेतन म्हणून आपोआप वापरली जाते व फॉर्म नं. १६ मध्ये महिनानिहाय दिसते.\nApril to March — enter each month\'s gross salary and TDS deducted. The total is used as the annual gross and appears month-wise in Form No. 16.</string>
+    <string name="tax_months_use_toggle">१२ महिन्यांच्या वेतनावरून वार्षिक वेतन घ्या / Use 12-month total as annual gross</string>
+    <string name="tax_months_col_month">महिना / Month</string>
+    <string name="tax_months_col_salary">वेतन / Salary</string>
+    <string name="tax_months_col_tds">TDS</string>
+    <string name="tax_months_fill_all">सर्व महिन्यांत समान भरा / Fill all months</string>
+    <string name="tax_months_total">एकूण / Total</string>
+    <string name="tax_months_tds_paid">आतापर्यंत कपात TDS / TDS Deducted so far</string>
+    <string name="tax_months_balance">शिल्लक देय कर / Balance Tax Payable</string>
+    <string name="tax_months_refund">परतावा देय / Refund Due</string>
+    <string name="form16_title">फॉर्म क्र. १६ तयार करा (Form No. 16 · Part B)</string>
+    <string name="form16_subtitle">१२ महिन्यांच्या वेतनासह कर गणना — नवीन व जुनी दोन्ही कर पद्धतींसाठी. Excel मध्ये मिळेल.</string>
+    <string name="form16_emp_name">कर्मचाऱ्याचे नाव (Employee name)</string>
+    <string name="form16_pan">PAN (उदा. ABCDE1234F)</string>
+    <string name="form16_tan">TAN (उदा. MUMB12345C)</string>
+    <string name="form16_employer">कार्यालय / नियोक्ता नाव (Employer)</string>
+    <string name="form16_generate">फॉर्म १६ Excel मध्ये तयार करा</string>
+    <string name="form16_err_name">कृपया कर्मचाऱ्याचे नाव भरा.</string>
+    <string name="form16_err_pan">PAN चुकीचा आहे (उदा. ABCDE1234F).</string>
+    <string name="form16_err_tan">TAN चुकीचा आहे (उदा. MUMB12345C).</string>
+    <string name="form16_err_export">Form 16 तयार करताना त्रुटी आली.</string>
 
-    <string name="payfix_title">Pay Fixation</string>
+    <string name="payfix_title">वेतन निश्चिती</string>
     <string name="payfix_short">Pay Fixation</string>
     <string name="payfix_cpc_choice_label">Which Pay Commission?</string>
     <string name="payfix_scenario_label">Pick a scenario</string>
@@ -162,17 +161,219 @@
     <string name="payfix_level_label">Post / level</string>
     <string name="payfix_current_level_label">Current level</string>
     <string name="payfix_next_level_label">Next level</string>
-    <string name="payfix_promo_option_label">Pay-fixation date option</string>
+    <string name="payfix_promo_option_label">वेतन निश्चिती कोणत्या दिनांकास? (पर्याय निवडा)</string>
     <string name="payfix_target_level_label">Target 7th CPC level</string>
     <string name="payfix_current_basic_label">Current basic pay</string>
     <string name="payfix_old_basic_label">Basic pay in old Pay Commission</string>
     <string name="payfix_grade_pay_label">Grade Pay (for 6th CPC)</string>
     <string name="payfix_band_pay_label">Pay Band (Band Pay)</string>
     <string name="payfix_new_grade_pay_label">New Grade Pay (higher post)</string>
+    <string name="payfix_lower_level_label">पदावनतीनंतरचा वेतनस्तर (कनिष्ठ)</string>
+    <string name="payfix_lower_grade_pay_label">पदावनतीनंतरचा ग्रेड पे (कनिष्ठ)</string>
     <string name="payfix_increment_amt_label">Annual increment of your scale (₹)</string>
     <string name="payfix_new_scale_min_label">Higher scale — minimum pay</string>
     <string name="payfix_new_scale_incr_label">Higher scale — increment</string>
     <string name="payfix_enter_hint">Enter basic pay and level. Result appears automatically.</string>
+    <string name="payfix_class_label">Employee class (वर्ग)</string>
+    <string name="payfix_posttype_label">Post type</string>
+    <string name="payfix_asp_tier_label">Assured Progression — benefit number</string>
+    <string name="payfix_asp_prior_benefit_label">पूर्वी घेतलेले कालबद्ध / आश्वासित लाभ (१२ / २४ वर्षे)</string>
+    <string name="payfix_asp_prior_promo_label">पूर्वी झालेल्या कार्यात्मक पदोन्नती</string>
+    <string name="payfix_date_label">दिनांक (कर्मचाऱ्याने भरावा)</string>
+    <string name="payfix_date_hint">दिनांक निवडा</string>
+    <string name="payfix_next_incr_date">पुढील वेतनवाढ दिनांक</string>
+    <string name="payfix_kalbadh_tier_label">कालबद्ध पदोन्नती — लाभ क्रमांक</string>
+    <string name="payfix_dept_label">विभाग</string>
+    <string name="payfix_dept_hint">विभाग निवडा</string>
+    <string name="payfix_post_label">पद (Post)</string>
+    <string name="payfix_dept_post_title">विभाग व पद</string>
+
+    <!-- Ex-serviceman (माजी सैनिक) re-employment into a civil post -->
+    <string name="payfix_exserv_rank_label">माजी सैनिकाचा दर्जा (Rank category)</string>
+    <string name="payfix_exserv_post_label">नवीन (नागरी) पद — सूचक स्तर निवडा (आवश्यकतेनुसार बदला)</string>
+    <string name="payfix_exserv_level_label">पुनर्नियुक्तीचा वेतनस्तर (S-level)</string>
+    <string name="payfix_exserv_lastpay_label">शेवटचे सैनिकी मूळ वेतन</string>
+    <string name="payfix_exserv_pension_label">मासिक सैनिकी निवृत्तीवेतन</string>
+    <!-- एकाकी (isolated) post, shown department-wise -->
+    <string name="payfix_ekaki_post_label">एकाकी पद (विभागनिहाय) निवडा</string>
+
+    <!-- NPS vs UPS vs RNPS presentation viewer -->
+    <string name="nps_ppt_title">NPS vs UPS vs RNPS</string>
+    <string name="nps_ppt_short">NPS vs UPS vs RNPS</string>
+    <string name="nps_ppt_hint">निवृत्तीवेतन योजनांचा तुलनात्मक आढावा — एकूण %1$d स्लाईड्स. खाली वाचा किंवा मूळ सादरीकरण उघडा.</string>
+    <string name="nps_ppt_open_original">मूळ सादरीकरण उघडा (PPT)</string>
+    <string name="nps_ppt_no_viewer">PPT उघडण्यासाठी योग्य अ‍ॅप आढळले नाही. कृपया खालील स्लाईड्स वाचा.</string>
+
+    <!-- Non-Government / Semi-Government fixation (aided colleges + local bodies) -->
+    <string name="nongovfix_title">जिल्हा परिषद महानगरपालिका</string>
+    <string name="nongovfix_short">अशासकीय / निमशासकीय निश्चिती</string>
+    <string name="nongovfix_hint">कर्मचारी प्रकार निवडा. राज्य वेतन मॅट्रिक्स (S-स्तर) मध्ये सर्व प्रकारच्या वेतन निश्चिती, सर्व प्रसंग व फरक विवरणपत्र (Excel) उपलब्ध होतील.</string>
+    <!-- UGC (aided degree-college teachers) fixation -->
+    <string name="ugcfix_title">UGC वेतन निश्चिती — महाविद्यालय प्राध्यापक</string>
+    <string name="ugcfix_occasion_label">वेतन निश्चितीचा प्रसंग</string>
+    <string name="ugcfix_current_level_label">सध्याचा शैक्षणिक वेतनस्तर</string>
+    <string name="ugcfix_next_level_label">पदोन्नतीचा शैक्षणिक वेतनस्तर</string>
+    <string name="ugcfix_lower_level_label">पदावनतीनंतरचा शैक्षणिक वेतनस्तर</string>
+    <string name="ugcfix_basic_label">सध्याचे मूळ वेतन</string>
+    <string name="ugcfix_date_label">दिनांक (कर्मचाऱ्याने भरावा)</string>
+    <string name="ugcfix_rule_title">नियम व शासन निर्णय</string>
+    <string name="ugcfix_hint">प्रसंग, शैक्षणिक वेतनस्तर व मूळ वेतन भरा. निकाल आपोआप दिसेल.</string>
+
+    <!-- Pay-fixation difference (arrears) statement — due vs drawn, auto DA -->
+    <string name="payfix_diff_title">फरक विवरणपत्र (थकबाकी) — देय व प्राप्त</string>
+    <string name="payfix_diff_da_label">महागाई भत्ता दर (स्वयंचलित)</string>
+    <string name="payfix_diff_months_label">थकबाकी महिने</string>
+    <string name="payfix_diff_summary_title">थकबाकी सारांश</string>
+    <string name="payfix_diff_statement_title">महिनानिहाय विवरण (प्राप्त → देय)</string>
+    <string name="payfix_diff_permonth">दरमहा फरक</string>
+    <string name="payfix_diff_months_count">एकूण महिने</string>
+    <string name="payfix_diff_total">एकूण थकबाकी</string>
+    <string name="payfix_diff_col_drawn_pay">प्राप्त मूळ वेतन</string>
+    <string name="payfix_diff_col_drawn_da">प्राप्त महागाई भत्ता</string>
+    <string name="payfix_diff_col_drawn_total">प्राप्त एकूण</string>
+    <string name="payfix_diff_col_due_pay">देय मूळ वेतन</string>
+    <string name="payfix_diff_col_due_da">देय महागाई भत्ता</string>
+    <string name="payfix_diff_col_due_total">देय एकूण</string>
+    <string name="payfix_diff_col_diff">फरक</string>
+    <string name="payfix_diff_hra_label">घरभाडे भत्ता दर (HRA %)</string>
+    <string name="payfix_diff_col_due_hra">देय घरभाडे भत्ता</string>
+    <string name="payfix_diff_col_drawn_hra">प्राप्त घरभाडे भत्ता</string>
+    <string name="payfix_diff_col_diff_basic">फरक मूळ वेतन</string>
+    <string name="payfix_diff_col_diff_da">फरक महागाई भत्ता</string>
+    <string name="payfix_diff_col_diff_hra">फरक घरभाडे भत्ता</string>
+    <string name="payfix_diff_col_diff_total">फरक एकूण</string>
+    <string name="payfix_diff_col_net">निव्वळ फरक</string>
+    <string name="payfix_diff_col_nps">NPS वजावट (१०%)</string>
+    <string name="payfix_diff_col_voucher">व्हाउचर क्र.</string>
+    <string name="payfix_diff_col_date">दिनांक</string>
+    <string name="payfix_diff_nps_total">एकूण NPS वजावट (१०% मूळ+DA फरक)</string>
+    <string name="payfix_diff_net">निव्वळ देय (थकबाकी − NPS)</string>
+    <!-- 4th/5th CPC: no NPS is deducted, so the label must not mention it -->
+    <string name="payfix_diff_net_plain">निव्वळ देय थकबाकी</string>
+    <!-- Both nets shown side by side so one statement serves NPS/DCPS and old-pension staff alike -->
+    <string name="payfix_diff_net_with_nps">निव्वळ देय — NPS कर्मचारी (१०% वजा)</string>
+    <string name="payfix_diff_net_without_nps">निव्वळ देय — NPS विरहित कर्मचारी</string>
+    <string name="payfix_diff_no_nps_note">टीप: ४ था / ५ वा वेतन आयोग कालावधीसाठी NPS (DCPS) वजावट लागू नाही — ही योजना दि. ०१.११.२००५ पासून नियुक्त कर्मचाऱ्यांना लागू आहे.</string>
+    <!-- विकल्प (7th CPC): the DUE pay runs in two stages — the new-scale basic from the promotion
+         date up to 30 June, then the re-fixed pay from 1 July. Spelled out so the interim figure
+         is visible and not hidden inside the month totals. -->
+    <string name="payfix_diff_interim_title">देय मूळ वेतन (दोन टप्प्यांत)</string>
+    <!-- %3$s is the higher post: "S-14" for 7th CPC, "वरिष्ठ पद" for 6th CPC (no S-levels there) -->
+    <string name="payfix_diff_interim_stage1">%1$s ते %2$s — %3$s (वाढीशिवाय)</string>
+    <string name="payfix_diff_interim_stage2">%1$s पासून — पुनर्निश्चित</string>
+    <string name="payfix_diff_interim_higher_post">वरिष्ठ पद</string>
+    <string name="payfix_diff_start_note">फरक विवरण प्रारंभ: %1$s (%2$s)</string>
+    <string name="payfix_diff_basis_title">फरक विवरण — कोणत्या विकल्पानुसार व दिनांक</string>
+    <string name="payfix_diff_basis_promotion">पदोन्नती / लाभ दिनांक</string>
+    <string name="payfix_diff_basis_increment">पुढील वेतनवाढ दिनांक (विकल्प)</string>
+    <string name="payfix_diff_startbasis_label">फरक विवरण प्रारंभ दिनांक</string>
+    <string name="payfix_diff_basis_actual">प्रत्यक्ष दिनांक</string>
+    <string name="payfix_diff_basis_option">विकल्पानुसार</string>
+    <string name="payfix_diff_from_label">फरक — पासून दिनांक (From)</string>
+    <string name="payfix_diff_to_label">फरक — पर्यंत दिनांक (To)</string>
+    <string name="payfix_diff_range_note">फरक कालावधी: %1$s ते %2$s — एकूण %3$s महिने</string>
+
+    <!-- Department-wise fixation ready reckoner (Vetanika / Mahakosh reference) -->
+    <string name="reckoner_title">प्रशा.विभाग</string>
+    <string name="reckoner_short">विभाग निहाय निश्चिती</string>
+    <string name="reckoner_do_fixation">या पदाची वेतन निश्चिती करा (सर्व प्रकार)</string>
+    <string name="reckoner_dept_label">विभाग</string>
+    <string name="reckoner_dept_hint">विभाग निवडा</string>
+    <string name="reckoner_post_label">पद</string>
+    <string name="reckoner_post_hint">यादीतून पद निवडा</string>
+    <string name="reckoner_post_edit_label">पद (टाइप करा / सुधारणा करा)</string>
+    <string name="reckoner_level_label">वेतनस्तर (S-Level)</string>
+    <string name="reckoner_entry_pay">प्रारंभिक वेतन (Index-१)</string>
+    <string name="reckoner_result_title">निवडलेल्या पदाची वेतन माहिती</string>
+    <string name="reckoner_progression">वेतन टप्पे (पुढील सेल)</string>
+    <string name="reckoner_cell">टप्पा</string>
+    <string name="reckoner_rules_title">वेतन आयोगनिहाय निश्चिती नियम</string>
+    <string name="reckoner_disclaimer_title">महत्त्वाची सूचना (पडताळणी)</string>
+    <string name="reckoner_coverage">%1$d विभाग · %2$d पदे — RPS-२०१९ अधिकृत अनुसूची</string>
+    <string name="reckoner_pick_dept_first">आधी विभाग निवडा</string>
+    <string name="reckoner_select_hint">विभाग व पद निवडा — ६ वा व ७ वा वेतन आयोगातील वेतनस्तर दिसेल.</string>
+    <string name="reckoner_search_hint">शोधा…</string>
+    <string name="reckoner_6th_band">६ वा वेतन आयोग — पे बँड</string>
+    <string name="reckoner_6th_gp">६ वा वेतन आयोग — ग्रेड पे</string>
+    <string name="reckoner_7th_level">७ वा वेतन आयोग — वेतनस्तर</string>
+    <string name="reckoner_7th_range">७ वा — वेतन पल्ला (किमान–कमाल)</string>
+    <string name="reckoner_types_title">वेतन निश्चितीचे प्रकार</string>
+    <string name="reckoner_occasions_title">वेतन निश्चिती केव्हा? (प्रसंग)</string>
+
+    <!-- GR directory: 36 departments, ~1,69,000 शासन निर्णय (bundled offline index) -->
+    <string name="grdir_title">शासन निर्णय / परिपत्रक / अधिसूचना</string>
+    <string name="grdir_pick_dept">विभाग निवडा — त्या विभागाचे शासन निर्णय, परिपत्रके व अधिसूचना पहा व AI ला विचारा</string>
+    <string name="grdir_search">शीर्षकात शोधा…</string>
+    <string name="grdir_all_years">सर्व वर्षे</string>
+    <string name="grdir_open">उघडा</string>
+    <string name="grdir_ask">AI ला विचारा</string>
+    <string name="grdir_count">%1$d पैकी %2$d दस्तऐवज (शा.नि. / परिपत्रक / अधिसूचना)</string>
+    <string name="grdir_empty">या शोधाशी जुळणारा दस्तऐवज आढळला नाही.</string>
+    <string name="grdir_loading">यादी उघडत आहे…</string>
+    <string name="grdir_dept_count">%1$d दस्तऐवज</string>
+    <string name="chat_scope">विभाग: %1$s</string>
+    <string name="chat_scope_clear">काढा</string>
+    <string name="chat_ask_about_gr">या दस्तऐवजात काय आहे? तो शासन निर्णय, परिपत्रक की अधिसूचना आहे हेही सांगा. थोडक्यात सांगा.</string>
+    <string name="grdir_text_failed">या दस्तऐवजाचा मजकूर सध्या मिळाला नाही. कृपया इंटरनेट तपासा किंवा दस्तऐवज उघडून पहा.</string>
+
+    <!-- Difference statement: exact From→To period paid by the day (no rounded months) -->
+    <string name="payfix_diff_days_count">एकूण दिवस</string>
+    <string name="payfix_diff_col_days">दिवस</string>
+
+    <!-- In-tab promotion pay-fixation ready reckoner (FR 22 + 6th/7th CPC) -->
+    <string name="reckoner_promo_rr_title">पदोन्नती वेतन निश्चिती — रेडी रेकनर</string>
+    <string name="reckoner_promo_rr_note">निवडलेल्या पदासाठी पदोन्नतीवेळची वेतन निश्चिती — मूलभूत नियम FR २२(I)(a)(१) [म.ना.से. (वेतन) नियम, १९८१] व ६ वा/७ वा वेतन आयोगानुसार. दोन्ही दिनांक-विकल्प खाली दाखवले आहेत.</string>
+    <string name="reckoner_rr_7th">७ वा वेतन आयोग</string>
+    <string name="reckoner_rr_6th">६ वा वेतन आयोग</string>
+    <string name="reckoner_rr_current_basic">सध्याचे मूळ वेतन</string>
+    <string name="reckoner_rr_target_level">पदोन्नतीचा वेतनस्तर (लक्ष्य)</string>
+    <string name="reckoner_rr_band_pay">सध्याचे पे बँड वेतन (६ वा)</string>
+    <string name="reckoner_rr_cur_gp">सध्याचा ग्रेड पे</string>
+    <string name="reckoner_rr_new_gp">पदोन्नतीनंतरचा (वरिष्ठ) ग्रेड पे</string>
+    <string name="reckoner_rr_opt1">विकल्प १ — पदोन्नती दिनांकास निश्चिती</string>
+    <string name="reckoner_rr_opt2">विकल्प २ — नियमित वेतनवाढ दिनांकास निश्चिती (विकल्प)</string>
+
+    <!-- Tribal / scheduled-area one-step (एकस्तर) pay fixation -->
+    <string name="tribal_title">आदिवासी क्षेत्र एकस्तर वेतननिश्चिती</string>
+    <string name="tribal_cpc_label">वेतन आयोग</string>
+    <string name="tribal_method_label">एकस्तर वेतननिश्चिती पद्धत</string>
+    <string name="tribal_current_level_label">सध्याचा वेतनस्तर (पद)</string>
+    <string name="tribal_higher_level_label">वरिष्ठ पदाचा वेतनस्तर (एकस्तर)</string>
+    <string name="tribal_higher_grade_label">वरिष्ठ पदाचा ग्रेड पे (एकस्तर)</string>
+    <string name="tribal_rule_title">नियम / Rule</string>
+    <string name="tribal_hint">मूळ वेतन व वेतनस्तर भरा</string>
+    <string name="tribal_posting_basis">आदिवासी क्षेत्र पदस्थापना दिनांक</string>
+    <string name="tribal_joining_date_label">आदिवासी क्षेत्रात रुजू दिनांक</string>
+    <string name="tribal_diff_joining_hint">फरक विवरणपत्रासाठी आदिवासी क्षेत्रात रुजू दिनांक निवडा (वरील दिनांक).</string>
+    <string name="tribal_diff_row_span">%1$s ते %2$s (%3$s दिवस)</string>
+    <string name="tribal_diff_col_period">कालावधी (दि.)</string>
+    <string name="tribal_diff_total_days">एकूण दिवस</string>
+
+    <!-- Leave encashment (रजा रोखीकरण) -->
+    <string name="leave_title">रजा रोखीकरण</string>
+    <string name="leave_name_label">कर्मचाऱ्याचे नाव</string>
+    <string name="leave_basic_label">शेवटचे मूळ वेतन</string>
+    <string name="leave_da_label">महागाई भत्ता दर (स्वयंचलित)</string>
+    <string name="leave_eldays_label">शिल्लक अर्जित रजा (दिवस)</string>
+    <string name="leave_result_title">रजा रोखीकरण रक्कम</string>
+    <string name="leave_encashment_label">रोखीकरण रक्कम</string>
+    <string name="leave_emolument_label">मासिक वेतन (मूळ + महागाई भत्ता)</string>
+    <string name="leave_perday_label">प्रतिदिन दर ((मूळ+DA)÷३०)</string>
+    <string name="leave_days_allowed_label">ग्राह्य रजा दिवस (कमाल ३००)</string>
+    <string name="leave_capped_note">३०० दिवसांपेक्षा जास्त अर्जित रजा रोखीकरणासाठी ग्राह्य धरली जात नाही.</string>
+    <string name="leave_hint">शेवटचे मूळ वेतन व रजेचे दिवस भरा</string>
+    <!-- MTR-19 bill (देयक) fields -->
+    <string name="leave_bill_section">देयक तपशील (MTR-19)</string>
+    <string name="leave_bill_hint">खालील तपशील भरल्यास MTR-19 नमुन्यातील देयक सूत्रांसह (Excel) तयार होते. रिकामे ठेवल्यास त्या ओळी कोऱ्या राहतील.</string>
+    <string name="leave_bill_office">कार्यालयाचे नाव</string>
+    <string name="leave_bill_designation">पद</string>
+    <string name="leave_bill_head">लेखाशीर्ष (Head of Account)</string>
+    <string name="leave_bill_no">देयक क्रमांक</string>
+    <string name="leave_bill_date">देयक दिनांक</string>
+    <string name="leave_bill_treasury">कोषागार / उपकोषागार</string>
+    <string name="leave_bill_ddo">आहरण व संवितरण अधिकारी (DDO) कोड</string>
+    <string name="leave_bill_retire_date">सेवानिवृत्ती दिनांक</string>
+    <string name="leave_bill_generate">MTR-19 देयक तयार करा (Excel, सूत्रांसह)</string>
 
     <string name="dashboard_tools_section">Useful Tools</string>
 
@@ -193,6 +394,20 @@
     <string name="da_arrears_per_month">Arrears per month</string>
     <string name="da_arrears_months_count">Months</string>
     <string name="da_arrears_total">Total arrears</string>
+    <string name="da_nps_deduction">NPS वर्गणी (१०% मूळ+DA)</string>
+    <string name="da_arrears_statement_title">DA फरक विवरणपत्र (Due vs Drawn)</string>
+    <string name="da_arrears_drawn">DA आहरित (Drawn)</string>
+    <string name="da_arrears_due">DA देय (Due)</string>
+    <string name="da_arrears_diff">फरक (Difference)</string>
+    <!-- Date-wise DA difference statement -->
+    <string name="da_diff_period_label">फरक कालावधी (पासून → पर्यंत)</string>
+    <string name="da_diff_from">पासून दिनांक</string>
+    <string name="da_diff_to">पर्यंत दिनांक</string>
+    <string name="da_diff_date_hint">दिनांक निवडा</string>
+    <string name="da_diff_days_count">एकूण दिवस</string>
+    <string name="da_diff_nps_toggle">NPS वजावट (१०%) — NPS/DCPS कर्मचाऱ्यांसाठी</string>
+    <string name="da_diff_nps_total">NPS वजावट (१०%)</string>
+    <string name="da_diff_range_note">%1$s ते %2$s — %3$s महिने</string>
 
     <!-- Gratuity Calculator -->
     <string name="gratuity_title">Gratuity</string>
@@ -221,10 +436,10 @@
     <string name="pension_service_total_monthly">Total monthly (pension + DA)</string>
     <string name="pension_basic_pension_50">Basic pension (50%)</string>
     <string name="pension_da_on_pension">DA (%1$s %%)</string>
-    <string name="pension_service_note">Basic pension = 50% of last drawn basic pay.</string>
+    <string name="pension_service_note">म.ना.से. (निवृत्तिवेतन) नियम, १९८२ — नियम ६२: निवृत्तिवेतन = शेवटच्या मूळ वेतनाच्या ५०% (किमान १० वर्षे अर्हताकारी सेवा). महागाई सवलत (DR) वेगळी. ३३ वर्षांची अट दि.०१.०१.२००६ पासून रद्द.</string>
     <string name="pension_family_title">Family pension</string>
     <string name="pension_family_enhanced_50">Enhanced family pension (50% + DR)</string>
-    <string name="pension_family_enhanced_note">Enhanced rate (50%) is payable for 7 years from death, or until the deceased would have turned 67 — whichever is earlier; then the normal 30% rate applies.</string>
+    <string name="pension_family_enhanced_note">म.ना.से. (निवृत्तिवेतन) नियम, १९८२ — नियम ११६: कुटुंब निवृत्तिवेतन सामान्यतः मूळ वेतनाच्या ३०%. वाढीव दर (५०%) मृत्यूपासून ७ वर्षे किंवा मयत व्यक्ती ६७ वर्षांचे झाले असते तोपर्यंत (जे आधी) — नंतर सामान्य ३०% दर.</string>
     <string name="pension_family_basic_30">Basic family pension (30%)</string>
     <string name="pension_family_total">Total monthly</string>
     <string name="pension_commutation_title">Pension Commutation</string>
@@ -235,7 +450,7 @@
     <string name="pension_commuted_per_month">Commuted (per month)</string>
     <string name="pension_reduced_pension">Reduced pension (basic)</string>
     <string name="pension_reduced_total">Reduced total (pension + DA)</string>
-    <string name="pension_commutation_note">Commuted portion is restored after 15 years.</string>
+    <string name="pension_commutation_note">म.ना.से. (निवृत्तिवेतन रूपांतरण) नियम, १९८४: निवृत्तिवेतनाच्या कमाल ४०% रक्कम रूपांतरित करता येते. रूपांतरित रक्कम = रूपांतरित मासिक निवृत्तिवेतन × १२ × रूपांतरण घटक (शासकीय रूपांतरण तक्ता, पुढील वाढदिवसाच्या वयानुसार). रूपांतरित भाग १५ वर्षांनंतर पूर्ववत होतो.</string>
 
     <!-- GPF Calculator -->
     <string name="gpf_title">GPF Interest</string>
@@ -248,7 +463,51 @@
     <string name="gpf_total_contribution">Total subscription</string>
     <string name="gpf_total_interest">Total interest</string>
     <string name="gpf_rate_used">Interest rate</string>
-    <string name="gpf_note">GPF year runs April to March. Interest accrues monthly.</string>
+    <string name="gpf_note">GPF year runs April to March. Interest accrues monthly. When a withdrawal date is given, interest lost is computed from that month; otherwise a half-year estimate is used. Verify against your official GPF slip.</string>
+    <string name="gpf_name_label">कर्मचाऱ्याचे नाव (Name)</string>
+    <string name="gpf_number_label">GPF खाते क्रमांक (GPF A/C No.)</string>
+    <string name="gpf_refundable_label">परतावा (Refundable advance)</string>
+    <string name="gpf_nonrefundable_label">ना-परतावा (Non-refundable)</string>
+    <string name="gpf_slip_title">भविष्य निर्वाह निधी स्लिप (GPF Slip)</string>
+    <string name="gpf_refund_date_label">परतावा उचल दिनांक (Refundable draw date)</string>
+    <string name="gpf_nonrefund_date_label">ना-परतावा उचल दिनांक (Non-refundable draw date)</string>
+    <!-- AG (A&E) Maharashtra GPF Account Statement format -->
+    <string name="gpf_year_label">लेखावर्ष (Account Year, उदा. २०२५-२६)</string>
+    <string name="gpf_ag_office">प्रधान महालेखापाल (लेखा व हक्क), महाराष्ट्र, मुंबई</string>
+    <string name="gpf_ag_slip_title">भविष्य निर्वाह निधी लेखा विवरणपत्र (GPF Account Statement)</string>
+    <string name="gpf_ag_opening">आरंभीची शिल्लक (दि. १ एप्रिल रोजी)</string>
+    <string name="gpf_ag_closing">अखेरची शिल्लक (दि. ३१ मार्च रोजी)</string>
+    <string name="gpf_ag_subscription">वर्गणी (Subscription)</string>
+    <string name="gpf_ag_interest">व्याज (Interest)</string>
+    <string name="gpf_ag_progressive">प्रगतिशील शिल्लक (Progressive Balance)</string>
+    <string name="gpf_ag_withdrawal_title">उचल (Withdrawals)</string>
+    <string name="gpf_ag_note">टीप: हे विवरणपत्र अंदाजित असून प्रत्यक्ष विवरणपत्र महालेखापाल (AG) कार्यालयाकडून पडताळावे.</string>
+    <!-- GPF ₹5,00,000 annual subscription interest ceiling + arrears -->
+    <string name="gpf_arrears_label">थकबाकी वर्गणी (वार्षिक, एकरकमी)</string>
+    <string name="gpf_arrears_date_label">थकबाकी जमा दिनांक (ऐच्छिक)</string>
+    <string name="gpf_cap_title">₹५,००,००० वार्षिक व्याज मर्यादा</string>
+    <string name="gpf_annual_subscription">वार्षिक वर्गणी (मासिक × १२)</string>
+    <string name="gpf_arrears_credited">थकबाकी (जमा)</string>
+    <string name="gpf_total_annual_subscription">एकूण वार्षिक वर्गणी (वर्गणी + थकबाकी)</string>
+    <string name="gpf_interest_bearing">व्याजपात्र वर्गणी (₹५ लाखपर्यंत)</string>
+    <string name="gpf_no_interest_amount">व्याज न मिळणारी रक्कम (₹५ लाखवरील)</string>
+    <string name="gpf_cap_limit">कमाल मर्यादा</string>
+    <string name="gpf_cap_ok">₹५,००,००० मर्यादेत — अजून %1$s पर्यंतच्या वर्गणीवर व्याज मिळेल.</string>
+    <string name="gpf_cap_over">₹५,००,००० वर्गणी मर्यादा %1$s मध्ये पूर्ण — त्यापुढील %2$s रकमेवर व्याज मिळणार नाही (मुद्दल शिल्लकीत जमा राहते).</string>
+    <string name="gpf_cap_rule_note">नियम: एका आर्थिक वर्षात ₹५,००,००० पर्यंतच्या वर्गणीवरच व्याज मिळते; ती मर्यादा पूर्ण झालेल्या महिन्यापासून पुढील रकमेवर व्याज मिळत नाही.</string>
+    <!-- Refundable advance installment recovery details -->
+    <string name="gpf_refund_inst_start_label">परतावा हप्ता सुरुवात दिनांक</string>
+    <string name="gpf_refund_current_inst_label">चालू हप्ता क्र.</string>
+    <string name="gpf_refund_total_inst_label">एकूण हप्ते</string>
+    <string name="gpf_refund_inst_label">परतावा हप्ता (चालू / एकूण)</string>
+    <string name="gpf_refund_inst_from_label">परतावा हप्ता सुरुवात</string>
+    <!-- Short column headers for the vertical withdrawal columns -->
+    <string name="gpf_col_refundable">परतावा उचल</string>
+    <string name="gpf_col_refund">परतावा (जमा)</string>
+    <string name="gpf_refund_monthly_label">परतावा हप्ता (दरमहा जमा)</string>
+    <string name="gpf_sum_closings">बारा महिन्यांच्या अखेरच्या शिल्लकांची बेरीज</string>
+    <string name="gpf_interest_formula">वार्षिक व्याज (बेरीज × दर ÷ १२)</string>
+    <string name="gpf_col_nonrefundable">ना-परतावा</string>
 
     <string name="gis_title">GIS — Group Insurance</string>
     <string name="gis_years_help">Enter years served in each class from joining to retirement (0 if not applicable). The savings fund carries forward across promotions (Class 4 → Class 1).</string>
@@ -272,7 +531,7 @@
     <string name="gis_enter_hint">Enter years served in at least one class to project the savings fund.</string>
     <string name="gis_note">Class rates (current GIS GR): Class I ₹960 / cover ₹9.6L, II ₹480 / ₹4.8L, III ₹240 / ₹2.4L, IV ₹60 / ₹60,000 — savings = 70 percent of subscription. Interest rate is editable; use the notified GIS savings-fund rate. On death in service the nominee also gets the full insurance cover of the current class. Verify the latest rates on mahakosh.maharashtra.gov.in.</string>
     <string name="gpf_monthly_breakdown_title">Month by month</string>
-    <string name="gpf_row_detail">Open %1$s · Sub %2$s · Int %3$s</string>
+    <string name="gpf_row_detail">आरंभ %1$s · वर्गणी %2$s · परतावा %3$s</string>
 
     <!-- Profile -->
     <string name="profile_title">My Profile</string>
@@ -297,4 +556,196 @@
     <string name="stub_chat">AI Assistant — coming soon</string>
     <string name="stub_websites">Useful websites — coming soon</string>
     <string name="stub_bookmarks">Saved items — coming soon</string>
+
+    <!-- Pension ready reckoner — scenario selection -->
+    <string name="pension_scenario_label">प्रकार निवडा (Scenario)</string>
+    <string name="pension_basic_label_death">मयत कर्मचाऱ्याचे अंतिम मूळ वेतन</string>
+    <string name="pension_years_label">अर्हताकारी सेवा (वर्षे)</string>
+    <string name="pension_eligibility_warn">किमान %1$d वर्षे सेवा आवश्यक — सध्या %2$d वर्षे.</string>
+    <string name="pension_death_gratuity_note">सोबत मृत्यू उपदान (नियम ११७) कुटुंबास देय — गणनेसाठी \'उपदान\' टॅब वापरा.</string>
+    <string name="pension_resignation_title">राजीनामा — देय लाभ</string>
+    <string name="pension_resignation_pension">निवृत्तिवेतन</string>
+    <string name="pension_resignation_gratuity">सेवोपदान (DCRG)</string>
+    <string name="pension_resignation_gpf">GPF / NPS शिल्लक</string>
+    <string name="pension_resignation_none">अनुज्ञेय नाही</string>
+    <string name="pension_resignation_payable">देय</string>
+    <string name="pension_retire_date">सेवानिवृत्ती दिनांक</string>
+    <string name="pension_expire_date">मृत्यू दिनांक</string>
+    <string name="pension_resign_date">राजीनामा दिनांक</string>
+    <string name="pension_notional_label">काल्पनिक वेतनवाढ (३०.०६ / ३१.१२ सेवानिवृत्ती)</string>
+    <string name="pension_notional_eligible">✓ सेवानिवृत्ती दिनांकानुसार काल्पनिक वेतनवाढ लागू होऊ शकते.</string>
+    <string name="pension_notional_hint">३० जून / ३१ डिसेंबर रोजी सेवानिवृत्त होणाऱ्यास दुसऱ्या दिवशीची (१ जुलै / १ जानेवारी) वेतनवाढ निवृत्तिवेतनासाठी काल्पनिकरीत्या ग्राह्य धरली जाते.</string>
+    <string name="pension_notional_basic">काल्पनिक वेतनवाढीसह मूळ वेतन</string>
+
+    <!-- Royalty (स्वामित्वधन) calculator for audit -->
+    <string name="royalty_title">रॉयल्टी / स्वामित्वधन गणना</string>
+    <string name="royalty_material_label">गौण खनिज (Material)</string>
+    <string name="royalty_city_label">शहर / जिल्हा (DSR दर)</string>
+    <string name="royalty_quantity_label">परिमाण (%1$s)</string>
+    <string name="royalty_rate_label">दर (₹ प्रति %1$s)</string>
+    <string name="royalty_lead_label">लीड / वाहतूक अंतर (कि.मी.)</string>
+    <string name="royalty_lead_rate_label">लीड दर (₹ प्रति %1$s प्रति कि.मी.)</string>
+    <string name="royalty_lead_charge">लीड / वाहतूक आकार</string>
+    <string name="royalty_rate_verify_hint">⚠ नमुना दर — आपल्या जिल्ह्याचा चालू शासन निर्णय दर तपासा.</string>
+    <string name="royalty_cess_label">अधिभार / DMF</string>
+    <string name="royalty_recovered_label">वसूल केलेली रक्कम (लेखापरीक्षण)</string>
+    <string name="royalty_total_due">एकूण देय स्वामित्वधन</string>
+    <string name="royalty_qty_x_rate">परिमाण × दर</string>
+    <string name="royalty_royalty">स्वामित्वधन (Royalty)</string>
+    <string name="royalty_cess_amount">अधिभार / DMF रक्कम</string>
+    <string name="royalty_shortfall">कमी वसुली (Shortfall)</string>
+    <string name="royalty_note">गौण खनिजांवरील स्वामित्वधन — प्रत्यक्ष दर जिल्हा दरपत्रकानुसार तपासा.</string>
+    <string name="royalty_hint">खनिज, परिमाण व दर भरा.</string>
+
+    <!-- Transfer Travelling Allowance -->
+    <string name="transferta_title">बदली प्रवास भत्ता (Transfer TA)</string>
+    <string name="transferta_type_label">बदलीचा प्रकार</string>
+    <string name="transferta_basic_label">मूळ वेतन — ६ वा वेतन आयोग (पे बँड + ग्रेड पे)</string>
+    <string name="transferta_ctg_basis_label">एकत्रित बदली अनुदान (CTG) आधार</string>
+    <string name="transferta_ctg_full">≥२० कि.मी. व ठिकाणबदल (पूर्ण)</string>
+    <string name="transferta_ctg_third">त्याच शहरात / &lt;२० कि.मी. (१/३)</string>
+    <string name="transferta_level_label">वेतनस्तर (Level) — सामान वाहतूक पात्रतेसाठी</string>
+    <string name="transferta_fare_label">स्वतः + कुटुंब प्रवास भाडे</string>
+    <string name="transferta_pe_label">सामान वाहतूक खर्च (Personal effects)</string>
+    <string name="transferta_total">एकूण बदली प्रवास भत्ता</string>
+    <string name="transferta_ctg">एकत्रित बदली अनुदान (CTG)</string>
+    <string name="transferta_ctg_basis_short">CTG आधार</string>
+    <string name="transferta_note">प्रवास भाडे व सामान वाहतूक प्रत्यक्ष देयकांनुसार; दर चालू शासन निर्णयानुसार तपासा.</string>
+    <string name="transferta_hint">मूळ वेतन भरा.</string>
+    <!-- MTR-18 TA bill (देयक) fields -->
+    <string name="tta_bill_section">देयक तपशील (MTR-18)</string>
+    <string name="tta_bill_hint">खालील तपशील भरल्यास MTR-18 नमुन्यातील प्रवास भत्ता देयक सूत्रांसह (Excel) तयार होते. रिकामे रकाने कोरे राहतील.</string>
+    <string name="tta_bill_name">कर्मचाऱ्याचे नाव</string>
+    <string name="tta_bill_designation">पद</string>
+    <string name="tta_bill_office">कार्यालयाचे नाव</string>
+    <string name="tta_bill_hq">मुख्यालय</string>
+    <string name="tta_bill_from">पूर्वीचे ठिकाण (From)</string>
+    <string name="tta_bill_to">नवीन ठिकाण (To)</string>
+    <string name="tta_bill_order">बदली आदेश क्रमांक व दिनांक</string>
+    <string name="tta_bill_relieved">कार्यमुक्त दिनांक</string>
+    <string name="tta_bill_joined">रुजू दिनांक</string>
+    <string name="tta_bill_family">सोबतचे कुटुंब सदस्य</string>
+    <string name="tta_bill_head">लेखाशीर्ष (Head of Account)</string>
+    <string name="tta_bill_no">देयक क्रमांक</string>
+    <string name="tta_bill_date">देयक दिनांक</string>
+    <string name="tta_bill_treasury">कोषागार संकेतांक</string>
+    <string name="tta_bill_ddo">DDO कोड</string>
+    <string name="tta_bill_advance">आगाऊ घेतलेली रक्कम (Advance drawn)</string>
+    <string name="tta_bill_generate">MTR-18 देयक तयार करा (Excel, सूत्रांसह)</string>
+
+    <!-- Construction audit checklist -->
+    <string name="audit_title">बांधकाम लेखापरीक्षण तपासणी सूची</string>
+    <string name="audit_subtitle">मोजमाप पुस्तक, अंदाजपत्रक, क्युरिंग व रस्ते/बांधकाम लेखापरीक्षण.</string>
+    <string name="audit_progress">पूर्ण: %1$d / %2$d</string>
+
+    <!-- Medical reimbursement bill checklist -->
+    <string name="medical_title">वैद्यकीय देयक तपासणी सूची</string>
+    <string name="medical_subtitle">वैद्यकीय प्रतिपूर्ती देयक तपासणी — पात्रता, कागदपत्रे, दर व शासन निर्णय संदर्भासह.</string>
+    <string name="medical_gr_title">वैद्यकीय देयक — सर्व शासन निर्णय (%1$d)</string>
+    <string name="medical_gr_subtitle">दिनांकासह — उघडण्यासाठी GR वर टॅप करा (PDF).</string>
+    <string name="medical_gr_loading">वैद्यकीय शासन निर्णय शोधत आहे…</string>
+
+    <!-- Compassionate appointment (अनुकंपा) checklist -->
+    <string name="anukampa_title">अनुकंपा नियुक्ती तपासणी सूची</string>
+    <string name="anukampa_subtitle">अनुकंपा तत्त्वावरील नियुक्ती — पात्रता, कागदपत्रे, प्रतीक्षा सूची व शासन निर्णय संदर्भासह.</string>
+
+    <!-- Non-government (aided) college grant-in-aid determination checklist -->
+    <string name="collegegrant_title">अशासकीय महाविद्यालय अनुदान निर्धारण तपासणी सूची</string>
+    <string name="collegegrant_subtitle">मान्यता, मंजूर पदे, कर्मचारी मान्यता, वेतन व वेतनेतर अनुदान, विद्यार्थी संख्या, लेखे व अनुदान निर्धारण.</string>
+
+    <string name="export_col_date">Date</string>
+
+    <!-- Cash Book (रोकड वही) -->
+    <string name="cashbook_title">रोकड वही (Cash Book)</string>
+    <string name="cashbook_opening_label">प्रारंभिक शिल्लक</string>
+    <string name="cashbook_new_entry">नवीन नोंद</string>
+    <string name="cashbook_particulars">तपशील (Particulars)</string>
+    <string name="cashbook_receipt">जमा (Receipt)</string>
+    <string name="cashbook_payment">नावे / खर्च (Payment)</string>
+    <string name="cashbook_add">नोंद जोडा</string>
+    <string name="cashbook_summary_title">रोकड सारांश</string>
+    <string name="cashbook_closing">अखेर शिल्लक</string>
+    <string name="cashbook_total_receipts">एकूण जमा</string>
+    <string name="cashbook_total_payments">एकूण नावे</string>
+    <string name="cashbook_ledger_title">नोंदी</string>
+    <string name="cashbook_row_detail">जमा %1$s · नावे %2$s · शिल्लक %3$s</string>
+    <string name="cashbook_daily_abstract">दैनिक गोषवारा (Daily Abstract)</string>
+    <string name="cashbook_monthly_abstract">मासिक गोषवारा (Monthly Abstract)</string>
+    <string name="cashbook_r">जमा</string>
+    <string name="cashbook_p">नावे</string>
+    <string name="cashbook_bal">शिल्लक</string>
+    <string name="cashbook_hint">प्रारंभिक शिल्लक भरा व नोंदी जोडा.</string>
+
+    <!-- Salary budget by sanctioned post -->
+    <string name="budget_title">वेतन अंदाजपत्रक (Budget)</string>
+    <string name="budget_da_label">DA %</string>
+    <string name="budget_hra_label">HRA %</string>
+    <string name="budget_new_post">नवीन पद जोडा</string>
+    <string name="budget_post_name">पदाचे नाव (Post)</string>
+    <string name="budget_post_basic">मूळ वेतन (प्रति पद)</string>
+    <string name="budget_sanctioned">मंजूर पदे</string>
+    <string name="budget_filled">भरलेली पदे</string>
+    <string name="budget_add">पद जोडा</string>
+    <string name="budget_summary_title">अंदाजपत्रक सारांश</string>
+    <string name="budget_total_annual">एकूण वार्षिक तरतूद</string>
+    <string name="budget_total_sanctioned">एकूण मंजूर पदे</string>
+    <string name="budget_total_filled">एकूण भरलेली पदे</string>
+    <string name="budget_total_vacant">एकूण रिक्त पदे</string>
+    <string name="budget_total_monthly">एकूण मासिक वेतन</string>
+    <string name="budget_note">वार्षिक तरतूद = (मूळ + DA + HRA) × १२ × भरलेली पदे. रिक्त पदे माहितीसाठी.</string>
+    <string name="budget_row_posts">मंजूर %1$d · भरलेली %2$d · रिक्त %3$d</string>
+    <string name="budget_row_amounts">मासिक %1$s · वार्षिक %2$s</string>
+    <string name="budget_vacant">रिक्त पदे</string>
+    <string name="budget_monthly">मासिक वेतन</string>
+    <string name="budget_annual">वार्षिक तरतूद</string>
+    <string name="budget_total">एकूण</string>
+    <string name="budget_hint">DA/HRA दर भरा व मंजूर पदे जोडा.</string>
+    <!-- मकोनि-१८ प्रवास भत्ता देयक — अतिरिक्त रकाने (अधिकृत प्रपत्रानुसार) -->
+    <string name="tta_sec_treasury">कोषागार व अधिकारी तपशील</string>
+    <string name="tta_sec_heads">लेखाशिर्ष</string>
+    <string name="tta_sec_claim">मागणीच्या इतर बाबी</string>
+    <string name="tta_sec_deduct">वजाती</string>
+    <string name="tta_sec_payee">आदाता तपशील</string>
+    <string name="tta_f_treasury_code">कोषागार संकेतांक (Treasury Code)</string>
+    <string name="tta_f_treasury_name">कोषागाराचे नाव (Treasury Name)</string>
+    <string name="tta_f_ddo_desig">आ. सं. अधिकारी पदनाम</string>
+    <string name="tta_f_ddo_tan">आ. सं. अधिकारी TAN क्र.</string>
+    <string name="tta_f_ctrl_code">नियंत्रक अधिकारी संकेतांक</string>
+    <string name="tta_f_ctrl_desig">नियंत्रक अधिकारी पदनाम</string>
+    <string name="tta_f_budget_no">अर्थसंकल्प प्राधिकार पत्र क्र.</string>
+    <string name="tta_f_budget_till">प्राधिकार पत्र वैधता दिनांक</string>
+    <string name="tta_f_demand_no">मागणी क्र. (Demand No)</string>
+    <string name="tta_f_major_head">मुख्यशिर्ष (Major Head)</string>
+    <string name="tta_f_minor_head">गौणशिर्ष (Minor Head)</string>
+    <string name="tta_f_sub_head">उपशिर्ष (Sub Head)</string>
+    <string name="tta_f_detail_head">तपशीलवारशिर्ष (Detail Head)</string>
+    <string name="tta_f_scheme_code">योजना संकेतांक (Scheme Code)</string>
+    <string name="tta_f_month">देयकाचा महिना</string>
+    <string name="tta_f_road">किलोमीटर सडक भत्ता</string>
+    <string name="tta_f_da_ord">दैनिक भत्ता — साधारण दर</string>
+    <string name="tta_f_da_hotel">दैनिक भत्ता — हॉटेल वास्तव्य</string>
+    <string name="tta_f_da_diff">विशेष व सर्वसाधारण दरातील फरक</string>
+    <string name="tta_f_fixed_ta">स्थायी प्रवास भत्ता</string>
+    <string name="tta_f_conveyance">वाहन भत्ता</string>
+    <string name="tta_f_pan">पॅन / टॅन क्र.</string>
+    <string name="tta_f_bank">बँक</string>
+    <string name="tta_f_branch">शाखा</string>
+    <string name="tta_f_account">खाते क्र.</string>
+    <string name="tta_f_messenger">संदेशवाहकाचे नाव</string>
+    <string name="tta_f_place">ठिकाण</string>
+    <string name="auth_or">OR</string>
+    <string name="auth_google_button">Sign in with Google</string>
+    <string name="auth_phone_button">Sign in with mobile number</string>
+    <string name="auth_phone_title">Mobile number login</string>
+    <string name="auth_phone_body">Enter your 10-digit mobile number. An OTP will be sent by SMS.</string>
+    <string name="auth_phone_label">Mobile number</string>
+    <string name="auth_phone_send">Send OTP</string>
+    <string name="auth_phone_invalid">Enter a valid 10-digit mobile number.</string>
+    <string name="auth_phone_no_activity">Could not start phone login. Please reopen the app.</string>
+    <string name="auth_phone_code_title">Enter OTP</string>
+    <string name="auth_phone_code_body">An OTP was sent to %1$s.</string>
+    <string name="auth_phone_code_label">6-digit OTP</string>
+    <string name="auth_phone_code_invalid">Enter the full 6-digit OTP.</string>
+    <string name="auth_phone_verify">Verify</string>
+    <string name="chat_ai_disclaimer">⚠ This is an AI-generated answer. Do not act on any amount, percentage or date without verifying it against the original Government Resolution.</string>
 </resources>

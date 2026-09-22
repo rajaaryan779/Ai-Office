@@ -26,6 +26,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,20 +39,67 @@ import com.officerdiary.R
 import com.officerdiary.tools.GratuityCalculator
 import com.officerdiary.tools.GratuityType
 import com.officerdiary.util.XlsxExporter
+import com.officerdiary.data.useFormAutoSave
+import com.officerdiary.data.useFormRestore
+import com.officerdiary.data.str
+import com.officerdiary.data.bool
+import com.officerdiary.data.millis
+import com.officerdiary.data.FormRepository
+import com.officerdiary.data.FormSaveResult
+import com.officerdiary.data.SavedForm
+import com.officerdiary.data.FormSyncStatus
+import com.officerdiary.ui.FormSyncErrorBanner
+import com.officerdiary.ui.FormSyncStatusIndicator
+import com.officerdiary.ui.FormSaveExportButtons
+import com.officerdiary.util.FormExporter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GratuityCalculatorScreen(navController: NavController) {
+fun GratuityCalculatorScreen(navController: NavController, formId: String? = null) {
+    val context = LocalContext.current
+    val (autoSaveState, autoSave) = useFormAutoSave(
+        initialFormId = formId,
+        formType = "GratuityCalculator",
+        onSave = { data, existingId ->
+            try {
+                FormRepository.saveForm(
+                    formType = "GratuityCalculator",
+                    title = "Gratuity — ${data["years"]} years",
+                    data = data,
+                    existingId = existingId,
+                )
+            } catch (e: Exception) {
+                FormSaveResult.Failure(e.message ?: "Unknown error")
+            }
+        }
+    )
+
     var gratuityType by remember { mutableStateOf(GratuityType.RETIREMENT) }
-    var basicStr by remember { mutableStateOf("") }
-    var daStr by remember { mutableStateOf("") }
-    var yearsStr by remember { mutableStateOf("") }
-    var monthsStr by remember { mutableStateOf("0") }
+    var basicStr by rememberSaveable { mutableStateOf("") }
+    var daStr by rememberSaveable { mutableStateOf("") }
+    var yearsStr by rememberSaveable { mutableStateOf("") }
+    var monthsStr by rememberSaveable { mutableStateOf("0") }
 
     val basic by remember(basicStr) { derivedStateOf { basicStr.toLongOrNull() ?: 0L } }
     val daPct by remember(daStr) { derivedStateOf { daStr.toDoubleOrNull() ?: 0.0 } }
     val years by remember(yearsStr) { derivedStateOf { yearsStr.toIntOrNull() ?: 0 } }
     val monthsExtra by remember(monthsStr) { derivedStateOf { monthsStr.toIntOrNull() ?: 0 } }
+
+    fun buildFormData() = mapOf(
+        "gratuityType" to gratuityType.name,
+        "basic" to basicStr,
+        "da" to daStr,
+        "years" to yearsStr,
+        "months" to monthsStr,
+    )
+
+    // Restore a saved form when opened from "सेव केलेली नोंद".
+    useFormRestore(formId) { d ->
+        runCatching { GratuityType.valueOf(d.str("gratuityType", gratuityType.name)) }
+            .getOrNull()?.let { gratuityType = it }
+        basicStr = d.str("basic"); daStr = d.str("da")
+        yearsStr = d.str("years"); monthsStr = d.str("months")
+    }
 
     Scaffold(
         topBar = {
@@ -79,11 +127,15 @@ fun GratuityCalculatorScreen(navController: NavController) {
             )
         },
     ) { padding ->
+        FormSyncErrorBanner(autoSaveState)
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            item {
+                FormSyncStatusIndicator(autoSaveState)
+            }
             item {
                 Text(stringResource(R.string.gratuity_type_label),
                     style = MaterialTheme.typography.labelLarge,
@@ -93,7 +145,7 @@ fun GratuityCalculatorScreen(navController: NavController) {
                     GratuityType.entries.forEach { t ->
                         FilterChip(
                             selected = gratuityType == t,
-                            onClick = { gratuityType = t },
+                            onClick = { gratuityType = t; autoSave.markDirty(buildFormData()) },
                             label = { Text(t.labelMr) },
                         )
                     }
@@ -102,25 +154,25 @@ fun GratuityCalculatorScreen(navController: NavController) {
             item {
                 ToolNumberField(
                     label = stringResource(R.string.gratuity_basic_label),
-                    value = basicStr, onChange = { basicStr = it },
+                    value = basicStr, onChange = { basicStr = it; autoSave.markDirty(buildFormData()) },
                 )
             }
             item {
                 ToolDecimalField(
                     label = stringResource(R.string.gratuity_da_label),
-                    value = daStr, onChange = { daStr = it }, suffix = "%",
+                    value = daStr, onChange = { daStr = it; autoSave.markDirty(buildFormData()) }, suffix = "%",
                 )
             }
             item {
                 ToolNumberField(
                     label = stringResource(R.string.gratuity_years_label),
-                    value = yearsStr, prefix = null, onChange = { yearsStr = it },
+                    value = yearsStr, prefix = null, onChange = { yearsStr = it; autoSave.markDirty(buildFormData()) },
                 )
             }
             item {
                 ToolNumberField(
                     label = stringResource(R.string.gratuity_months_label),
-                    value = monthsStr, prefix = null, onChange = { monthsStr = it },
+                    value = monthsStr, prefix = null, onChange = { monthsStr = it; autoSave.markDirty(buildFormData()) },
                 )
             }
             if (basic > 0 && daStr.isNotBlank() && (years > 0 || monthsExtra > 0)) {
@@ -163,6 +215,45 @@ fun GratuityCalculatorScreen(navController: NavController) {
                         )
                         XlsxExporter.writeAndShare(ctx, "Gratuity", "Gratuity", rows)
                     }
+                }
+                item {
+                    /*
+                     * जतन व निर्यात.
+                     *
+                     * हा पडदा पूर्वी फक्त आपोआप होणाऱ्या जतनावर अवलंबून होता, जे शेवटच्या
+                     * बदलानंतर ५ सेकंदांनी होते. त्याआधी वापरकर्ता मागे गेला तर सर्व
+                     * आकडेमोड निमूटपणे हरवत असे आणि जबरदस्तीने जतन करण्याचा मार्गच नव्हता.
+                     *
+                     * saveNow() आधी प्रलंबित जतन पूर्ण करते, मगच पुढे नेते — उलट क्रमाने
+                     * केल्यास तेच जतन रद्द होऊन शेवटचे बदल हरवतील.
+                     */
+                    FormSaveExportButtons(
+                        onSave = {
+                            autoSave.saveNow(buildFormData()) {
+                                navController.navigate("savedforms")
+                            }
+                        },
+                        onExport = {
+                            FormExporter.exportAsExcel(
+                                context = context,
+                                form = SavedForm(
+                                    formType = "GratuityCalculator",
+                                    title = "उपदान गणक",
+                                    data = buildFormData(),
+                                    createdAt = System.currentTimeMillis(),
+                                    updatedAt = System.currentTimeMillis(),
+                                ),
+                                fieldLabels = listOf(
+                                                    "gratuityType" to "gratuityType",
+                                                    "basic" to "मूळ वेतन",
+                                                    "da" to "महागाई भत्ता",
+                                                    "years" to "वर्षे",
+                                                    "months" to "महिने",
+                                ),
+                            )
+                        },
+                        isSaving = autoSaveState.status == FormSyncStatus.SAVING,
+                    )
                 }
             } else {
                 item {

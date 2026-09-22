@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FF8C00</color>
-    <color name="ic_launcher_foreground">#FF8F1F</color>
+    <!-- Ai Office ब्रँड हिरवा — ब्रँड शीटमधील ग्रेडियंटचा मध्यबिंदू
+         (#2d84cd → #14558f). पूर्वीचा केशरी जुन्या लोगोचा होता. -->
+    <color name="ic_launcher_background">#1B7A3D</color>
 </resources>

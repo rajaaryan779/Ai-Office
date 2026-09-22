@@ -19,6 +19,10 @@ data class TaxInput(
     val hraExemption: Double = 0.0,
     val homeLoanInterest24b: Double = 0.0,
     val otherDeductions: Double = 0.0,
+    // NPS: employee's own contribution u/s 80CCD(1B) is deductible in the OLD regime only
+    // (extra ₹50,000); the employer's contribution u/s 80CCD(2) is deductible in BOTH regimes.
+    val npsEmployee80CCD1B: Double = 0.0,
+    val npsEmployer80CCD2: Double = 0.0,
 )
 
 data class TaxSlabResult(
@@ -44,6 +48,8 @@ data class TaxOutput(
     val monthlyTds: Double,
     val effectiveRatePct: Double,
     val slabs: List<TaxSlabResult>,
+    val npsEmployeeDeduction: Double = 0.0,   // u/s 80CCD(1B), old regime only
+    val npsEmployerDeduction: Double = 0.0,   // u/s 80CCD(2), both regimes
 )
 
 private data class Slab(val limit: Double, val rate: Double, val labelMr: String)
@@ -82,15 +88,20 @@ object TaxCalculator {
             Regime.OLD -> 50_000.0
         }
 
+        // Employer NPS u/s 80CCD(2) is allowed under BOTH regimes; the employee's own
+        // NPS u/s 80CCD(1B) (max ₹50,000) is allowed only under the old regime.
+        val npsEmployer = input.npsEmployer80CCD2.coerceAtLeast(0.0)
+        val npsEmployee1B = input.npsEmployee80CCD1B.coerceIn(0.0, 50_000.0)
+
         val regimeDeductions = when (input.regime) {
-            Regime.NEW -> 0.0
+            Regime.NEW -> npsEmployer
             Regime.OLD -> {
                 val c80C = input.section80C.coerceIn(0.0, 150_000.0)
                 val c80D = input.section80D.coerceIn(0.0, 100_000.0)
                 val hra = input.hraExemption.coerceAtLeast(0.0)
                 val homeLoan = input.homeLoanInterest24b.coerceIn(0.0, 200_000.0)
                 val other = input.otherDeductions.coerceAtLeast(0.0)
-                c80C + c80D + hra + homeLoan + other
+                c80C + c80D + hra + homeLoan + other + npsEmployee1B + npsEmployer
             }
         }
         val totalDeductions = stdDeduction + regimeDeductions
@@ -124,11 +135,17 @@ object TaxCalculator {
 
         val rebate = computeRebate87A(taxable, baseTax, input)
         val taxAfterRebate = max(0.0, baseTax - rebate)
-        val cess = taxAfterRebate * 0.04
-        val totalTax = taxAfterRebate + cess
+        /*
+         * आयकर कायद्यानुसार रक्कम प्रत्येक टप्प्यावर रुपयात पूर्णांकित होते.
+         * पूर्वी कुठेही पूर्णांकन नव्हते, त्यामुळे TDS मध्ये सूक्ष्म चूक साठत होती —
+         * आणि DDO प्रत्यक्ष वेतनातून हीच रक्कम कापतो.
+         */
+        val roundedAfterRebate = kotlin.math.round(taxAfterRebate)
+        val cess = kotlin.math.round(roundedAfterRebate * 0.04)
+        val totalTax = roundedAfterRebate + cess
         val netAnnual = input.grossAnnual - totalTax
         val netMonthly = netAnnual / 12.0
-        val monthlyTds = totalTax / 12.0
+        val monthlyTds = kotlin.math.round(totalTax / 12.0)
         val effectiveRate = if (input.grossAnnual > 0) (totalTax / input.grossAnnual) * 100.0 else 0.0
 
         val regimeLabel = when (input.regime) {
@@ -152,20 +169,40 @@ object TaxCalculator {
             monthlyTds = monthlyTds,
             effectiveRatePct = effectiveRate,
             slabs = slabResults,
+            npsEmployeeDeduction = if (input.regime == Regime.OLD) npsEmployee1B else 0.0,
+            npsEmployerDeduction = npsEmployer,
         )
     }
 
-    private fun computeRebate87A(taxable: Double, baseTax: Double, input: TaxInput): Double {
-        // 87A rebate: tax becomes zero if taxable income is within the threshold.
-        // Old regime: ₹5L threshold, max rebate ₹12,500
-        // New regime FY 2024-25: ₹7L threshold, max rebate ₹25,000
-        // New regime FY 2025-26: ₹12L threshold, full waiver of slab tax up to that income
-        return when (input.regime) {
+    /**
+     * कलम ८७अ सवलत — मर्यादेपर्यंतच्या करपात्र उत्पन्नावरील कर शून्य होतो.
+     *   जुनी कर पद्धत            — मर्यादा ₹५ लाख, कमाल सवलत ₹१२,५००
+     *   नवीन कर पद्धत २०२४-२५   — मर्यादा ₹७ लाख, कमाल सवलत ₹२५,०००
+     *   नवीन कर पद्धत २०२५-२६   — मर्यादा ₹१२ लाख, कमाल सवलत ₹६०,०००
+     *
+     * **सीमांत सवलत (marginal relief).** नवीन कर पद्धतीत कलम ११५बीएसी(१अ) च्या परंतुकानुसार,
+     * उत्पन्न मर्यादेपेक्षा किंचित अधिक असल्यास देय कर हा "मर्यादेवरील जादा उत्पन्नापेक्षा" अधिक
+     * असू शकत नाही. ही तरतूद नसेल तर ₹१२,००,००० वर कर शून्य आणि ₹१२,००,००१ वर सुमारे ₹६२,४००
+     * असा टप्पा तयार होतो — म्हणजे ₹१ जास्त कमावल्याने कर्मचाऱ्याचे निव्वळ उत्पन्न घटते.
+     *
+     * जुन्या कर पद्धतीत कलम ८७अ ला अशी सीमांत सवलत नाही; तेथील टप्पा कायद्यानुसारच आहे.
+     */
+    private fun computeRebate87A(taxable: Double, baseTax: Double, input: TaxInput): Double =
+        when (input.regime) {
             Regime.OLD -> if (taxable <= 500_000.0) minOf(baseTax, 12_500.0) else 0.0
-            Regime.NEW -> when (input.fy) {
-                FinancialYear.FY_2024_25 -> if (taxable <= 700_000.0) minOf(baseTax, 25_000.0) else 0.0
-                FinancialYear.FY_2025_26 -> if (taxable <= 1_200_000.0) baseTax else 0.0
+
+            Regime.NEW -> {
+                val (threshold, maxRebate) = when (input.fy) {
+                    FinancialYear.FY_2024_25 -> 700_000.0 to 25_000.0
+                    FinancialYear.FY_2025_26 -> 1_200_000.0 to 60_000.0
+                }
+                if (taxable <= threshold) {
+                    minOf(baseTax, maxRebate)
+                } else {
+                    // देय कर जादा उत्पन्नाइतकाच — त्यावरील भाग सवलत म्हणून सोडला जातो.
+                    // जादा उत्पन्न वाढत गेल्यावर ही सवलत आपोआप शून्य होते.
+                    maxOf(0.0, baseTax - (taxable - threshold))
+                }
             }
         }
-    }
 }

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>सेवा पुस्तक — Service Book</title>
+<style>
+  /* Theme ported from निर्लेखन घसारा — official pink/white letterhead on ruled paper. */
+  :root{
+    --navy:#1b7a3d;
+    --navy-dk:#1b7a3d;
+    --maroon:#1b7a3d;
+    --bronze:#ffffff;
+    --paper:#ffffff;
+    --paper-line:#dcf0e2;
+    --ink:#2b2020;
+    --ink-soft:#8a5a72;
+    --green:#1b7a3d;
+    --red:#1b7a3d;
+    --radius:3px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size:100% 42px;
+    min-height:100vh;
+    color:var(--ink);
+    font-family:'Mangal','Noto Sans Devanagari',sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    padding-bottom:60px;
+  }
+  .devnag{font-family:'Mangal','Noto Sans Devanagari',sans-serif;}
+
+  /* ---------- Letterhead ---------- */
+  .letterhead{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-dk) 100%);
+    color:#ffffff;
+    padding:26px 5vw 22px;
+    position:relative;
+    border-bottom:6px solid var(--bronze);
+    margin-bottom:26px;
+  }
+  .letterhead::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:-6px; height:2px;
+    background:repeating-linear-gradient(90deg,var(--maroon) 0 14px, transparent 14px 28px);
+  }
+  .lh-row{display:flex; align-items:center; gap:18px; max-width:1100px; margin:0 auto;}
+  .seal{
+    width:64px;height:64px;border-radius:50%;
+    border:2.5px solid var(--bronze);
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;color:var(--bronze);flex-shrink:0;
+    background:rgba(255,255,255,0.03);
+  }
+  .lh-eyebrow{
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:#fbcfe0; font-weight:600; margin-bottom:3px;
+  }
+  .lh-title h1{
+    font-family:'Mangal','Noto Serif Devanagari',serif;
+    font-size:26px; font-weight:700; letter-spacing:.3px; margin:0;
+  }
+  .lh-title h1 .en{
+    display:block; font-size:12px; font-weight:500; letter-spacing:.1em;
+    text-transform:uppercase; color:#fbcfe0; margin-top:4px;
+  }
+  .lh-title p{margin:6px 0 0; font-size:13px; color:#fbcfe0; letter-spacing:.3px; max-width:660px;}
+  @media(max-width:640px){
+    .seal{display:none;}
+    .lh-title h1{font-size:22px;}
+  }
+
+  .wrap{max-width:1100px; margin:0 auto; padding:0 5vw;}
+
+  /* ---------- Tab strip ---------- */
+  .tabs{
+    display:flex; flex-wrap:wrap; gap:2px;
+    border-bottom:2px solid var(--navy);
+  }
+  .tab-btn{
+    all:unset;
+    cursor:pointer;
+    background:#fdeef4;
+    border:1px solid var(--paper-line);
+    border-bottom:none;
+    border-radius:var(--radius) var(--radius) 0 0;
+    color:var(--ink-soft);
+    font-weight:600; font-size:13.5px;
+    padding:9px 30px 9px 14px;
+    position:relative;
+    line-height:1.3;
+  }
+  .tab-btn .mr{display:block; font-size:13.5px;}
+  .tab-btn .en{
+    display:block; font-size:10px; text-transform:uppercase;
+    letter-spacing:.05em; opacity:.8; margin-top:1px;
+  }
+  .tab-btn.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+  .tab-btn.active .en{color:#fbcfe0; opacity:1;}
+  .tab-count{
+    position:absolute; top:5px; right:7px;
+    background:var(--maroon); color:#fff;
+    font-size:10px; font-family:monospace;
+    border-radius:20px; padding:1px 6px; min-width:16px; text-align:center;
+  }
+  .tab-btn.active .tab-count{background:#fff; color:var(--navy);}
+  @media(max-width:640px){
+    .tab-btn{font-size:12.5px; padding:8px 26px 8px 11px;}
+    .tab-btn .en{display:none;}
+  }
+
+  /* ---------- The register page ---------- */
+  .page{
+    background:var(--paper);
+    border:1px solid var(--paper-line);
+    border-top:none;
+    border-radius:0 0 var(--radius) var(--radius);
+    padding:22px 24px 28px;
+    min-height:520px;
+  }
+  .page-head{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    flex-wrap:wrap; gap:10px; margin-bottom:4px;
+  }
+  .page-head h2{
+    font-family:'Mangal','Noto Serif Devanagari',serif;
+    color:var(--navy); font-size:17px; font-weight:700; margin:0;
+  }
+  .page-head h2 .en{
+    display:block; font-family:inherit; font-size:11.5px; color:var(--ink-soft);
+    font-weight:600; text-transform:uppercase; letter-spacing:.06em; margin-top:3px;
+  }
+  .reg-no{
+    font-family:monospace; font-size:11.5px;
+    color:#fff; background:var(--maroon);
+    padding:4px 10px; border-radius:var(--radius);
+  }
+  .desc{color:var(--ink-soft); font-size:12.5px; margin:8px 0 16px; max-width:680px; line-height:1.55;}
+
+  /* upload zone */
+  .upload-row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px;}
+  .upload-btn{
+    border:none; background:var(--navy); color:#fff;
+    padding:9px 16px; border-radius:var(--radius);
+    font-family:inherit; font-size:13.5px; font-weight:700;
+    letter-spacing:.2px; cursor:pointer;
+  }
+  .upload-btn:hover{background:var(--navy-dk);}
+  .note-input{
+    flex:1; min-width:180px;
+    border:1px solid #c9c1ac; background:#fff;
+    padding:8px 10px; border-radius:var(--radius);
+    font-size:14px; font-family:inherit;
+  }
+  .hint{color:var(--ink-soft); font-size:12.5px; margin:-2px 0 14px; line-height:1.55;}
+
+  /* items grid */
+  .items{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+    gap:12px;
+    margin-top:10px;
+  }
+  .item{
+    border:1px solid var(--paper-line); background:#fff;
+    border-radius:var(--radius); padding:6px;
+    text-align:center; font-size:11px;
+    position:relative; cursor:pointer;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .item:hover{border-color:var(--navy); box-shadow:0 2px 8px rgba(214,51,108,.16);}
+  .item .tape{display:none;}
+  .item img{
+    width:100%; height:100px; object-fit:cover;
+    border-radius:2px; display:block; margin-bottom:5px; background:#fdeef4;
+  }
+  .item .pdf-badge{
+    width:100%; height:100px; display:flex; align-items:center; justify-content:center;
+    background:#fdedf3; color:var(--navy); font-weight:700; font-size:12px;
+    letter-spacing:.05em; border-radius:2px; margin-bottom:5px;
+  }
+  .item .cap{color:var(--ink-soft); word-break:break-word; line-height:1.35; font-size:10.5px;}
+  .item .cap .fname{
+    display:block; font-weight:700; color:var(--navy); font-size:11px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .item .del{
+    position:absolute; top:3px; right:3px;
+    background:#fbdde8; color:var(--red); border:none;
+    width:20px; height:20px; border-radius:var(--radius);
+    font-size:12px; line-height:1; font-weight:700; cursor:pointer;
+  }
+
+  .empty{
+    color:var(--ink-soft); font-size:12.5px;
+    border:1.5px dashed #e896b8; background:#fff5f9;
+    border-radius:var(--radius); padding:26px 20px;
+    text-align:center; margin-top:10px;
+  }
+
+  /* footer bar */
+  .footer-bar{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:24px; padding-top:14px;
+    border-top:1px solid var(--paper-line);
+    flex-wrap:wrap; gap:10px;
+  }
+  .stat{font-size:12px; color:var(--ink-soft); font-family:monospace;}
+  .stamp{
+    font-size:12px; font-weight:700; color:#a61e4d;
+    background:#fdedf3; border:1px solid #f0b8d0;
+    border-radius:var(--radius); padding:8px 13px; letter-spacing:.02em;
+  }
+
+  /* Guidelines section */
+  .guide-toggle{text-align:center; margin-top:18px;}
+  .guide-toggle button{
+    all:unset; cursor:pointer;
+    background:transparent; border:1.5px solid var(--navy); color:var(--navy);
+    padding:8px 16px; border-radius:var(--radius);
+    font-size:13.5px; font-weight:700;
+  }
+  .guide{
+    background:var(--paper);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+    padding:22px 24px; margin-top:14px;
+    display:none;
+  }
+  .guide.show{display:block;}
+  .guide h3{
+    font-family:'Mangal','Noto Serif Devanagari',serif;
+    color:var(--navy); font-size:16px; font-weight:700; margin:18px 0 8px;
+  }
+  .guide h3:first-child{margin-top:0;}
+  .guide p, .guide li{font-size:13.5px; color:var(--ink); line-height:1.65;}
+  .guide ul{margin:6px 0 0; padding-left:20px;}
+  .guide .warn{
+    background:#fdedf3; border:1px solid #f0b8d0; border-left:3px solid var(--maroon);
+    color:#a61e4d; padding:10px 14px; border-radius:var(--radius);
+    margin-top:10px; font-size:12.5px;
+  }
+
+  /* modal */
+  .modal-bg{
+    position:fixed; inset:0; background:rgba(80,10,40,.78);
+    display:none; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .modal-bg.show{display:flex;}
+  .modal-box{
+    background:#fff; padding:14px;
+    max-width:min(90vw,700px); max-height:90vh; overflow:auto;
+    border:1px solid var(--paper-line); border-radius:var(--radius);
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+  }
+  .modal-box img{max-width:100%; display:block;}
+  .modal-close{
+    display:block; margin:10px auto 0;
+    background:var(--navy); color:#fff; border:none;
+    padding:9px 20px; border-radius:var(--radius);
+    cursor:pointer; font-weight:700; font-family:inherit; font-size:13.5px;
+  }
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+    background:var(--navy-dk); color:#fff; padding:10px 20px;
+    border-radius:var(--radius); font-size:13px;
+    opacity:0; pointer-events:none; transition:opacity .25s; z-index:60;
+  }
+  .toast.show{opacity:1;}
+
+/* ── गडद रंगसंगती (dark mode) ─────────────────────────────────────────
+   फोन गडद थीमवर असताना ही पाने डोळ्यांना त्रास देणारी पांढरीशुभ्र दिसत होती.
+   येथे फक्त रंग बदलतात — मजकूर, रचना व नियम जसेच्या तसे राहतात. */
+@media (prefers-color-scheme: dark) {
+  html, body { background: #0f1810 !important; color: #e6f0e0 !important; }
+  table, th, td, .card, .box, section, article, .panel, .rule, .wrap, main, header, footer {
+    background-color: transparent !important;
+    border-color: #3a5c32 !important;
+  }
+  th { background: #17563a !important; color: #ffffff !important; }
+  tr:nth-child(even) td { background: #1a1f17 !important; }
+  a { color: #8fe8b4 !important; }
+  h1, h2, h3, h4, h5, h6 { color: #cfecdc !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="letterhead">
+  <div class="lh-row">
+<div class="lh-title">
+      <h1 class="devnag">सेवा पुस्तक<span class="en">Service Book</span></h1>
+      <p class="devnag">आपल्या सेवा पुस्तकातील प्रत्येक कागदपत्राची स्वयं-साक्षांकित स्कॅन प्रत, प्रत्यक्ष सेवा पुस्तकाप्रमाणेच पान-दर-पान, विभागनिहाय जतन करा.</p>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="file-shell">
+    <div class="tabs" id="tabs"></div>
+    <div class="page" id="pageArea"></div>
+  </div>
+
+  <div class="guide-toggle"><button id="guideBtn" class="devnag">देखभाल मार्गदर्शक तत्त्वे पहा ▾</button></div>
+  <div class="guide" id="guide"></div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal-box">
+    <img id="modalImg" src="" alt="">
+    <button class="modal-close devnag" id="modalClose">बंद करा</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* window.storage shim (IndexedDB-backed) so entries persist inside the app WebView. */
+window.storage = (function(){
+  const DB="seva_pustak", STORE="kv", VER=1;
+  function open(){return new Promise((res,rej)=>{const r=indexedDB.open(DB,VER);
+    r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE);};
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);});}
+  return {
+    async set(k,v){try{const db=await open();return await new Promise(res=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false);});}catch(e){return false;}},
+    async get(k){try{const db=await open();return await new Promise(res=>{const t=db.transaction(STORE,"readonly");const q=t.objectStore(STORE).get(k);q.onsuccess=()=>res(q.result!==undefined?{value:q.result}:null);q.onerror=()=>res(null);});}catch(e){return null;}},
+    async list(p){try{const db=await open();return await new Promise(res=>{const keys=[];const t=db.transaction(STORE,"readonly");const q=t.objectStore(STORE).openKeyCursor();q.onsuccess=(e)=>{const c=e.target.result;if(c){const k=String(c.key);if(!p||k.indexOf(p)===0)keys.push(k);c.continue();}else res({keys});};q.onerror=()=>res({keys});});}catch(e){return {keys:[]};}},
+    async delete(k){try{const db=await open();return await new Promise(res=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).delete(k);t.oncomplete=()=>res(true);t.onerror=()=>res(false);});}catch(e){return false;}},
+  };
+})();
+</script>
+<script>
+const CATEGORIES = [
+  { id:"personal", mr:"वैयक्तिक माहिती", en:"Personal Details", reg:"§A", desc:"नाव, जन्मतारीख पुरावा, जात/प्रवर्ग प्रमाणपत्र, शैक्षणिक अर्हता प्रमाणपत्रे, छायाचित्र, पत्ता, निष्ठा घोषणापत्र." },
+  { id:"appointment", mr:"नियुक्ती व सेवाप्रवेश", en:"Appointment", reg:"§B", desc:"नियुक्ती आदेश, रुजू अहवाल, वैद्यकीय तंदुरुस्ती, पोलीस पडताळणी, परिवीक्षा व नियमितीकरण आदेश." },
+  { id:"medical", mr:"वैद्यकीय पडताळणी नोंद", en:"Medical Verification", reg:"§B1", desc:"नियुक्तीपूर्व वैद्यकीय तपासणी अहवाल, सक्षम वैद्यकीय अधिकाऱ्याचा तंदुरुस्ती दाखला व सेवा पुस्तकातील त्याची नोंद." },
+  { id:"police", mr:"पोलीस पडताळणी नोंद", en:"Police Verification", reg:"§B2", desc:"चारित्र्य व पूर्ववृत्त पडताळणी अहवाल, पडताळणी पूर्ण झाल्याची सेवा पुस्तकातील नोंद व संबंधित पत्रव्यवहार." },
+  { id:"pay", mr:"वेतन व वेतनवाढ", en:"Pay & Increments", reg:"§C", desc:"वेतन निश्चिती आदेश, वार्षिक वेतनवाढ नोंदी, वेतन आयोग सुधारणा, ACP/कालबद्ध पदोन्नती आदेश, GPF/NPS व GIS नामनिर्देशन." },
+  { id:"ekstar", mr:"एकस्तर पदस्थापना निश्चिती", en:"Ekstar Posting Fixation", reg:"§C1", desc:"एकस्तर वेतनश्रेणी/पदोन्नती योजनेअंतर्गत पदस्थापना निश्चिती आदेश व त्यासंबंधी वेतन निश्चितीचे कागदपत्र." },
+  { id:"aswasit", mr:"आश्वासित योजना निश्चिती", en:"Aswasit Yojana (ACP) Fixation", reg:"§C2", desc:"आश्वासित प्रगती योजने (ACP) अंतर्गत १०/२०/३० वर्षे सेवेनंतरचे वेतन निश्चिती व लाभाचे आदेश." },
+  { id:"sevapat", mr:"सेवा पट", en:"Seva Pat (Service Roster)", reg:"§C3", desc:"सेवा पट, संवर्ग सामर्थ्य नोंद व आस्थापना विवरणासंबंधीची कागदपत्रे." },
+  { id:"gis", mr:"गट विमा योजना", en:"Group Insurance Scheme", reg:"§C4", desc:"राज्य शासन गट विमा योजनेतील सदस्यत्व, वर्गणी गटातील बदल, बचत निधी व विमा रकमेच्या नोंदी तसेच नामनिर्देशन." },
+  { id:"promotion", mr:"पदोन्नती", en:"Promotion & Seniority", reg:"§D", desc:"पदोन्नती आदेश, ज्येष्ठता यादीतील नोंदी, विभागीय परीक्षा उत्तीर्ण प्रमाणपत्रे." },
+  { id:"bhasha", mr:"हिंदी / मराठी भाषा परीक्षा सूट", en:"Hindi / Marathi Language Exemption", reg:"§D1", desc:"हिंदी व मराठी भाषा परीक्षा उत्तीर्ण प्रमाणपत्र अथवा नियमानुसार मिळालेल्या सूटीचा आदेश व सेवा पुस्तकातील नोंद." },
+  { id:"sanganak", mr:"संगणक अर्हता परीक्षा नोंद", en:"Computer Proficiency", reg:"§D2", desc:"MS-CIT अथवा शासनमान्य संगणक अर्हता परीक्षा उत्तीर्ण प्रमाणपत्र, सूट मिळाल्यास त्याचा आदेश व सेवा पुस्तकातील नोंद." },
+  { id:"leave", mr:"रजा विभाग", en:"Leave Section", reg:"§E", desc:"नैमित्तिक/अर्जित/अर्धवेतनी/वैद्यकीय रजेच्या नोंदी व मंजुरी आदेश." },
+  { id:"transfer", mr:"बदली व पदस्थापना", en:"Transfer & Posting", reg:"§F", desc:"बदली आदेश, कार्यमुक्ती व रुजू अहवाल, प्रतिनियुक्ती व परत नियुक्ती आदेश." },
+  { id:"training", mr:"प्रशिक्षण", en:"Training", reg:"§G", desc:"सेवांतर्गत प्रशिक्षण, प्रवेश प्रशिक्षण व परदेशी प्रशिक्षण पूर्ण झाल्याची प्रमाणपत्रे." },
+  { id:"disciplinary", mr:"शिस्तभंग व चारित्र्य", en:"Disciplinary & Conduct", reg:"§H", desc:"समज/शिक्षा आदेश, विभागीय चौकशी निकाल, मालमत्ता विवरण स्वीकृती नोंदी." },
+  { id:"nomination", mr:"नामनिर्देशन", en:"Nomination & Family", reg:"§I", desc:"कुटुंब तपशील घोषणापत्र, GPF/DCRG, कुटुंब निवृत्तीवेतन व GIS नामनिर्देशन नमुने." },
+  { id:"retirement", mr:"सेवानिवृत्ती", en:"Retirement / Exit", reg:"§J", desc:"सेवा पडताळणी, अंतिम वेतन प्रमाणपत्र, निवृत्तीवेतन प्रकरण (नमुना ५/६)." },
+];
+
+let activeCat = CATEGORIES[0].id;
+let cache = {}; // catId -> array of docs
+
+const tabsEl = document.getElementById('tabs');
+const pageEl = document.getElementById('pageArea');
+const toastEl = document.getElementById('toast');
+
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(()=>toastEl.classList.remove('show'), 2200);
+}
+
+function renderTabs(){
+  tabsEl.innerHTML = '';
+  CATEGORIES.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (c.id===activeCat ? ' active' : '');
+    const count = (cache[c.id]||[]).length;
+    btn.innerHTML = `<span class="mr">${c.mr}</span><span class="en">${c.en}</span>` + (count? `<span class="tab-count">${count}</span>`:'');
+    btn.onclick = ()=>{ activeCat = c.id; renderTabs(); renderPage(); };
+    tabsEl.appendChild(btn);
+  });
+}
+
+async function loadCategory(catId){
+  if(cache[catId]) return cache[catId];
+  try{
+    const res = await window.storage.list('doc:'+catId+':', false);
+    const docs = [];
+    if(res && res.keys){
+      for(const k of res.keys){
+        try{
+          const item = await window.storage.get(k, false);
+          if(item && item.value){
+            docs.push(JSON.parse(item.value));
+          }
+        }catch(e){ /* skip unreadable key */ }
+      }
+    }
+    docs.sort((a,b)=> a.addedAt - b.addedAt);
+    cache[catId] = docs;
+  }catch(e){
+    cache[catId] = [];
+  }
+  return cache[catId];
+}
+
+async function renderPage(){
+  const cat = CATEGORIES.find(c=>c.id===activeCat);
+  pageEl.innerHTML = `
+    <div class="page-head">
+      <h2 class="devnag">${cat.mr}<span class="en">${cat.en}</span></h2>
+      <div class="reg-no">पृष्ठ ${cat.reg}</div>
+    </div>
+    <p class="desc devnag">${cat.desc}</p>
+    <div class="upload-row">
+      <button class="upload-btn devnag" id="pickBtn">+ स्कॅन केलेले पान जोडा</button>
+      <input type="file" id="fileInput" accept="image/*,.pdf" multiple style="display:none">
+      <input type="text" class="note-input devnag" id="noteInput" placeholder="ऐच्छिक टीप (उदा. 'वेतनवाढ आदेश २०२४')">
+    </div>
+    <p class="hint devnag">छायाचित्रे जतन करण्यापूर्वी आपोआप संकुचित (compress) होतात. PDF जशीच्या तशी जतन होते — प्रत्येक फाईल सुमारे ३ MB पेक्षा कमी ठेवा.</p>
+    <div id="itemsWrap"><div class="empty devnag">लोड होत आहे…</div></div>
+    <div class="footer-bar">
+      <span class="stat devnag" id="statLine"></span>
+      <span class="stamp devnag">पडताळणी प्रलंबित / वार्षिक पडताळणी आवश्यक</span>
+    </div>
+  `;
+  document.getElementById('pickBtn').onclick = ()=> document.getElementById('fileInput').click();
+  document.getElementById('fileInput').onchange = (e)=> handleFiles(e.target.files);
+
+  const docs = await loadCategory(activeCat);
+  renderItems(docs);
+}
+
+function renderItems(docs){
+  const wrap = document.getElementById('itemsWrap');
+  const statLine = document.getElementById('statLine');
+  if(!wrap) return;
+  if(!docs.length){
+    wrap.innerHTML = `<div class="empty devnag">या विभागात अद्याप कोणतेही पान जतन केलेले नाही. संबंधित कागदपत्र स्कॅन करून “+ स्कॅन केलेले पान जोडा” वर टॅप करा.</div>`;
+  } else {
+    wrap.innerHTML = '<div class="items"></div>';
+    const grid = wrap.querySelector('.items');
+    docs.forEach(d=>{
+      const el = document.createElement('div');
+      el.className = 'item';
+      const isPdf = d.type === 'application/pdf' || /\.pdf$/i.test(d.name||'');
+      el.innerHTML = `
+        <div class="tape"></div>
+        ${isPdf ? `<div class="pdf-badge">PDF</div>` : `<img src="${d.dataUrl}" alt="${d.name}">`}
+        <div class="cap"><span class="fname">${escapeHtml(d.name||'scan')}</span>${d.note? escapeHtml(d.note): new Date(d.addedAt).toLocaleDateString()}</div>
+        <button class="del" title="काढून टाका">✕</button>
+      `;
+      el.querySelector('.del').onclick = (ev)=>{ ev.stopPropagation(); deleteDoc(d); };
+      el.onclick = ()=>{
+        if(isPdf){
+          const w = window.open();
+          if(w){ w.document.write('<iframe src="'+d.dataUrl+'" style="width:100%;height:100vh;border:none;"></iframe>'); }
+          else toast('PDF पाहण्यासाठी पॉप-अप परवानगी द्या, किंवा जतन करण्यासाठी दाबून धरा.');
+        } else {
+          document.getElementById('modalImg').src = d.dataUrl;
+          document.getElementById('modalBg').classList.add('show');
+        }
+      };
+      grid.appendChild(el);
+    });
+  }
+  statLine.textContent = `या विभागात ${docs.length} पान${docs.length===1?'':'े'} जतन आहेत`;
+}
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function handleFiles(fileList){
+  const noteVal = document.getElementById('noteInput').value.trim();
+  for(const file of fileList){
+    try{
+      let dataUrl, type = file.type;
+      if(file.type.startsWith('image/')){
+        dataUrl = await compressImage(file);
+      } else {
+        dataUrl = await readAsDataURL(file);
+      }
+      const doc = {
+        id: 'd'+Date.now()+Math.random().toString(36).slice(2,7),
+        name: file.name,
+        type,
+        note: noteVal,
+        addedAt: Date.now(),
+        dataUrl
+      };
+      const key = 'doc:'+activeCat+':'+doc.id;
+      const res = await window.storage.set(key, JSON.stringify(doc), false);
+      if(!res) throw new Error('save failed');
+      cache[activeCat] = cache[activeCat] || [];
+      cache[activeCat].push(doc);
+    }catch(err){
+      console.error(err);
+      toast('"'+file.name+'" जतन करता आले नाही — फाईल खूप मोठी असू शकते.');
+    }
+  }
+  document.getElementById('noteInput').value = '';
+  renderTabs();
+  renderItems(cache[activeCat]);
+  toast('जतन झाले.');
+}
+
+function readAsDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const r = new FileReader();
+    r.onload = ()=>resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+function compressImage(file){
+  return new Promise((resolve,reject)=>{
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      img.onload = ()=>{
+        const maxW = 1400;
+        const scale = Math.min(1, maxW/img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width*scale;
+        canvas.height = img.height*scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function deleteDoc(doc){
+  if(!confirm('हे स्कॅन केलेले पान यामधून काढून टाकायचे आहे का?')) return;
+  try{
+    await window.storage.delete('doc:'+activeCat+':'+doc.id, false);
+    cache[activeCat] = (cache[activeCat]||[]).filter(d=>d.id!==doc.id);
+    renderTabs();
+    renderItems(cache[activeCat]);
+    toast('काढून टाकले.');
+  }catch(e){
+    toast('काढता आले नाही — पुन्हा प्रयत्न करा.');
+  }
+}
+
+document.getElementById('modalClose').onclick = ()=> document.getElementById('modalBg').classList.remove('show');
+document.getElementById('modalBg').onclick = (e)=>{ if(e.target.id==='modalBg') document.getElementById('modalBg').classList.remove('show'); };
+
+// Guidelines
+const guideBtn = document.getElementById('guideBtn');
+const guideEl = document.getElementById('guide');
+guideEl.innerHTML = `
+  <h3 class="devnag">हे साधन कसा वापरावा</h3>
+  <ul class="devnag">
+    <li>डावीकडील प्रत्येक टॅब हा प्रत्यक्ष सेवा पुस्तकातील एका विभागाशी (पृष्ठाशी) संबंधित आहे — वैयक्तिक माहिती, नियुक्ती, वेतन, रजा, इत्यादी.</li>
+    <li>एखादा विभाग उघडा, <strong>“+ स्कॅन केलेले पान जोडा”</strong> वर टॅप करा, आणि आपल्या फोन/संगणकावरील स्वयं-साक्षांकित कागदपत्राचा फोटो किंवा स्कॅन निवडा.</li>
+    <li>छायाचित्रे आपोआप योग्य आकारात संकुचित होतात, त्यामुळे ती लवकर जतन होतात व कमी जागा घेतात — प्रत्येक पान नंतर सहज सापडावे यासाठी छोटी टीप जोडा (उदा. "२०२३ वेतनवाढ आदेश").</li>
+    <li>कोणतेही चित्र मोठ्या आकारात पाहण्यासाठी त्यावर टॅप करा; ते काढून टाकण्यासाठी माऊस फिरवा किंवा दाबून धरून ✕ बटण वापरा.</li>
+  </ul>
+  <h3 class="devnag">आपले स्कॅन कुठे जतन होतात</h3>
+  <p class="devnag">फाईल्स केवळ आपल्या स्वतःच्या, खासगी साठ्यात (storage) जतन होतात — त्या इतर वापरकर्त्यांसोबत सामायिक (shared) होत नाहीत. हे साधन पुन्हा उघडल्यास त्या पुन्हा उपलब्ध होतात, पण फक्त याच यामधून.</p>
+  <div class="warn devnag">हे साधन केवळ वैयक्तिक बॅकअप प्रत आहे, अधिकृत अभिलेख नाही. आपल्या कार्यालय प्रमुखांकडे असलेले मूळ बांधलेले सेवा पुस्तक हेच कायदेशीर दस्तऐवज राहते. नेहमी एक छापील स्वयं-साक्षांकित संचसुद्धा जवळ ठेवा.</div>
+  <h3 class="devnag">प्रत्येक विभागात काय स्कॅन करावे</h3>
+  <ul class="devnag">
+    <li><strong>वैयक्तिक माहिती</strong> — जन्म/SSC दाखला, जात व वैधता प्रमाणपत्र, शैक्षणिक अर्हता प्रमाणपत्रे, निष्ठा घोषणापत्र.</li>
+    <li><strong>नियुक्ती</strong> — नियुक्ती आदेश, रुजू अहवाल, वैद्यकीय तंदुरुस्ती, पोलीस पडताळणी, नियमितीकरण आदेश.</li>
+    <li><strong>वेतन व वेतनवाढ</strong> — प्रत्येक वेतन निश्चिती आदेश, वेतनवाढ आदेश, वेतन आयोग सुधारणा, ACP/कालबद्ध पदोन्नती आदेश.</li>
+    <li><strong>पदोन्नती</strong> — पदोन्नती आदेश, ज्येष्ठता यादीचे उतारे, विभागीय परीक्षा प्रमाणपत्रे.</li>
+    <li><strong>रजा लेखा</strong> — रजा मंजुरी आदेश, असाधारण रजा (EOL) आदेश, प्रसूती/बालसंगोपन रजा आदेश.</li>
+    <li><strong>बदली व पदस्थापना</strong> — बदली, कार्यमुक्ती व रुजू अहवाल, प्रतिनियुक्ती आदेश.</li>
+    <li><strong>प्रशिक्षण</strong> — प्रशिक्षण/अभ्यासक्रम पूर्ण झाल्याची प्रमाणपत्रे.</li>
+    <li><strong>शिस्तभंग व चारित्र्य</strong> — समज/शिक्षा आदेश, चौकशी निकाल, मालमत्ता विवरण स्वीकृती नोंदी.</li>
+    <li><strong>नामनिर्देशन व कुटुंब</strong> — GPF/DCRG, कुटुंब निवृत्तीवेतन व GIS नामनिर्देशन नमुने, कुटुंब तपशील घोषणापत्र.</li>
+    <li><strong>सेवानिवृत्ती</strong> — सेवा पडताळणी प्रमाणपत्र, अंतिम वेतन प्रमाणपत्र, निवृत्तीवेतन कागदपत्रे.</li>
+  </ul>
+  <h3 class="devnag">चांगल्या सवयी</h3>
+  <ul class="devnag">
+    <li>कागदपत्र मिळाल्याच्या आठवड्यातच स्कॅन करून जतन करा — वार्षिक सेवा पुस्तक तपासणीची वाट पाहू नका.</li>
+    <li>कार्यालय प्रमुख वर्षातून एकदा सेवा पुस्तक सादर करतात तेव्हा ते पुन्हा तपासा, आणि त्या वर्षीचे नवीन आदेशही इथे जोडा.</li>
+    <li>सेवानिवृत्तीपूर्वी, सेवानिवृत्तीपूर्व सेवा पडताळणीची विनंती करताना येथील प्रत्येक विभाग मूळ बांधलेल्या सेवा पुस्तकाशी ताडून पाहा.</li>
+  </ul>
+`;
+guideBtn.onclick = ()=>{
+  guideEl.classList.toggle('show');
+  guideBtn.textContent = guideEl.classList.contains('show') ? 'देखभाल मार्गदर्शक तत्त्वे लपवा ▴' : 'देखभाल मार्गदर्शक तत्त्वे पहा ▾';
+};
+
+// init
+(async function init(){
+  renderTabs();
+  await renderPage();
+})();
+</script>
+
+<div style="margin:18px 12px;padding:12px 14px;border:1px solid #d8d8d8;border-radius:10px;background:#fafafa;color:#444;font-size:12.5px;line-height:1.7">⚠ हे अ‍ॅप खाजगी व स्वतंत्र आहे. याचा महाराष्ट्र शासनाशी कोणताही संबंध नाही. ही माहिती केवळ संदर्भासाठी असून अधिकृत मजकुरासाठी शासनाच्या मूळ प्रकाशनाची पडताळणी करावी.</div>
+</body>
+</html>

@@ -16,8 +16,10 @@ object GrTextRepository {
 
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
+            // Tight timeouts: these are small extracted-text sidecars, and one slow file must
+            // not hold up the whole answer. Failing fast beats a long blank wait.
+            .connectTimeout(6, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
             .build()
     }
 

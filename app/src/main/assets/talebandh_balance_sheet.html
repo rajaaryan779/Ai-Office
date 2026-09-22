@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ताळेबंद निर्मिती साधन | Balance Sheet Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F3EA;
+    --ledger:#FFFDF9;
+    --line:#dcf0e2;
+    --ink:#1B2A4A;
+    --ink-soft:#54607A;
+    --seal:#0f5c32;
+    --seal-soft:#F3DEDE;
+    --brass:#4ebe7a;
+    --brass-soft:#e9f7ee;
+    --good:#1b7a3d;
+    --good-soft:#DEEFE4;
+    --bad:#1b7a3d;
+    --bad-soft:#F7E0DE;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Noto Sans Devanagari', sans-serif; -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.serif{font-family:'Tiro Devanagari Marathi', serif;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+
+  .topbar{
+    background:linear-gradient(180deg,var(--ink) 0%, #14203a 100%);
+    color:var(--paper); padding:22px 28px 20px; border-bottom:4px solid var(--brass);
+  }
+  .topbar h1{margin:0; font-size:24px; font-weight:400;}
+  .topbar .sub{font-size:13px; color:#C9CEDD; margin-top:4px; max-width:760px; line-height:1.6;}
+
+  .setup{
+    max-width:1280px; margin:18px auto 0; padding:0 20px;
+    display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
+  }
+  .field{display:flex; flex-direction:column; gap:4px;}
+  .field label{font-size:11px; color:var(--ink-soft);}
+  .field input, .field select{
+    padding:8px 10px; border:1px solid var(--line); border-radius:4px; background:var(--ledger);
+    font-family:'Noto Sans Devanagari',sans-serif; font-size:13.5px; min-width:170px;
+  }
+
+  .balance-badge{
+    margin-left:auto; display:flex; align-items:center; gap:10px;
+    background:var(--ledger); border:1.5px solid var(--line); border-radius:8px; padding:10px 16px;
+  }
+  .balance-badge .dot{width:12px;height:12px;border-radius:50%; flex:none;}
+  .balance-badge.ok{border-color:var(--good);}
+  .balance-badge.ok .dot{background:var(--good);}
+  .balance-badge.bad{border-color:var(--bad);}
+  .balance-badge.bad .dot{background:var(--bad);}
+  .balance-badge .txt{font-size:12.5px; line-height:1.4;}
+  .balance-badge .txt b{font-family:'JetBrains Mono',monospace; font-size:14px;}
+
+  .layout{max-width:1280px; margin:20px auto 60px; padding:0 20px; display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  @media (max-width:900px){ .layout{grid-template-columns:1fr;} .setup{flex-direction:column; align-items:stretch;} .balance-badge{margin-left:0;} }
+
+  .side{background:var(--ledger); border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+  .side-head{
+    padding:14px 18px; border-bottom:2px solid var(--ink); display:flex; justify-content:space-between; align-items:baseline;
+  }
+  .side-head.liab{background:var(--seal-soft);}
+  .side-head.asset{background:var(--brass-soft);}
+  .side-head h2{margin:0; font-size:19px; font-weight:400; color:var(--ink);}
+  .side-head .en{font-size:12px; color:var(--ink-soft); display:block; font-style:italic;}
+  .side-body{padding:6px 0;}
+
+  details.group{border-bottom:1px solid var(--line);}
+  details.group:last-child{border-bottom:none;}
+  details.group summary{
+    list-style:none; cursor:pointer; padding:10px 18px; display:flex; justify-content:space-between; align-items:center;
+    font-weight:600; font-size:13.5px; color:var(--ink);
+  }
+  details.group summary::-webkit-details-marker{display:none;}
+  details.group summary::before{content:"▸"; margin-right:8px; color:var(--brass); display:inline-block; transition:transform .15s;}
+  details.group[open] summary::before{transform:rotate(90deg);}
+  details.group summary .gtotal{font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--ink-soft);}
+  .group-en{font-size:10.5px; color:var(--ink-soft); font-style:italic; font-weight:400; display:block; margin-top:1px;}
+
+  .item-row{
+    display:grid; grid-template-columns:22px 1fr; gap:10px; padding:8px 18px 8px 30px; align-items:start;
+    border-top:1px solid #EFEAE0;
+  }
+  .item-row input[type=checkbox]{margin-top:3px; width:16px; height:16px; accent-color:var(--seal);}
+  .item-labels{display:flex; flex-direction:column; gap:1px;}
+  .item-labels .mr{font-size:13px;}
+  .item-labels .en{font-size:11px; color:var(--ink-soft); font-style:italic;}
+  .item-amounts{display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;}
+  .item-amounts.hidden{display:none;}
+  .amt-field{display:flex; flex-direction:column; gap:2px;}
+  .amt-field label{font-size:10px; color:var(--ink-soft);}
+  .amt-field input{
+    width:150px; padding:5px 8px; border:1px solid var(--line); border-radius:4px;
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; text-align:right; background:#fff;
+  }
+  .item-row.negative .item-labels .mr::before{content:"वजा: "; color:var(--bad); font-weight:600;}
+  .item-row.negative .item-labels .en::before{content:"Less: "; color:var(--bad);}
+
+  .custom-row{padding:10px 18px 14px 30px; display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; border-top:1px dashed var(--line);}
+  .custom-row input[type=text]{flex:1; min-width:160px; padding:6px 8px; border:1px solid var(--line); border-radius:4px; font-size:12.5px;}
+  .addbtn{background:var(--brass); color:#fff; border:none; padding:7px 12px; border-radius:4px; font-size:12px; cursor:pointer;}
+  .addbtn:hover{background:#8f6819;}
+
+  .totals{padding:14px 18px; background:#FBF8F1;}
+  .totals .row{display:flex; justify-content:space-between; font-size:13px; padding:3px 0; color:var(--ink-soft);}
+  .totals .grand{
+    display:flex; justify-content:space-between; font-size:16px; font-weight:700; margin-top:8px; padding-top:8px;
+    border-top:3px double var(--ink); color:var(--ink);
+  }
+  .totals .grand .mono{font-family:'JetBrains Mono',monospace;}
+
+  .foot-actions{max-width:1280px; margin:0 auto 60px; padding:0 20px; display:flex; gap:10px;}
+  .btn{
+    background:var(--seal); color:#fff; border:none; padding:11px 20px; border-radius:5px; font-size:13.5px;
+    cursor:pointer; font-family:'Noto Sans Devanagari',sans-serif;
+  }
+  .btn:hover{background:#5f1c25;}
+  .btn.secondary{background:transparent; border:1px solid var(--ink-soft); color:var(--ink);}
+  .btn.secondary:hover{background:#EFEAE0;}
+  .remove{background:none; border:none; color:var(--bad); font-size:12px; cursor:pointer; text-decoration:underline; margin-left:auto;}
+
+  @media print{
+    .topbar .sub, .setup .field:last-of-type, .foot-actions, .addbtn, .remove{display:none !important;}
+    details.group{border-bottom:1px solid #999;}
+    details.group summary::before{display:none;}
+    .item-row{break-inside:avoid;}
+    body{background:#fff;}
+    .side{border:1px solid #999;}
+  }
+
+/* ── गडद रंगसंगती (dark mode) ─────────────────────────────────────────
+   फोन गडद थीमवर असताना ही पाने डोळ्यांना त्रास देणारी पांढरीशुभ्र दिसत होती.
+   येथे फक्त रंग बदलतात — मजकूर, रचना व नियम जसेच्या तसे राहतात. */
+@media (prefers-color-scheme: dark) {
+  html, body { background: #0f1810 !important; color: #e6f0e0 !important; }
+  table, th, td, .card, .box, section, article, .panel, .rule, .wrap, main, header, footer {
+    background-color: transparent !important;
+    border-color: #3a5c32 !important;
+  }
+  th { background: #17563a !important; color: #ffffff !important; }
+  tr:nth-child(even) td { background: #1a1f17 !important; }
+  a { color: #8fe8b4 !important; }
+  h1, h2, h3, h4, h5, h6 { color: #cfecdc !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>ताळेबंद निर्मिती साधन — स्थानिक स्वराज्य संस्था व शिक्षण संस्था</h1>
+  <div class="sub">Balance Sheet Builder for Urban Local Bodies (महानगरपालिका · नगरपरिषद · नगरपंचायत) आणि शिक्षण संस्था (रयत शिक्षण संस्था · विद्यापीठे · महाविद्यालये). मानक प्रोद्भवन (accrual) पद्धतीच्या शीर्षांतून आवश्यक ते निवडा — रक्कम भरा — ताळमेळ आपोआप तपासला जाईल.</div>
+</div>
+
+<div class="setup">
+  <div class="field"><label>संस्थेचे नाव / Office Name</label><input id="officeName" placeholder="उदा. ... महानगरपालिका"></div>
+  <div class="field">
+    <label>संस्थेचा प्रकार / Office Type</label>
+    <select id="officeType">
+      <option>महानगरपालिका / Municipal Corporation</option>
+      <option>नगरपरिषद / Municipal Council</option>
+      <option>नगरपंचायत / Nagar Panchayat</option>
+      <option>ग्रामपंचायत / Gram Panchayat</option>
+      <option>रयत शिक्षण संस्था / Rayat Shikshan Sanstha</option>
+      <option>विद्यापीठ (मोठे) / University (Large)</option>
+      <option>शिक्षण संस्था / मंडळ / Educational Trust / Society</option>
+      <option>इतर / Other</option>
+    </select>
+  </div>
+  <div class="field"><label>आर्थिक वर्ष / Financial Year</label><input id="finYear" placeholder="उदा. २०२५-२६"></div>
+  <div class="balance-badge ok" id="balanceBadge">
+    <div class="dot"></div>
+    <div class="txt">ताळमेळ स्थिती / Balance status<br><b id="balanceText">₹ 0</b></div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="side" id="liabSide">
+    <div class="side-head liab">
+      <div><h2>देयता <span class="en">Liabilities</span></h2></div>
+    </div>
+    <div class="side-body" id="liabBody"></div>
+    <div class="custom-row">
+      <input type="text" id="liabCustomMr" placeholder="इतर बाब (मराठी) / Other item (Marathi)">
+      <input type="text" id="liabCustomEn" placeholder="Other item (English)">
+      <button class="addbtn" onclick="addCustom('liab')">+ जोडा / Add</button>
+    </div>
+    <div class="totals" id="liabTotals"></div>
+  </div>
+
+  <div class="side" id="assetSide">
+    <div class="side-head asset">
+      <div><h2>मालमत्ता <span class="en">Assets</span></h2></div>
+    </div>
+    <div class="side-body" id="assetBody"></div>
+    <div class="custom-row">
+      <input type="text" id="assetCustomMr" placeholder="इतर बाब (मराठी) / Other item (Marathi)">
+      <input type="text" id="assetCustomEn" placeholder="Other item (English)">
+      <button class="addbtn" onclick="addCustom('asset')">+ जोडा / Add</button>
+    </div>
+    <div class="totals" id="assetTotals"></div>
+  </div>
+</div>
+
+<div class="foot-actions">
+  <button class="btn" onclick="window.print()">🖨 ताळेबंद प्रिंट करा / Print Balance Sheet</button>
+  <button class="btn secondary" onclick="resetAll()">सर्व रीसेट करा / Reset All</button>
+</div>
+
+<script>
+/* ताळेबंद छापा / PDF — route window.print() through the Android print framework in the app. */
+(function(){
+  const native = window.print;
+  window.print = function(){
+    try{ if(window.AndroidPrint && AndroidPrint.printDoc){ AndroidPrint.printDoc(); return; } }catch(e){}
+    if(native) native.call(window);
+  };
+})();
+</script>
+<script>
+/* ---------------- Data model ---------------- */
+const LIAB = [
+  { key:'reserves', mr:'राखीव निधी व शिल्लक', en:'Reserves & Surplus', items:[
+    { key:'genFund', mr:'महानगरपालिका (सर्वसाधारण) निधी', en:'Municipal (General) Fund' },
+    { key:'earmarked', mr:'राखीव ठेवलेला निधी (भविष्य निर्वाह निधी / निवृत्तीवेतन निधी)', en:'Earmarked Funds (Provident / Pension Fund)' },
+    { key:'capReserve', mr:'भांडवली संचय निधी', en:'Capital Reserve' },
+    { key:'sinkingFund', mr:'सिंकिंग फंड (कर्ज परतफेड निधी)', en:'Sinking Fund' },
+  ]},
+  { key:'grants', mr:'अनुदान व देणग्या', en:'Grants & Contributions', items:[
+    { key:'govGrant', mr:'शासकीय अनुदान (भांडवली प्रयोजनार्थ)', en:'Government Grants (Capital)' },
+    { key:'contribution', mr:'भांडवली खर्चासाठी देणग्या', en:'Contributions towards Capital Outlay' },
+  ]},
+  { key:'loans', mr:'कर्जे', en:'Loans', items:[
+    { key:'securedLoan', mr:'तारण कर्ज', en:'Secured Loans' },
+    { key:'unsecuredLoan', mr:'विनातारण कर्ज', en:'Unsecured Loans' },
+  ]},
+  { key:'currentLiab', mr:'चालू देयता व तरतुदी', en:'Current Liabilities & Provisions', items:[
+    { key:'depositsRecvd', mr:'प्राप्त ठेवी (अनामत रक्कम)', en:'Deposits Received (EMD / Security)' },
+    { key:'depositWorks', mr:'ठेव कामे', en:'Deposit Works' },
+    { key:'sundryCred', mr:'इतर देयता (लेणेदार / पुरवठादार)', en:'Sundry Creditors' },
+    { key:'provisions', mr:'तरतुदी (उपदान, रजा रोखीकरण इ.)', en:'Provisions (Gratuity, Leave Encashment etc.)' },
+    { key:'staffDues', mr:'कर्मचारी देय रक्कम', en:'Employee Dues Payable' },
+  ]},
+  { key:'eduFunds', mr:'शैक्षणिक संस्था निधी (शाळा/महाविद्यालय/विद्यापीठ)', en:'Educational Institution Funds (School/College/University)', items:[
+    { key:'feesAdvance', mr:'आगाऊ प्राप्त शिक्षण शुल्क', en:'Fees Received in Advance' },
+    { key:'scholarshipFund', mr:'शिष्यवृत्ती व शुल्क सवलत निधी', en:'Scholarship & Fee Concession Fund' },
+    { key:'endowmentFund', mr:'देणगी/स्मृती निधी (Endowment Fund)', en:'Endowment Fund' },
+    { key:'researchGrantLiab', mr:'संशोधन प्रकल्प अनुदान (अखर्चित)', en:'Research Grants (Unutilised)' },
+    { key:'hostelDeposits', mr:'वसतिगृह अनामत रक्कम', en:'Hostel Deposits' },
+    { key:'examFund', mr:'परीक्षा निधी', en:'Examination Fund' },
+    { key:'ugcAicteGrant', mr:'UGC / AICTE / शासन अनुदान (अखर्चित)', en:'UGC / AICTE / Govt. Grant (Unutilised)' },
+  ]},
+];
+
+const ASSET = [
+  { key:'fixedAssets', mr:'स्थिर मालमत्ता', en:'Fixed Assets', items:[
+    { key:'land', mr:'जमीन', en:'Land' },
+    { key:'buildings', mr:'इमारती', en:'Buildings' },
+    { key:'roads', mr:'रस्ते व पूल', en:'Roads & Bridges' },
+    { key:'sewerage', mr:'मलनिस्सारण व गटार व्यवस्था', en:'Sewerage & Drainage System' },
+    { key:'waterworks', mr:'पाणीपुरवठा योजना', en:'Water Works' },
+    { key:'lighting', mr:'सार्वजनिक विद्युतीकरण', en:'Public Lighting' },
+    { key:'vehicles', mr:'वाहने', en:'Vehicles' },
+    { key:'equipment', mr:'कार्यालयीन साधनसामग्री', en:'Office Equipment' },
+    { key:'furniture', mr:'फर्निचर व साहित्य', en:'Furniture & Fixtures' },
+    { key:'depreciation', mr:'संचित घसारा', en:'Accumulated Depreciation', negative:true },
+  ]},
+  { key:'cwip', mr:'भांडवली अपूर्ण कामे', en:'Capital Work-in-Progress', items:[
+    { key:'cwipItem', mr:'भांडवली अपूर्ण कामे', en:'Capital Work-in-Progress' },
+  ]},
+  { key:'investments', mr:'गुंतवणूक', en:'Investments', items:[
+    { key:'investGen', mr:'गुंतवणूक — सर्वसाधारण निधी', en:'Investments — General Fund' },
+    { key:'investOther', mr:'गुंतवणूक — इतर निधी', en:'Investments — Other Funds' },
+  ]},
+  { key:'currentAssets', mr:'चालू मालमत्ता, कर्जे व आगाऊ रक्कम', en:'Current Assets, Loans & Advances', items:[
+    { key:'stock', mr:'साठा (भांडार)', en:'Stock in Hand (Stores)' },
+    { key:'debtorsPropTax', mr:'प्राप्य रक्कम — मालमत्ता कर', en:'Sundry Debtors — Property Tax' },
+    { key:'debtorsWaterTax', mr:'प्राप्य रक्कम — पाणीपट्टी', en:'Sundry Debtors — Water Charges' },
+    { key:'prepaid', mr:'आगाऊ दिलेला खर्च', en:'Prepaid Expenses' },
+    { key:'cash', mr:'हातातील रोकड', en:'Cash in Hand' },
+    { key:'bank', mr:'बँक शिल्लक', en:'Bank Balances' },
+    { key:'loansAdv', mr:'दिलेली कर्जे, आगाऊ रक्कम व ठेवी', en:'Loans, Advances & Deposits (Given)' },
+  ]},
+  { key:'otherAssets', mr:'इतर मालमत्ता', en:'Other Assets', items:[
+    { key:'misc', mr:'न लिहिलेला विविध खर्च', en:'Misc. Expenditure (not written off)' },
+  ]},
+  { key:'eduAssets', mr:'शैक्षणिक संस्था मालमत्ता (शाळा/महाविद्यालय/विद्यापीठ)', en:'Educational Institution Assets (School/College/University)', items:[
+    { key:'library', mr:'ग्रंथालय — पुस्तके व नियतकालिके', en:'Library — Books & Journals' },
+    { key:'labEquip', mr:'प्रयोगशाळा उपकरणे', en:'Laboratory Equipment' },
+    { key:'feeReceivable', mr:'विद्यार्थी शुल्क प्राप्य', en:'Student Fees Receivable' },
+    { key:'hostelBuilding', mr:'वसतिगृह इमारत', en:'Hostel Building' },
+    { key:'sportsEquip', mr:'क्रीडा साहित्य व मैदान', en:'Sports Equipment & Grounds' },
+    { key:'itInfra', mr:'संगणक व IT पायाभूत सुविधा', en:'Computer & IT Infrastructure' },
+    { key:'affiliatedUnits', mr:'संलग्न शाळा/महाविद्यालये — गुंतवणूक', en:'Investment in Affiliated Schools/Colleges' },
+  ]},
+];
+
+let customCounter = 0;
+let state = { liab: {}, asset: {} }; // state.liab[itemKey] = {checked, cur, prev}
+
+function uid(){ return 'c' + (++customCounter); }
+
+/* ---------------- Rendering ---------------- */
+function ensureState(side, key){
+  const bag = state[side];
+  if(!bag[key]) bag[key] = { checked:false, cur:'', prev:'' };
+  return bag[key];
+}
+
+function renderSide(side, groups, bodyElId, totalsElId){
+  const body = document.getElementById(bodyElId);
+  body.innerHTML = groups.map(g => {
+    const rows = g.items.map(it => itemRowHtml(side, it)).join('');
+    return `<details class="group" open>
+      <summary>
+        <span>${g.mr}<span class="group-en">${g.en}</span></span>
+        <span class="gtotal">${groupTotalLabel(side, g)}</span>
+      </summary>
+      ${rows}
+    </details>`;
+  }).join('');
+  attachHandlers(side);
+  renderTotals(side, groups, totalsElId);
+}
+
+function groupTotalLabel(side, g){
+  const t = groupTotal(side, g).cur;
+  return t ? '₹ ' + fmt(t) : '';
+}
+
+function itemRowHtml(side, it){
+  const st = ensureState(side, it.key);
+  const negCls = it.negative ? ' negative' : '';
+  return `
+  <div class="item-row${negCls}" data-key="${it.key}">
+    <input type="checkbox" id="${side}_${it.key}_chk" ${st.checked ? 'checked' : ''}>
+    <div>
+      <label for="${side}_${it.key}_chk" class="item-labels">
+        <span class="mr">${it.mr}</span>
+        <span class="en">${it.en}</span>
+      </label>
+      <div class="item-amounts ${st.checked ? '' : 'hidden'}" id="${side}_${it.key}_amts">
+        <div class="amt-field"><label>चालू वर्ष / Current Yr (₹)</label><input type="text" inputmode="decimal" id="${side}_${it.key}_cur" value="${st.cur}"></div>
+        <div class="amt-field"><label>मागील वर्ष / Previous Yr (₹)</label><input type="text" inputmode="decimal" id="${side}_${it.key}_prev" value="${st.prev}"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function attachHandlers(side){
+  document.querySelectorAll(`#${side}Body .item-row`).forEach(row => {
+    const key = row.dataset.key;
+    const chk = row.querySelector('input[type=checkbox]');
+    const amtBox = row.querySelector('.item-amounts');
+    const curI = row.querySelector(`#${side}_${key}_cur`);
+    const prevI = row.querySelector(`#${side}_${key}_prev`);
+    chk.addEventListener('change', () => {
+      ensureState(side, key).checked = chk.checked;
+      amtBox.classList.toggle('hidden', !chk.checked);
+      refreshAll();
+    });
+    curI.addEventListener('input', () => { ensureState(side, key).cur = curI.value; refreshAll(); });
+    prevI.addEventListener('input', () => { ensureState(side, key).prev = prevI.value; refreshAll(); });
+  });
+}
+
+function num(v){ const n = parseFloat((v||'').toString().replace(/,/g,'')); return isNaN(n) ? 0 : n; }
+function fmt(n){ return n.toLocaleString('en-IN', { maximumFractionDigits:0 }); }
+
+function groupTotal(side, g){
+  let cur = 0, prev = 0;
+  g.items.forEach(it => {
+    const st = state[side][it.key];
+    if(st && st.checked){
+      const sign = it.negative ? -1 : 1;
+      cur += sign * num(st.cur);
+      prev += sign * num(st.prev);
+    }
+  });
+  return { cur, prev };
+}
+
+function sideTotal(side, groups){
+  let cur = 0, prev = 0;
+  groups.forEach(g => { const t = groupTotal(side, g); cur += t.cur; prev += t.prev; });
+  return { cur, prev };
+}
+
+function renderTotals(side, groups, elId){
+  const t = sideTotal(side, groups);
+  const rows = groups.map(g => {
+    const gt = groupTotal(side, g);
+    if(!gt.cur && !gt.prev) return '';
+    return `<div class="row"><span>${g.mr} / ${g.en}</span><span class="mono">₹ ${fmt(gt.cur)}</span></div>`;
+  }).join('');
+  document.getElementById(elId).innerHTML = `
+    ${rows}
+    <div class="grand"><span>एकूण ${side==='liab'?'देयता':'मालमत्ता'} / Total ${side==='liab'?'Liabilities':'Assets'}</span><span class="mono">₹ ${fmt(t.cur)}</span></div>
+  `;
+}
+
+function refreshAll(){
+  renderTotals('liab', getGroups('liab'), 'liabTotals');
+  renderTotals('asset', getGroups('asset'), 'assetTotals');
+  // also refresh group totals shown in summary labels
+  document.querySelectorAll('#liabBody details.group, #assetBody details.group').forEach((d,i)=>{});
+  updateGroupSummaries('liab'); updateGroupSummaries('asset');
+  updateBalanceBadge();
+}
+
+function updateGroupSummaries(side){
+  const groups = getGroups(side);
+  const details = document.querySelectorAll(`#${side}Body details.group`);
+  details.forEach((d, i) => {
+    const g = groups[i];
+    if(!g) return;
+    const span = d.querySelector('.gtotal');
+    if(span) span.textContent = groupTotalLabel(side, g);
+  });
+}
+
+function getGroups(side){
+  const base = side === 'liab' ? LIAB : ASSET;
+  const customs = (side === 'liab' ? customLiabGroups : customAssetGroups);
+  return base.concat(customs);
+}
+
+let customLiabGroups = [];
+let customAssetGroups = [];
+
+function addCustom(side){
+  const mrEl = document.getElementById(side + 'CustomMr');
+  const enEl = document.getElementById(side + 'CustomEn');
+  const mr = mrEl.value.trim(), en = enEl.value.trim();
+  if(!mr) return;
+  const key = uid();
+  const group = { key:'custom_'+key, mr:'इतर बाबी', en:'Other Items', items:[{ key, mr, en: en || mr }] };
+  ensureState(side, key).checked = true;
+  if(side === 'liab') customLiabGroups.push(group); else customAssetGroups.push(group);
+  mrEl.value = ''; enEl.value = '';
+  rerenderSide(side);
+}
+
+function rerenderSide(side){
+  if(side === 'liab') renderSide('liab', getGroups('liab'), 'liabBody', 'liabTotals');
+  else renderSide('asset', getGroups('asset'), 'assetBody', 'assetTotals');
+  updateBalanceBadge();
+}
+
+function updateBalanceBadge(){
+  const l = sideTotal('liab', getGroups('liab')).cur;
+  const a = sideTotal('asset', getGroups('asset')).cur;
+  const diff = a - l;
+  const badge = document.getElementById('balanceBadge');
+  const txt = document.getElementById('balanceText');
+  if(Math.abs(diff) < 0.5){
+    badge.className = 'balance-badge ok';
+    txt.textContent = `जुळते ✓ / Balanced (₹ ${fmt(a)})`;
+  } else {
+    badge.className = 'balance-badge bad';
+    txt.textContent = `फरक / Difference: ₹ ${fmt(Math.abs(diff))} (${diff>0 ? 'मालमत्ता जास्त / Assets excess' : 'देयता जास्त / Liabilities excess'})`;
+  }
+}
+
+function resetAll(){
+  if(!confirm('सर्व नोंदी पुसून टाकायच्या का? / Clear all entries?')) return;
+  state = { liab:{}, asset:{} };
+  customLiabGroups = []; customAssetGroups = [];
+  rerenderSide('liab'); rerenderSide('asset');
+}
+
+/* ---------------- Init ---------------- */
+renderSide('liab', LIAB, 'liabBody', 'liabTotals');
+renderSide('asset', ASSET, 'assetBody', 'assetTotals');
+updateBalanceBadge();
+</script>
+
+<div style="margin:18px 12px;padding:12px 14px;border:1px solid #d8d8d8;border-radius:10px;background:#fafafa;color:#444;font-size:12.5px;line-height:1.7">⚠ हे अ‍ॅप खाजगी व स्वतंत्र आहे. याचा महाराष्ट्र शासनाशी कोणताही संबंध नाही. ही माहिती केवळ संदर्भासाठी असून अधिकृत मजकुरासाठी शासनाच्या मूळ प्रकाशनाची पडताळणी करावी.</div>
+</body>
+</html>

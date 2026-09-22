@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      गडद रंगसंगतीसाठी खिडकीची पार्श्वभूमी.
+
+      values/themes.xml मध्ये windowBackground पांढरा ठरवला आहे. values-night/
+      नसल्याने तो गडद थीममध्येही पांढराच राहत होता — म्हणजे थंड सुरुवातीला आणि
+      थीम बदलताना (प्रोफाइलमधून) डोळ्यांवर पांढरा झटका बसत होता.
+      हा रंग Theme.kt मधील SurfaceDark शी जुळतो.
+    -->
+    <style name="Theme.OfficerDiary" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#1B7A3D</item>
+        <item name="android:navigationBarColor">#0F1810</item>
+        <item name="android:windowBackground">#0F1810</item>
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+</resources>

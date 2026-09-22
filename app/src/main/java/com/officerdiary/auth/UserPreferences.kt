@@ -1,13 +1,22 @@
 package com.officerdiary.auth
 
 import android.content.Context
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.userDataStore by preferencesDataStore(name = "user_prefs")
+private val Context.userDataStore by preferencesDataStore(
+    name = "user_prefs",
+    // खराब झालेली संचिका (उदा. लिहिताना वीज गेल्यास) वाचताना IOException येतो.
+    // हा साठा लॉगिनपूर्वीच वाचला जातो, त्यामुळे तसे झाल्यास ॲप सुरूच होत
+    // नसे व पुन्हा स्थापित करण्याशिवाय मार्ग नव्हता. आता खराब संचिका टाकून
+    // रिकाम्याने सुरुवात होते.
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 data class UserProfile(
     val name: String = "",

@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Ai प्रशासन</string>
-    <string name="app_tagline">महाराष्ट्र कर्मचारी मार्गदर्शिका</string>
+    <string name="app_name">Ai Office</string>
+    <string name="app_tagline">खाजगी संदर्भ अॅप</string>
 
     <string name="tab_dashboard">मुख्यपृष्ठ</string>
     <string name="tab_topics">विषय</string>
     <string name="tab_chat">AI सहाय्यक</string>
     <string name="tab_websites">संकेतस्थळे</string>
-    <string name="tab_help">मदत</string>
     <string name="tab_bookmarks">आवडते</string>
 
     <string name="section_departments">महाराष्ट्र शासन विभाग</string>
@@ -34,6 +33,8 @@
     <string name="auth_field_dept">विभाग</string>
     <string name="auth_field_email">ईमेल</string>
     <string name="auth_field_password">पासवर्ड (किमान ६ अक्षरे)</string>
+    <string name="auth_password_show">पासवर्ड दाखवा</string>
+    <string name="auth_password_hide">पासवर्ड लपवा</string>
     <string name="auth_btn_login">लॉगिन करा</string>
     <string name="auth_btn_signup">नोंदणी करा</string>
     <string name="auth_no_account">खाते नाही?</string>
@@ -42,6 +43,7 @@
     <string name="auth_switch_to_login">लॉगिन करा</string>
     <string name="auth_error_required">कृपया सर्व माहिती भरा.</string>
     <string name="auth_error_signup_required">कृपया नाव व विभाग निवडा.</string>
+    <string name="auth_error_dept_required">कृपया आपला विभाग निवडा.</string>
     <string name="auth_forgot_password">पासवर्ड विसरलात?</string>
     <string name="auth_forgot_title">पासवर्ड रीसेट करा</string>
     <string name="auth_forgot_body">तुमचा नोंदणीकृत ईमेल टाका. पासवर्ड रीसेट करण्यासाठी आम्ही तुम्हाला एक लिंक पाठवू.</string>
@@ -83,7 +85,6 @@
     <string name="chat_assistant_label">AI सहाय्यक</string>
     <string name="chat_thinking">विचार करत आहे…</string>
     <string name="chat_sources_title">🔗 संदर्भ शा.नि. (टॅप करा)</string>
-    <string name="chat_book_sources_title">📘 संदर्भ ग्रंथ (टॅप करा)</string>
 
     <string name="websites_title">संकेतस्थळे</string>
     <string name="websites_subtitle">आस्थापना विषयक उपयुक्त वेबसाइट्स</string>
@@ -96,36 +97,7 @@
     <string name="topic_empty_title">या विषयासाठी अद्याप शा.नि. उपलब्ध नाहीत</string>
     <string name="topic_empty_body">लवकरच पुढील अद्यतनात हे शा.नि. जोडले जातील.</string>
 
-    <string name="books_title">संदर्भ ग्रंथ</string>
-    <string name="books_subtitle">DAT महाकोषाची अधिकृत पुस्तिका, नियमपुस्तिका व मार्गदर्शक. टॅप करा — ब्राउझरमध्ये उघडतील.</string>
-    <string name="books_source_dat">स्रोत: DAT महाकोष</string>
 
-    <string name="help_title">सहकाऱ्यांची मदत</string>
-    <string name="help_tab_post">मदत मागवा</string>
-    <string name="help_tab_open">उघडे प्रश्न</string>
-    <string name="help_tab_mine">माझे प्रश्न</string>
-    <string name="help_post_intro">कोणत्याही शासकीय / आस्थापना विषयक अडचणीसाठी सहकाऱ्यांकडून मदत मागवा. तुमची विनंती सर्व लॉगिन केलेल्या अधिकाऱ्यांना दिसेल.</string>
-    <string name="help_field_topic">विषय (उदा. GPF, बदली, पदोन्नती)</string>
-    <string name="help_field_description">तपशीलवार वर्णन</string>
-    <string name="help_field_contact_method">तुमच्याशी संपर्क कसा करावा?</string>
-    <string name="help_field_phone">मोबाईल / WhatsApp क्रमांक</string>
-    <string name="help_field_email">ईमेल</string>
-    <string name="help_contact_phone">फोन</string>
-    <string name="help_contact_email">ईमेल</string>
-    <string name="help_post_button">विनंती पाठवा</string>
-    <string name="help_post_success">विनंती यशस्वीरीत्या पाठवली. \'माझे प्रश्न\' टॅबमध्ये पहा.</string>
-    <string name="help_open_empty">सध्या कोणतीही उघडी विनंती नाही.\n\'मदत मागवा\' टॅबमधून एक नवीन विनंती पाठवा.</string>
-    <string name="help_mine_empty">तुम्ही अद्याप कोणतीही विनंती पाठवलेली नाही.</string>
-    <string name="help_offer_button">मी मदत करतो</string>
-    <string name="help_offer_title">तुमचा प्रतिसाद द्या</string>
-    <string name="help_offer_response_hint">मदतीचा संक्षिप्त संदेश / सल्ला</string>
-    <string name="help_response_from">प्रतिसाद - %1$s</string>
-    <string name="help_contact_button">संपर्क</string>
-    <string name="help_mark_resolved">सोडवले</string>
-    <string name="help_delete">हटवा</string>
-    <string name="help_status_open">उघडे</string>
-    <string name="help_status_in_progress">सुरू</string>
-    <string name="help_status_resolved">सोडवले</string>
 
     <string name="tax_title">आयकर कॅल्क्युलेटर</string>
     <string name="tax_short">आयकर</string>
@@ -194,7 +166,7 @@
     <string name="da_arrears_total">एकूण थकबाकी</string>
 
     <!-- Gratuity Calculator -->
-    <string name="gratuity_title">उपदान (Gratuity)</string>
+    <string name="gratuity_title">Gratuity</string>
     <string name="gratuity_basic_label">शेवटचे मूळ वेतन (मासिक)</string>
     <string name="gratuity_da_label">सध्याचा DA दर (%)</string>
     <string name="gratuity_years_label">पूर्ण सेवा वर्षे</string>
@@ -296,4 +268,53 @@
     <string name="stub_chat">AI सहाय्यक — पुढच्या टप्प्यात</string>
     <string name="stub_websites">उपयुक्त संकेतस्थळे — पुढच्या टप्प्यात</string>
     <string name="stub_bookmarks">साठवलेले — पुढच्या टप्प्यात</string>
+    <!-- मकोनि-१८ प्रवास भत्ता देयक — अतिरिक्त रकाने (अधिकृत प्रपत्रानुसार) -->
+    <string name="tta_sec_treasury">कोषागार व अधिकारी तपशील</string>
+    <string name="tta_sec_heads">लेखाशिर्ष</string>
+    <string name="tta_sec_claim">मागणीच्या इतर बाबी</string>
+    <string name="tta_sec_deduct">वजाती</string>
+    <string name="tta_sec_payee">आदाता तपशील</string>
+    <string name="tta_f_treasury_code">कोषागार संकेतांक (Treasury Code)</string>
+    <string name="tta_f_treasury_name">कोषागाराचे नाव (Treasury Name)</string>
+    <string name="tta_f_ddo_desig">आ. सं. अधिकारी पदनाम</string>
+    <string name="tta_f_ddo_tan">आ. सं. अधिकारी TAN क्र.</string>
+    <string name="tta_f_ctrl_code">नियंत्रक अधिकारी संकेतांक</string>
+    <string name="tta_f_ctrl_desig">नियंत्रक अधिकारी पदनाम</string>
+    <string name="tta_f_budget_no">अर्थसंकल्प प्राधिकार पत्र क्र.</string>
+    <string name="tta_f_budget_till">प्राधिकार पत्र वैधता दिनांक</string>
+    <string name="tta_f_demand_no">मागणी क्र. (Demand No)</string>
+    <string name="tta_f_major_head">मुख्यशिर्ष (Major Head)</string>
+    <string name="tta_f_minor_head">गौणशिर्ष (Minor Head)</string>
+    <string name="tta_f_sub_head">उपशिर्ष (Sub Head)</string>
+    <string name="tta_f_detail_head">तपशीलवारशिर्ष (Detail Head)</string>
+    <string name="tta_f_scheme_code">योजना संकेतांक (Scheme Code)</string>
+    <string name="tta_f_month">देयकाचा महिना</string>
+    <string name="tta_f_road">किलोमीटर सडक भत्ता</string>
+    <string name="tta_f_da_ord">दैनिक भत्ता — साधारण दर</string>
+    <string name="tta_f_da_hotel">दैनिक भत्ता — हॉटेल वास्तव्य</string>
+    <string name="tta_f_da_diff">विशेष व सर्वसाधारण दरातील फरक</string>
+    <string name="tta_f_fixed_ta">स्थायी प्रवास भत्ता</string>
+    <string name="tta_f_conveyance">वाहन भत्ता</string>
+    <string name="tta_f_pan">पॅन / टॅन क्र.</string>
+    <string name="tta_f_bank">बँक</string>
+    <string name="tta_f_branch">शाखा</string>
+    <string name="tta_f_account">खाते क्र.</string>
+    <string name="tta_f_messenger">संदेशवाहकाचे नाव</string>
+    <string name="tta_f_place">ठिकाण</string>
+    <string name="payfix_diff_col_net">निव्वळ फरक</string>
+    <string name="auth_or">किंवा</string>
+    <string name="auth_google_button">Google ने साइन इन करा</string>
+    <string name="auth_phone_button">मोबाइल क्रमांकाने साइन इन करा</string>
+    <string name="auth_phone_title">मोबाइल क्रमांकाने लॉगिन</string>
+    <string name="auth_phone_body">आपला १० अंकी मोबाइल क्रमांक टाका. SMS ने OTP पाठवला जाईल.</string>
+    <string name="auth_phone_label">मोबाइल क्रमांक</string>
+    <string name="auth_phone_send">OTP पाठवा</string>
+    <string name="auth_phone_invalid">कृपया वैध १० अंकी मोबाइल क्रमांक टाका.</string>
+    <string name="auth_phone_no_activity">फोन लॉगिन सुरू करता आले नाही. कृपया अ‍ॅप पुन्हा उघडा.</string>
+    <string name="auth_phone_code_title">OTP टाका</string>
+    <string name="auth_phone_code_body">%1$s वर OTP पाठवला आहे.</string>
+    <string name="auth_phone_code_label">६ अंकी OTP</string>
+    <string name="auth_phone_code_invalid">कृपया संपूर्ण ६ अंकी OTP टाका.</string>
+    <string name="auth_phone_verify">पडताळा</string>
+    <string name="chat_ai_disclaimer">⚠ हे AI-निर्मित उत्तर आहे. रक्कम / टक्केवारी / तारीख संबंधित मूळ शासन निर्णयाशी पडताळल्याशिवाय वापरू नका.</string>
 </resources>

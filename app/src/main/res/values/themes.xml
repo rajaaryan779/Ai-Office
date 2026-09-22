@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.OfficerDiary" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:statusBarColor">#FF8F1F</item>
+        <!-- ब्रँड हिरवा. हा पट्टा प्रत्येक पडद्यावर दिसतो; पूर्वीचा केशरी
+             नव्या निळ्या-पांढऱ्या रंगसंगतीशी विसंगत होता. -->
+        <item name="android:statusBarColor">#1B7A3D</item>
+        <!-- navigationBarColor ठरवलेला नव्हता; दिवस व रात्र दोन्हीसाठी स्पष्ट हवा. -->
+        <item name="android:navigationBarColor">#FFFFFF</item>
         <item name="android:windowBackground">@android:color/white</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
@@ -10,7 +14,8 @@
     <style name="Theme.OfficerDiary.Splash" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@drawable/splash_background</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:statusBarColor">#FF8C00</item>
-        <item name="android:navigationBarColor">#FF8C00</item>
+        <!-- सुरुवातीच्या पडद्याशी जुळणारा ब्रँड हिरवा. -->
+        <item name="android:statusBarColor">#1B7A3D</item>
+        <item name="android:navigationBarColor">#1B7A3D</item>
     </style>
 </resources>

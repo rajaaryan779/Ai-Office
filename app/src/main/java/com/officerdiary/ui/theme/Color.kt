@@ -2,21 +2,81 @@ package com.officerdiary.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val SaffronPrimary = Color(0xFFFF8F1F)
-val SaffronOnPrimary = Color(0xFFFFFFFF)
-val DeepBlue = Color(0xFF0B3D91)
-val DeepBlueLight = Color(0xFF2E5BB8)
-val GovGreen = Color(0xFF1B5E20)
-val SurfaceLight = Color(0xFFFFFBF5)
-val SurfaceDark = Color(0xFF12161C)
+/*
+ * Ai Office — हिरवी व पिवळी रंगसंगती (पांढऱ्या पार्श्वभूमीवर).
+ *
+ * भूमिका वाटून घेतल्या आहेत:
+ *   हिरवा  = मुख्य (primary) — यावर पांढरा मजकूर चालतो.
+ *   पिवळा  = भर देणारा (tertiary/accent) — यावर *गडद* मजकूरच चालतो.
+ *
+ * पिवळा मुख्य रंग का नाही: पिवळ्यावर पांढरा मजकूर फक्त १.४१:१ फरक देतो
+ * (WCAG AA ला ४.५:१ लागतात). प्रत्येक गणकाचा मुख्य आकडा मुख्य रंगावर पांढऱ्या
+ * अक्षरात दाखवला जातो — म्हणजे नेमका तो आकडाच वाचता आला नसता. हीच चूक मूळ
+ * केशरी रंगात (२.२८:१) होती. पिवळ्यावर गडद मजकूर मात्र १२.४८:१ देतो, म्हणून
+ * पिवळा भर देण्यासाठी वापरला आहे.
+ */
+
+/** मुख्य ब्रँड हिरवा. पांढऱ्यासोबत ५.३९:१. */
+val GreenPrimary = Color(0xFF1B7A3D)
+
+/** गडद हिरवा — दुय्यम भर. पांढऱ्यासोबत ८.०९:१. */
+val GreenDeep = Color(0xFF0F5C32)
+
+/** फिकट हिरवा — गडद थीममध्ये मुख्य रंग. */
+val GreenLight = Color(0xFF4EBE7A)
+
+/** मुख्य रंगावरील मजकूर. */
+val OnGreen = Color(0xFFFFFFFF)
+
+/**
+ * भर देणारा पिवळा.
+ *
+ * यावर **पांढरा मजकूर कधीही ठेवू नये** (१.६३:१). गडद मजकूर ठेवल्यास १०.८१:१.
+ */
+val AccentYellow = Color(0xFFFFC107)
+
+/** गडद थीममधील पिवळा — गडद पार्श्वभूमीवर अधिक उठून दिसतो. */
+val AccentYellowLight = Color(0xFFFFD54F)
+
+/** पिवळ्यावरील मजकूर — नेहमी गडद. */
+val OnYellow = Color(0xFF2B2200)
+
+/** फिकट छटा — जपून. */
+val IvoryAccent = Color(0xFFFFF4CC)
+
+/** पांढरी पार्श्वभूमी — हलकीशी हिरवट छटा. */
+val SurfaceLight = Color(0xFFFAFCF5)
+
+/** गडद थीमची पार्श्वभूमी. */
+val SurfaceDark = Color(0xFF0F1810)
+
+/*
+ * विषय व विभाग यादीतील गोल चिन्हांच्या मागील छटा.
+ *
+ * हिरव्या व पिवळ्या दोन्ही कुटुंबांतील छटा आलटून-पालटून, त्यामुळे शेजारच्या
+ * ओळी खरोखर वेगळ्या दिसतात. (निळ्या आवृत्तीत सर्व छटा एकाच पातळीच्या होत्या
+ * आणि त्यांतील फरक फक्त १.०२:१ होता — म्हणजे त्या ओळखूच येत नव्हत्या.)
+ *
+ * या स्थिर आहेत, म्हणून त्यावरील चिन्हाचा रंगही स्थिरच हवा — पहा [OnTileTint].
+ */
 val TileTints = listOf(
-    Color(0xFFFFE0B2),
-    Color(0xFFBBDEFB),
-    Color(0xFFC8E6C9),
-    Color(0xFFF8BBD0),
-    Color(0xFFD1C4E9),
-    Color(0xFFFFF9C4),
-    Color(0xFFB2DFDB),
-    Color(0xFFFFCCBC),
-    Color(0xFFD7CCC8),
+    Color(0xFFD6F0DE),
+    Color(0xFFFCF0C4),
+    Color(0xFFDCF2D9),
+    Color(0xFFF7EFD0),
+    Color(0xFFD9F1E2),
+    Color(0xFFFDF4D8),
+    Color(0xFFCFE9D6),
+    Color(0xFFF9F2CC),
+    Color(0xFFE3F5E0),
 )
+
+/**
+ * TileTints वरील चिन्हांचा रंग.
+ *
+ * TileTints स्थिर आहेत — थीमनुसार बदलत नाहीत. त्यावर थीमचा रंग वापरल्यास गडद
+ * थीममध्ये तो फिकट होतो व फिकट पार्श्वभूमीवर जवळपास अदृश्य होतो (निळ्या
+ * आवृत्तीत हा फरक फक्त १.३८:१ होता). हा गडद रंग हिरव्या व पिवळ्या दोन्ही
+ * छटांवर स्पष्ट दिसतो.
+ */
+val OnTileTint = Color(0xFF243B1C)

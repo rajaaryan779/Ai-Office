@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  minSdk 24 असल्याने API 24-27 वर cleartext डीफॉल्टने चालू असते. सर्व नेटवर्क
+  रहदारी HTTPS असणे बंधनकारक केले आहे. वापरकर्त्याने बसवलेली CA प्रमाणपत्रे
+  जाणीवपूर्वक वगळली आहेत, त्यामुळे proxy द्वारे रहदारी वाचता येत नाही.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

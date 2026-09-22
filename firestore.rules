@@ -1,0 +1,96 @@
+rules_version = '2';
+
+/*
+ * Ai प्रशासन — Firestore सुरक्षा नियम
+ *
+ * तैनात करण्यासाठी:  firebase deploy --only firestore:rules
+ *
+ * मुख्य तत्त्वे:
+ *  1. वापरकर्त्याची आर्थिक विवरणपत्रे फक्त त्याच वापरकर्त्याला दिसतात.
+ *  2. वर्गणीची (subscription) स्थिती क्लायंटकडून बदलता येत नाही — अन्यथा कोणीही
+ *     स्वतःला Premium करून घेऊ शकतो.
+ *  3. संदर्भ मजकूर (topics, grs) फक्त वाचनासाठी; भर Console वरूनच.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // ── GR ग्रंथालय — फक्त वाचन ─────────────────────────────────────────
+    match /topics/{topicId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    /*
+     * collectionGroup("grs") साठी हा wildcard अनिवार्य आहे.
+     * GrRepository.kt मध्ये GR दोन प्रकारे वाचले जातात:
+     *   अ) db.collectionGroup("grs")                       — गट-क्वेरी
+     *   ब) db.collection("topics").document(id).collection("grs")
+     * फक्त नेस्टेड मार्ग लिहिल्यास (अ) नाकारली जाते व GR यादी रिकामी दिसते.
+     */
+    match /{path=**}/grs/{grId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ── वापरकर्ता प्रोफाइल ───────────────────────────────────────────────
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      /*
+       * वर्गणीची फील्ड्स सर्व्हर-अधिकृत आहेत; क्लायंटला ती बदलता येत नाहीत.
+       * create व update वेगळे ठेवले आहेत — create च्या वेळी resource.data null
+       * असतो, त्यामुळे diff() चालत नाही; म्हणून create साठी keys() वापरले आहे.
+       */
+      allow create: if isOwner(uid)
+        && !request.resource.data.keys().hasAny([
+             'subscription_tier',
+             'subscription_active',
+             'subscription_expires_at',
+             'subscription_product_id',
+             'subscription_product_name',
+             'google_play_purchase_token',
+             'last_subscription_update'
+           ]);
+
+      allow update: if isOwner(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny([
+               'subscription_tier',
+               'subscription_active',
+               'subscription_expires_at',
+               'subscription_product_id',
+               'subscription_product_name',
+               'google_play_purchase_token',
+               'last_subscription_update'
+             ]);
+
+      allow delete: if isOwner(uid);   // खाते हटवण्यासाठी आवश्यक
+
+      // ── जतन केलेली विवरणपत्रे — फक्त मालकाला ─────────────────────────
+      match /forms/{formId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    /*
+     * ── मदत कक्ष — काढून टाकले ────────────────────────────────────────────
+     *
+     * हे वैशिष्ट्य ॲपमधून काढले आहे. जुन्या आवृत्त्या अजून चालू असू शकतात व
+     * त्यांना खाते हटवताना स्वतःच्या नोंदी पुसता आल्या पाहिजेत — म्हणून delete
+     * चालू ठेवले आहे. नवीन नोंद टाकता येत नाही आणि इतरांच्या नोंदी दिसत नाहीत,
+     * त्यामुळे संपर्क क्रमांक आता कोणालाही वाचता येत नाहीत.
+     */
+    match /help_requests/{requestId} {
+      allow read: if signedIn() && resource.data.requester_uid == request.auth.uid;
+      allow create, update: if false;
+      allow delete: if signedIn() && resource.data.requester_uid == request.auth.uid;
+    }
+
+
+    // ── इतर सर्व काही नाकारले ────────────────────────────────────────────
+    match /{document=**} { allow read, write: if false; }
+  }
+}

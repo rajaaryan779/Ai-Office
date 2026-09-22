@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>सेवानिवृत्ती वेतन प्रस्ताव - स्वयंचलित जनरेटर</title>
+<style>
+  :root{
+    --ink:#1c2b3a; --paper:#faf8f4; --line:#c9c2b3; --accent:#1b7a3d;
+    --accent2:#1b7a3d; --panel:#ffffff; --muted:#6b6458;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Noto Sans','Noto Sans Devanagari',Arial,sans-serif;
+    background:#eee9df; color:var(--ink);
+  }
+  h1,h2,h3{font-family:'Noto Serif','Noto Serif Devanagari',Georgia,serif; margin:0;}
+  .app-header{
+    background:linear-gradient(135deg,var(--accent) 0%, #5a2b21 100%);
+    color:#fff; padding:16px 18px;
+  }
+  .app-header h1{font-size:18px; letter-spacing:.3px;}
+  .app-header p{margin:6px 0 0; font-size:12px; opacity:.85;}
+  .layout{display:flex; flex-direction:column; gap:0;}
+  .panel-input{
+    width:100%; background:var(--panel); padding:16px 16px 60px;
+  }
+  .panel-output{
+    width:100%; background:#eee9df; padding:14px;
+  }
+  fieldset{
+    border:1px solid var(--line); border-radius:6px; margin:0 0 18px; padding:14px 16px 16px;
+  }
+  legend{
+    font-weight:700; color:var(--accent); padding:0 8px; font-size:13.5px;
+    letter-spacing:.3px; text-transform:uppercase;
+  }
+  label{display:block; font-size:12.5px; color:var(--muted); margin:8px 0 3px;}
+  input[type=text], input[type=date], input[type=number], select, textarea{
+    width:100%; padding:9px 9px; border:1px solid #cfc9bd; border-radius:4px;
+    font-size:14px; font-family:inherit; background:#fffdfa;
+  }
+  textarea{resize:vertical; min-height:44px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
+  .miniTable{width:100%; border-collapse:collapse; margin-top:6px;}
+  .miniTable th{font-size:11px; color:var(--muted); text-align:left; padding:3px 4px; font-weight:600;}
+  .miniTable td{padding:2px 3px;}
+  .miniTable input{padding:6px 6px; font-size:12.5px;}
+  .addRowBtn, .rmRowBtn{
+    background:#eef0eb; border:1px solid #c8cfc2; border-radius:4px; padding:6px 11px;
+    font-size:12px; cursor:pointer; color:var(--accent2);
+  }
+  .rmRowBtn{background:#f6e9e6; border-color:#e0c3bc; color:var(--accent);}
+  .genBtn{
+    width:100%; background:var(--accent2); color:#fff; border:none; padding:15px;
+    border-radius:6px; font-size:16px; font-weight:700; cursor:pointer; margin-top:6px;
+    letter-spacing:.3px;
+  }
+  .genBtn:hover{background:#254a40;}
+  .summaryCard{
+    background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px 18px;
+    margin-bottom:18px; box-shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  .summaryCard h3{color:var(--accent2); font-size:15px; margin-bottom:10px;}
+  .kv{display:grid; grid-template-columns:1fr auto; gap:4px 10px; font-size:13.5px; padding:3px 0; border-bottom:1px dashed #e3ddd0;}
+  .kv b{color:var(--accent);}
+  .note{font-size:11.5px; color:var(--muted); margin-top:10px; font-style:italic;}
+  .placeholder{
+    display:flex; align-items:center; justify-content:center; min-height:30vh; color:#9a9284;
+    font-size:14px; text-align:center; flex-direction:column; gap:10px;
+  }
+
+  /* ---- Printable sheets ---- */
+  .sheet{
+    background:#fff; width:100%; max-width:210mm; min-height:auto; margin:0 auto 22px; padding:14mm 12mm;
+    box-shadow:0 2px 10px rgba(0,0,0,.15); font-size:12.3px; line-height:1.55; color:#111;
+  }
+  .sheet h2.title{text-align:center; font-size:16px; text-decoration:underline; margin-bottom:4px;}
+  .sheet .sub{text-align:center; font-size:11px; font-style:italic; margin-bottom:10px;}
+  .sheet table{width:100%; border-collapse:collapse; margin:8px 0;}
+  .sheet table td, .sheet table th{border:1px solid #333; padding:5px 7px; font-size:11.7px;}
+  .sheet table th{background:#eee; font-weight:700;}
+  .lh{margin-top:auto;}
+  .sig-row{display:flex; justify-content:space-between; margin-top:34px;}
+  .sig-row div{text-align:center; font-size:11.7px;}
+  .letterhead{text-align:center; border-bottom:2px solid #7a3b2e; padding-bottom:8px; margin-bottom:14px;}
+  .letterhead .cname{font-size:17px; font-weight:800; color:#7a3b2e;}
+  .letterhead .cinfo{font-size:11px; color:#444;}
+  .refline{display:flex; justify-content:space-between; font-weight:700; margin-bottom:10px; font-size:12.5px;}
+  .fw{font-weight:700;}
+  .center{text-align:center;}
+  .right{text-align:right;}
+  .mt{margin-top:10px;}
+  .small{font-size:10.8px; color:#555;}
+  ol.enc{margin:6px 0; padding-left:20px;}
+  ol.enc li{margin:3px 0;}
+
+  .sheet + .sheet{ page-break-before: always; }
+
+  .downloadBar{display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+  .dlBtn{
+    background:var(--accent2); color:#fff; border:none; padding:11px 18px; border-radius:6px;
+    font-size:14px; font-weight:700; cursor:pointer;
+  }
+  .dlBtn.secondary{background:var(--accent);}
+
+  @media print{
+    .panel-input, .app-header, .printBtn, .downloadBar{display:none !important;}
+    .layout{display:block;}
+    .panel-output{padding:0; background:#fff;}
+    .sheet{box-shadow:none; margin:0; padding:14mm 15mm; page-break-after:always; width:auto; min-height:auto; max-width:none;}
+  }
+
+/* ── गडद रंगसंगती (dark mode) ─────────────────────────────────────────
+   फोन गडद थीमवर असताना ही पाने डोळ्यांना त्रास देणारी पांढरीशुभ्र दिसत होती.
+   येथे फक्त रंग बदलतात — मजकूर, रचना व नियम जसेच्या तसे राहतात. */
+@media (prefers-color-scheme: dark) {
+  html, body { background: #0f1810 !important; color: #e6f0e0 !important; }
+  table, th, td, .card, .box, section, article, .panel, .rule, .wrap, main, header, footer {
+    background-color: transparent !important;
+    border-color: #3a5c32 !important;
+  }
+  th { background: #17563a !important; color: #ffffff !important; }
+  tr:nth-child(even) td { background: #1a1f17 !important; }
+  a { color: #8fe8b4 !important; }
+  h1, h2, h3, h4, h5, h6 { color: #cfecdc !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>सेवानिवृत्ती वेतन प्रस्ताव — स्वयंचलित जनरेटर</h1>
+  <p>माहिती एकदा भरा — सेवा कालावधी, वेतन, निवृत्तीवेतन व उपदान (Gratuity) आपोआप गणना होऊन सर्व विहित फॉर्म्स भरले जातील.</p>
+</div>
+
+<div class="layout">
+  <div class="panel-input" id="inputPanel"></div>
+  <div class="panel-output" id="outputPanel">
+    <div class="placeholder">
+      <div style="font-size:34px;">📋</div>
+      <div>वरील माहिती भरून <b>"प्रस्ताव तयार करा"</b> बटण दाबा.<br>सर्व फॉर्म्स येथे आपोआप तयार होतील.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================ STATE ============================ */
+const state = {
+  college: { name:"", address:"", phone:"", email:"", refNo:"", refYear:"", letterDate:"", addressee:"मा. सहसंचालक, सो.\nउच्च शिक्षण, ……………… विभाग,\n……………………………………",
+    agAddressee:"मा. महालेखापाल (लेखा व अनुज्ञेयता)-१,\nमहाराष्ट्र, मुंबई.\n१०१, महर्षी कर्वे मार्ग, मुंबई - ४०० ०२०." },
+  emp: {
+    name:"", fatherHusband:"", religion:"हिंदू", designation:"", institution:"", taluka:"", district:"",
+    permAddr:"", addrAfterRet:"", dob:"", doa:"", dor:"", classOfPension:"Superannuation",
+    bankName:"", branchName:"", branchNo:"", accountNo:"", mobileNo:"",
+    height:"", idMarks:"", place:"", witness1:"", witness2:"",
+    lastPay:"", daPct:"", treasury:"",
+    gpfAccountNo:"", gpfBalance:"", gpfNominee:"", gpfLastMonth:"",
+    gisGroup:"क", gisSubscription:"", gisNominee:"", gisFrom:"",
+    commutationFraction:40, commutationFactor:""
+  },
+  // निवृत्तिवेतनाचे सूत्र: '7cpc' = ५०% (सात वा वेतन आयोग), 'prorata' = जुने n/66 प्रमाणशीर.
+  pensionRule: "7cpc",
+  // निवृत्तीच्या दिनांकास शिल्लक राहणारी शासकीय येणी — नमुना क्र. ७ मध्ये नमूद करावी लागतात.
+  dues: { hba:"निरंक", overpay:"निरंक", incomeTax:"निरंक", licenceFee:"निरंक", retention:"निरंक", other:"निरंक" },
+  enquiry: { pending:"नाही", provisional:"" },
+  breakInService: false,
+  breaks: [ {inst:"", reason:"", from:"", to:""} ],
+  family: [
+    {name:"", dob:"", relation:"Wife/Husband", married:"Married", share:100},
+    {name:"", dob:"", relation:"Daughter", married:"Unmarried", share:0},
+    {name:"", dob:"", relation:"Daughter", married:"Unmarried", share:0}
+  ],
+  pay: Array.from({length:10}, () => ({month:"", year:"", pay:"", gp:""})),
+  photo: null
+};
+
+/* ============================ HELPERS ============================ */
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; }
+function fmtDate(d){ if(!d) return "……/……/………"; const [y,m,dd]=d.split("-"); return `${dd}/${m}/${y}`; }
+function fmtINR(n){ if(isNaN(n)) return "…………"; n=Math.round(n); return "₹ " + n.toLocaleString("en-IN"); }
+function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+function ymdFromDays(startDate, days){
+  const end = new Date(startDate.getTime()); end.setDate(end.getDate()+days);
+  let y = end.getFullYear()-startDate.getFullYear();
+  let m = end.getMonth()-startDate.getMonth();
+  let d = end.getDate()-startDate.getDate();
+  if(d<0){ m--; const pm=new Date(end.getFullYear(), end.getMonth(),0); d+=pm.getDate(); }
+  if(m<0){ y--; m+=12; }
+  return {y,m,d};
+}
+
+/* ---- अंशराशीकरण गुणक (शासकीय अधिकृत सारणी — वय पुढील वाढदिवसानुसार) ----
+   PensionCalculator.kt मधील सारणीशी तंतोतंत जुळणारी प्रत; दोन्ही साधनांनी एकच आकडा द्यावा. */
+const COMMUTATION_FACTORS = {
+  50:8.808, 51:8.768, 52:8.724, 53:8.678, 54:8.627,
+  55:8.572, 56:8.512, 57:8.446, 58:8.371, 59:8.287,
+  60:8.194, 61:8.093, 62:7.982, 63:7.862, 64:7.731,
+  65:7.591, 66:7.431, 67:7.262, 68:7.083, 69:6.897,
+  70:6.703
+};
+const DCRG_CEILING = 2000000;   // सेवोपदानाची कमाल मर्यादा ₹२० लाख
+const MIN_PENSION  = 9000;      // किमान निवृत्तिवेतन (सात वा वेतन आयोग)
+
+function factorForAge(a){
+  if(!a) return 0;
+  if(a<=50) return COMMUTATION_FACTORS[50];
+  if(a>=70) return COMMUTATION_FACTORS[70];
+  return COMMUTATION_FACTORS[a] || 8.194;
+}
+
+/** दिलेल्या दिनांकास पूर्ण झालेले वय. */
+function ageOn(dobStr, onStr){
+  if(!dobStr || !onStr) return null;
+  const d = new Date(dobStr), o = new Date(onStr);
+  let a = o.getFullYear()-d.getFullYear();
+  if(o.getMonth()<d.getMonth() || (o.getMonth()===d.getMonth() && o.getDate()<d.getDate())) a--;
+  return a;
+}
+function addYears(dateStr, n){
+  if(!dateStr) return "";
+  const d = new Date(dateStr); d.setFullYear(d.getFullYear()+n);
+  return d.toISOString().slice(0,10);
+}
+function nextDay(dateStr){
+  if(!dateStr) return "";
+  const d = new Date(dateStr); d.setDate(d.getDate()+1);
+  return d.toISOString().slice(0,10);
+}
+/** अंतिम वेतन — स्वतंत्रपणे भरले नसल्यास शेवटच्या भरलेल्या महिन्याचे वेतन. */
+function lastPayDrawn(){
+  const explicit = parseFloat(state.emp.lastPay)||0;
+  if(explicit>0) return explicit;
+  for(let i=state.pay.length-1;i>=0;i--){
+    const r = state.pay[i];
+    if(r.pay) return (parseFloat(r.pay)||0)+(parseFloat(r.gp)||0);
+  }
+  return 0;
+}
+function mrDate(iso){ return fmtDate(iso); }
+
+/* ============================ INPUT FORM RENDER ============================ */
+function field(labelTxt, path, type="text", extra=""){
+  return `<label>${labelTxt}</label><input type="${type}" data-path="${path}" value="${getPath(path)||''}" ${extra}>`;
+}
+function getPath(path){
+  return path.split(".").reduce((o,k)=> (o&&o[k]!==undefined)? o[k] : "", state);
+}
+function setPath(path, val){
+  const keys = path.split(".");
+  let o = state;
+  for(let i=0;i<keys.length-1;i++) o = o[keys[i]];
+  o[keys[keys.length-1]] = val;
+}
+
+function renderInputPanel(){
+  const p = document.getElementById("inputPanel");
+  p.innerHTML = `
+  <fieldset>
+    <legend>महाविद्यालय / लेटरहेड तपशील</legend>
+    ${field("महाविद्यालयाचे नाव","college.name")}
+    ${field("पत्ता","college.address")}
+    <div class="row2">${field("फोन","college.phone")}${field("ई-मेल","college.email")}</div>
+    <div class="row3">${field("जा.क्र.","college.refNo")}${field("शैक्षणिक वर्ष (उदा. 2025-26)","college.refYear")}${field("पत्राची तारीख","college.letterDate","date")}</div>
+    <label>पत्ता (प्रति - सहसंचालक कार्यालय)</label>
+    <textarea data-path="college.addressee">${state.college.addressee}</textarea>
+    <label>पत्ता (प्रति - महालेखापाल कार्यालय — नमुना क्र. ७ साठी)</label>
+    <textarea data-path="college.agAddressee">${state.college.agAddressee}</textarea>
+  </fieldset>
+
+  <fieldset>
+    <legend>कर्मचारी माहिती</legend>
+    ${field("पूर्ण नाव (Shri./Smt.)","emp.name")}
+    ${field("वडिलांचे/पतीचे नाव","emp.fatherHusband")}
+    <div class="row2">${field("धर्म","emp.religion")}
+      <div><label>निवृत्तीचा प्रकार</label>
+        <select data-path="emp.classOfPension">
+          <option ${state.emp.classOfPension==='Superannuation'?'selected':''}>Superannuation</option>
+          <option ${state.emp.classOfPension==='Voluntary'?'selected':''}>Voluntary Retirement</option>
+          <option ${state.emp.classOfPension==='Invalid'?'selected':''}>Invalid Pension</option>
+        </select>
+      </div>
+    </div>
+    ${field("पद (Designation)","emp.designation")}
+    ${field("महाविद्यालय / संस्थेचे नाव जेथे शेवटी कार्यरत","emp.institution")}
+    <div class="row2">${field("तालुका","emp.taluka")}${field("जिल्हा","emp.district")}</div>
+    <label>कायमचा पत्ता</label><textarea data-path="emp.permAddr">${state.emp.permAddr}</textarea>
+    <label>निवृत्तीनंतरचा पत्ता</label><textarea data-path="emp.addrAfterRet">${state.emp.addrAfterRet}</textarea>
+    <div class="row3">
+      <div><label>जन्मतारीख</label><input type="date" data-path="emp.dob" value="${state.emp.dob}"></div>
+      <div><label>नियुक्ती तारीख</label><input type="date" data-path="emp.doa" value="${state.emp.doa}"></div>
+      <div><label>निवृत्ती तारीख</label><input type="date" data-path="emp.dor" value="${state.emp.dor}"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>सेवेतील खंड (Break in Service)</legend>
+    <label><input type="checkbox" id="breakChk" ${state.breakInService?'checked':''}> सेवेत खंड आहे</label>
+    <div id="breaksWrap"></div>
+    <button type="button" class="addRowBtn" id="addBreak">+ खंड जोडा</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>शेवटच्या १० महिन्यांचे वेतन (सरासरी वेतन गणनेसाठी)</legend>
+    <table class="miniTable">
+      <tr><th>महिना / Month</th><th>वर्ष / Year</th><th>Pay</th><th>Grade Pay</th></tr>
+      <tbody id="payWrap"></tbody>
+    </table>
+  </fieldset>
+
+  <fieldset>
+    <legend>कुटुंब सदस्य तपशील (Family / Nominees)</legend>
+    <table class="miniTable">
+      <tr><th>नाव</th><th>जन्मतारीख</th><th>नाते</th><th>वैवाहिक स्थिती</th><th>Gratuity Share %</th><th></th></tr>
+      <tbody id="familyWrap"></tbody>
+    </table>
+    <button type="button" class="addRowBtn" id="addFamily">+ सदस्य जोडा</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>बँक व इतर तपशील</legend>
+    <div class="row2">${field("बँकेचे नाव","emp.bankName")}${field("शाखा","emp.branchName")}</div>
+    <div class="row2">${field("शाखा क्र.","emp.branchNo")}${field("खाते क्र.","emp.accountNo")}</div>
+    ${field("मोबाईल नं.","emp.mobileNo")}
+    <div class="row2">${field("उंची (cm)","emp.height")}${field("ओळख खूण","emp.idMarks")}</div>
+    <div class="row2">${field("साक्षीदार १","emp.witness1")}${field("साक्षीदार २","emp.witness2")}</div>
+    ${field("ठिकाण (Place)","emp.place")}
+  </fieldset>
+
+  <fieldset>
+    <legend>वेतन व निवृत्तिवेतनाचे सूत्र</legend>
+    <div class="row2">
+      ${field("अंतिम मूळ वेतन (Last Pay Drawn)","emp.lastPay","number")}
+      ${field("महागाई भत्ता (%) — उपदान गणनेसाठी","emp.daPct","number")}
+    </div>
+    <label>निवृत्तिवेतनाचे सूत्र</label>
+    <select data-path="pensionRule">
+      <option value="7cpc" ${state.pensionRule==='7cpc'?'selected':''}>७ वा वेतन आयोग — ग्राह्य वेतनाच्या ५०% (अर्हताकारी सेवा १० वर्षे किंवा अधिक)</option>
+      <option value="prorata" ${state.pensionRule==='prorata'?'selected':''}>जुने प्रमाणशीर सूत्र — सरासरी वेतन ÷ २ × n/६६</option>
+    </select>
+    ${field("कोषागार / उप-कोषागार कार्यालय","emp.treasury")}
+    <div class="note">अंतिम वेतन न भरल्यास शेवटच्या भरलेल्या महिन्याचे वेतन वापरले जाईल. निवृत्तिवेतन अंतिम वेतन व १० महिन्यांची सरासरी यापैकी <b>अधिक लाभदायक</b> रकमेवर काढले जाते.</div>
+  </fieldset>
+
+  <fieldset>
+    <legend>शासकीय येणी (नमुना क्र. ७ साठी)</legend>
+    <div class="row2">
+      ${field("घरबांधणी / वाहन अग्रिमाची शिल्लक","dues.hba")}
+      ${field("वेतन-भत्त्यांचे अधिक प्रदान","dues.overpay")}
+    </div>
+    <div class="row2">
+      ${field("उद्गम कर (Income Tax)","dues.incomeTax")}
+      ${field("शासकीय निवासस्थान भाडे थकबाकी","dues.licenceFee")}
+    </div>
+    <div class="row2">
+      ${field("निवासस्थान कायम ठेवल्याबद्दलचे भाडे","dues.retention")}
+      ${field("इतर निर्धारित येणी","dues.other")}
+    </div>
+    <label>विभागीय चौकशी प्रलंबित / प्रस्तावित आहे काय?</label>
+    <select data-path="enquiry.pending">
+      <option ${state.enquiry.pending==='नाही'?'selected':''}>नाही</option>
+      <option ${state.enquiry.pending==='होय'?'selected':''}>होय</option>
+    </select>
+    ${field("प्रलंबित असल्यास मंजूर तात्पुरते निवृत्तिवेतन","enquiry.provisional")}
+  </fieldset>
+
+  <fieldset>
+    <legend>भविष्य निर्वाह निधी (GPF) व गट विमा (GIS)</legend>
+    <div class="row2">
+      ${field("GPF खाते क्रमांक","emp.gpfAccountNo")}
+      ${field("GPF अंदाजित शिल्लक","emp.gpfBalance")}
+    </div>
+    <div class="row2">
+      ${field("GPF नामनिर्देशित व्यक्ती","emp.gpfNominee")}
+      ${field("शेवटची वर्गणी कापलेला महिना","emp.gpfLastMonth")}
+    </div>
+    <div class="row3">
+      <div><label>गट विमा — गट</label>
+        <select data-path="emp.gisGroup">
+          <option ${state.emp.gisGroup==='अ'?'selected':''}>अ</option>
+          <option ${state.emp.gisGroup==='ब'?'selected':''}>ब</option>
+          <option ${state.emp.gisGroup==='क'?'selected':''}>क</option>
+          <option ${state.emp.gisGroup==='ड'?'selected':''}>ड</option>
+        </select>
+      </div>
+      ${field("मासिक वर्गणी (₹)","emp.gisSubscription","number")}
+      ${field("योजनेत प्रवेश दिनांक","emp.gisFrom","date")}
+    </div>
+    ${field("गट विमा नामनिर्देशित व्यक्ती","emp.gisNominee")}
+  </fieldset>
+
+  <fieldset>
+    <legend>कम्युटेशन (Commutation of Pension)</legend>
+    ${field("कम्युट करावयाचे प्रमाण (%) — कमाल ४०","emp.commutationFraction","number")}
+    ${field("Commutation Factor (रिकामे ठेवल्यास सारणीतून आपोआप)","emp.commutationFactor","number")}
+    <div class="note">जन्मतारीख व निवृत्ती तारीख भरल्यास गुणक शासकीय अधिकृत सारणीतून (वय पुढील वाढदिवसानुसार) आपोआप घेतला जातो. वेगळा गुणक हवा असल्यासच येथे भरा.</div>
+  </fieldset>
+
+  <fieldset>
+    <legend>छायाचित्र (ऐच्छिक)</legend>
+    <input type="file" id="photoInput" accept="image/*">
+  </fieldset>
+
+  <button class="genBtn" id="genBtn">📄 प्रस्ताव तयार करा (Generate Pension Case)</button>
+  `;
+
+  bindInputs();
+  renderBreaks();
+  renderPay();
+  renderFamily();
+}
+
+function bindInputs(){
+  document.querySelectorAll("[data-path]").forEach(elm=>{
+    elm.addEventListener("input", e=>{
+      setPath(elm.dataset.path, elm.value);
+    });
+  });
+  document.getElementById("breakChk").addEventListener("change", e=>{ state.breakInService = e.target.checked; });
+  document.getElementById("addBreak").addEventListener("click", ()=>{ state.breaks.push({inst:"",reason:"",from:"",to:""}); renderBreaks(); });
+  document.getElementById("addFamily").addEventListener("click", ()=>{ state.family.push({name:"",dob:"",relation:"",married:"",share:0}); renderFamily(); });
+  document.getElementById("genBtn").addEventListener("click", generate);
+  document.getElementById("photoInput").addEventListener("change", e=>{
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => { state.photo = ev.target.result; };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderBreaks(){
+  const wrap = document.getElementById("breaksWrap"); wrap.innerHTML="";
+  state.breaks.forEach((b,i)=>{
+    const row = el("div","row2");
+    row.style.marginBottom="6px";
+    row.innerHTML = `
+      <div><label>संस्था</label><input type="text" value="${b.inst}" data-b="${i}" data-f="inst"></div>
+      <div><label>कारण</label><input type="text" value="${b.reason}" data-b="${i}" data-f="reason"></div>
+      <div><label>पासून</label><input type="date" value="${b.from}" data-b="${i}" data-f="from"></div>
+      <div><label>पर्यंत</label><input type="date" value="${b.to}" data-b="${i}" data-f="to"></div>
+    `;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("input", e=>{ state.breaks[inp.dataset.b][inp.dataset.f] = inp.value; });
+  });
+}
+
+const MONTHS_LIST = ["January","February","March","April","May","June",
+  "July","August","September","October","November","December"];
+const MONTHS_MR = ["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून",
+  "जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"];
+function MONTH_OPTS(sel){
+  let out = `<option value=""${sel? '':' selected'}>—</option>`;
+  MONTHS_LIST.forEach((m,i)=>{
+    out += `<option value="${m}"${sel===m?' selected':''}>${MONTHS_MR[i]} / ${m}</option>`;
+  });
+  return out;
+}
+
+function renderPay(){
+  const wrap = document.getElementById("payWrap"); wrap.innerHTML="";
+  state.pay.forEach((row,i)=>{
+    const tr = el("tr");
+    tr.innerHTML = `
+      <td><select data-p="${i}" data-f="month">${MONTH_OPTS(row.month)}</select></td>
+      <td><input type="number" placeholder="2025" min="1900" max="2100" value="${row.year}" data-p="${i}" data-f="year"></td>
+      <td><input type="number" value="${row.pay}" data-p="${i}" data-f="pay"></td>
+      <td><input type="number" value="${row.gp}" data-p="${i}" data-f="gp"></td>
+    `;
+    wrap.appendChild(tr);
+  });
+  // Bind BOTH the month <select> and the number <input> fields.
+  wrap.querySelectorAll("input, select").forEach(inp=>{
+    const ev = inp.tagName === "SELECT" ? "change" : "input";
+    inp.addEventListener(ev, ()=>{ state.pay[inp.dataset.p][inp.dataset.f] = inp.value; });
+  });
+}
+
+function renderFamily(){
+  const wrap = document.getElementById("familyWrap"); wrap.innerHTML="";
+  state.family.forEach((f,i)=>{
+    const tr = el("tr");
+    tr.innerHTML = `
+      <td><input type="text" value="${f.name}" data-fm="${i}" data-f="name" style="width:110px"></td>
+      <td><input type="date" value="${f.dob}" data-fm="${i}" data-f="dob" style="width:120px"></td>
+      <td><input type="text" value="${f.relation}" data-fm="${i}" data-f="relation" style="width:90px"></td>
+      <td><input type="text" value="${f.married}" data-fm="${i}" data-f="married" style="width:80px"></td>
+      <td><input type="number" value="${f.share}" data-fm="${i}" data-f="share" style="width:55px"></td>
+      <td><button type="button" class="rmRowBtn" data-rm="${i}">×</button></td>
+    `;
+    wrap.appendChild(tr);
+  });
+  wrap.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("input", e=>{ state.family[inp.dataset.fm][inp.dataset.f] = inp.value; });
+  });
+  wrap.querySelectorAll("[data-rm]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{ state.family.splice(btn.dataset.rm,1); renderFamily(); });
+  });
+}
+
+/* ============================ CALCULATIONS ============================ */
+function calculate(){
+  const doa = state.emp.doa ? new Date(state.emp.doa) : null;
+  const dor = state.emp.dor ? new Date(state.emp.dor) : null;
+  const result = {};
+  if(doa && dor && dor>doa){
+    let rawDays = daysBetween(doa,dor);
+    let breakDays = 0;
+    if(state.breakInService){
+      state.breaks.forEach(b=>{
+        if(b.from && b.to){
+          const bf=new Date(b.from), bt=new Date(b.to);
+          if(bt>bf) breakDays += daysBetween(bf,bt);
+        }
+      });
+    }
+    const netDays = Math.max(0, rawDays - breakDays);
+    result.totalService = ymdFromDays(doa, rawDays);
+    result.breakYMD = ymdFromDays(doa, breakDays);
+    result.netService = ymdFromDays(doa, netDays);
+
+    const netMonths = result.netService.y*12 + result.netService.m;
+    const cappedMonths = Math.min(netMonths, 33*12);
+    const n = Math.min(66, Math.floor(cappedMonths/6));
+    result.sixMonthPeriods = n;
+    result.maxQualService = "33 Years";
+  }
+
+  // ---- सरासरी वेतन (शेवटचे १० महिने) ----
+  let sum=0, count=0;
+  state.pay.forEach(r=>{
+    const pay = parseFloat(r.pay)||0, gp = parseFloat(r.gp)||0;
+    if(r.pay){ sum += pay+gp; count++; }
+  });
+  result.avgPay = count? (sum/count) : 0;
+  result.totalPay = sum;
+  result.monthsCounted = count;
+
+  // ---- ग्राह्य वेतनश्रेणी (Emoluments) ----
+  // सात व्या वेतन आयोगानुसार निवृत्तिवेतन हे अंतिम वेतन किंवा शेवटच्या १० महिन्यांची सरासरी —
+  // यापैकी जे कर्मचाऱ्याला अधिक लाभदायक असेल — त्यावर काढले जाते.
+  result.lastPay = lastPayDrawn();
+  result.emolument = Math.max(result.avgPay, result.lastPay);
+  result.moreBeneficial = (!result.avgPay || !result.lastPay) ? ''
+    : (Math.round(result.avgPay)===Math.round(result.lastPay) ? 'दोन्ही समान'
+      : (result.emolument===result.lastPay ? 'अंतिम वेतन (Last Pay Drawn) अधिक लाभदायक'
+        : 'शेवटच्या १० महिन्यांची सरासरी अधिक लाभदायक'));
+
+  // ---- महागाई भत्ता व उपदानासाठीची वेतनश्रेणी ----
+  result.daPct = parseFloat(state.emp.daPct)||0;
+  result.daAmount = Math.round(result.lastPay * result.daPct/100);
+  result.gratuityEmolument = result.lastPay + result.daAmount;
+
+  // ---- वय (पुढील वाढदिवसानुसार) व अंशराशीकरण गुणक ----
+  result.ageAtRetirement = ageOn(state.emp.dob, state.emp.dor);
+  result.ageNext = (result.ageAtRetirement!==null)? result.ageAtRetirement+1 : null;
+  const manualFactor = parseFloat(state.emp.commutationFactor)||0;
+  result.factorAuto = (result.ageNext!==null)? factorForAge(result.ageNext) : 0;
+  result.commutationFactorUsed = manualFactor || result.factorAuto;
+  result.factorSource = manualFactor ? 'हाताने भरलेला'
+    : (result.factorAuto ? 'शासकीय सारणीतून स्वयंचलित' : '');
+
+  result.pensionCommences = nextDay(state.emp.dor);
+  result.restoreDate = addYears(state.emp.dor, 15);
+
+  if(result.emolument){
+    // सात व्या वेतन आयोगाचे सूत्र — ग्राह्य वेतनाच्या ५०%, प्रमाणशीर कपात नाही
+    // (३३ वर्षांची सांगड दि. १-१-२००६ पासून रद्द). किमान १० वर्षे अर्हताकारी सेवा आवश्यक.
+    result.pension7 = Math.round(result.emolument*0.50/10)*10;
+    // जुने प्रमाणशीर सूत्र — तुलनेसाठी गणना पत्रकात दाखवले जाते.
+    result.pensionProRata = (result.sixMonthPeriods!==undefined)
+      ? Math.round((result.avgPay/2) * (result.sixMonthPeriods/66) / 10)*10 : 0;
+    result.qualYears = result.netService ? result.netService.y : 0;
+    result.eligible = result.qualYears >= 10;
+    result.rule = (state.pensionRule==='prorata') ? 'prorata' : '7cpc';
+    result.ruleLabel = (result.rule==='prorata')
+      ? 'जुने प्रमाणशीर सूत्र (सरासरी वेतन ÷ २ × n/६६)'
+      : 'सात वा वेतन आयोग — ग्राह्य वेतनाच्या ५०%';
+    result.pension = (result.rule==='prorata') ? result.pensionProRata : result.pension7;
+    result.belowMinimum = result.pension>0 && result.pension < MIN_PENSION;
+
+    // ---- सेवोपदान (D.C.R.G.) ----
+    // ¼ × (अंतिम वेतन + महागाई भत्ता) × सहा-मासिक कालावधी; कमाल १६.५ पट वेतनश्रेणी
+    // व ₹२०,००,००० ची शासकीय मर्यादा. महागाई भत्ता न भरल्यास सरासरी वेतन आधार म्हणून वापरले जाते.
+    const n = result.sixMonthPeriods||0;
+    const base = result.gratuityEmolument || result.avgPay;
+    result.gratuityBase = base;
+    result.dcrgRaw   = Math.round(base/4 * n /10)*10;
+    result.dcrgCap16 = Math.round(base*16.5/10)*10;
+    result.dcrg = Math.min(result.dcrgRaw, result.dcrgCap16, DCRG_CEILING);
+    result.dcrgCapped = result.dcrgRaw > result.dcrg;
+
+    // ---- कुटुंब निवृत्तिवेतन ----
+    // वाढीव ५०% — मृत्यूपासून ७ वर्षे किंवा वय ६७ पर्यंत (जे आधी); त्यानंतर सामान्य ३०%.
+    result.familyPensionEnhanced = Math.round(result.emolument*0.50/10)*10;
+    result.familyPensionNormal   = Math.round(result.emolument*0.30/10)*10;
+
+    // ---- अंशराशीकरण ----
+    const frac = Math.min(parseFloat(state.emp.commutationFraction)||0, 40);
+    result.commutedFraction = frac;
+    result.commutedPensionMonthly = Math.round(result.pension * (frac/100));
+    result.residuaryPension = result.pension - result.commutedPensionMonthly;
+    result.commutedValue = result.commutationFactorUsed
+      ? Math.round(result.commutedPensionMonthly * 12 * result.commutationFactorUsed) : null;
+  }
+  return result;
+}
+
+/* ============================ GENERATE & RENDER OUTPUT ============================ */
+function generate(){
+  const calc = calculate();
+  window.__calc = calc;
+  renderSummary(calc);
+  renderSheets(calc);
+  document.getElementById("outputPanel").scrollIntoView({behavior:"smooth"});
+}
+
+function renderSummary(c){
+  const out = document.getElementById("outputPanel");
+  out.innerHTML = "";
+
+  const bar = el("div","downloadBar");
+  const pdfBtn = el("button","dlBtn","📥 PDF / Save as PDF");
+  const printBtn = el("button","dlBtn secondary","🖨️ प्रिंट करा");
+  const wordLetterBtn = el("button","dlBtn secondary","📝 अग्रेषण पत्र (Word)");
+  const wordAllBtn = el("button","dlBtn secondary","📝 संपूर्ण प्रकरण (Word)");
+  bar.appendChild(pdfBtn);
+  bar.appendChild(printBtn);
+  bar.appendChild(wordLetterBtn);
+  bar.appendChild(wordAllBtn);
+  out.appendChild(bar);
+
+  function doPrint(){
+    if(window.Android && window.Android.printCase){ window.Android.printCase(); }
+    else { window.print(); }
+  }
+  printBtn.addEventListener("click", doPrint);
+  pdfBtn.addEventListener("click", doPrint);
+
+  /* ---- Word निर्यात ----
+     प्रत्येक कार्यालय अग्रेषण पत्र स्वतःच्या शब्दांत लिहिते, म्हणून ते संपादनयोग्य हवे.
+     अ‍ॅपमध्ये मजकूर Android सेतूकडे तुकड्यांत पाठवला जातो (संपूर्ण प्रकरण काही MB चे होते);
+     ब्राउझरमध्ये उघडल्यास साधा blob download वापरला जातो. */
+  function docName(prefix){
+    const nm = (state.emp.name||"").trim().replace(/\s+/g,"_");
+    return nm ? prefix+"_"+nm : prefix;
+  }
+  function saveWord(fileName, title, html){
+    if(window.Android && window.Android.docBegin){
+      window.Android.docBegin();
+      const SZ = 250000;
+      for(let i=0; i<html.length; i+=SZ) window.Android.docChunk(html.substr(i, SZ));
+      window.Android.docSave(fileName, title);
+      return;
+    }
+    const blob = new Blob(["﻿", html], {type:"application/msword"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName + ".doc";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+  }
+  wordLetterBtn.addEventListener("click", ()=>{
+    const sheet = document.getElementById("sheetAgLetter");
+    if(!sheet){ alert("प्रथम प्रस्ताव तयार करा."); return; }
+    saveWord(docName("Agreshan_Patra"), "अग्रेषण पत्र — नमुना क्र. ७", sheet.innerHTML);
+  });
+  wordAllBtn.addEventListener("click", ()=>{
+    const sheets = Array.prototype.slice.call(document.querySelectorAll("#outputPanel .sheet"));
+    if(!sheets.length){ alert("प्रथम प्रस्ताव तयार करा."); return; }
+    const body = sheets.map(x=>x.outerHTML).join('<br style="page-break-before:always">');
+    saveWord(docName("Pension_Case"), "निवृत्तिवेतन प्रकरण", body);
+  });
+
+  const card = el("div","summaryCard");
+  card.innerHTML = `
+    <h3>स्वयं-गणित सारांश (Auto-calculated Summary)</h3>
+    <div class="kv"><span>एकूण सेवा (Total Service)</span><b>${c.totalService? `${c.totalService.y} वर्षे ${c.totalService.m} महिने ${c.totalService.d} दिवस`:'—'}</b></div>
+    <div class="kv"><span>निव्वळ अर्हताकारी सेवा (Net Qualifying Service)</span><b>${c.netService? `${c.netService.y} वर्षे ${c.netService.m} महिने ${c.netService.d} दिवस`:'—'}</b></div>
+    <div class="kv"><span>सहा-मासिक कालावधी संख्या (n, कमाल ६६)</span><b>${c.sixMonthPeriods ?? '—'}</b></div>
+    <div class="kv"><span>सरासरी वेतन (शेवटचे १० महिने)</span><b>${fmtINR(c.avgPay)}</b></div>
+    <div class="kv"><span>अंतिम वेतन (Last Pay Drawn)</span><b>${fmtINR(c.lastPay)}</b></div>
+    <div class="kv"><span>ग्राह्य वेतनश्रेणी (अधिक लाभदायक)</span><b>${fmtINR(c.emolument)}${c.moreBeneficial? ' — '+c.moreBeneficial : ''}</b></div>
+    <div class="kv"><span>वापरलेले सूत्र</span><b>${c.ruleLabel||'—'}</b></div>
+    <div class="kv"><span>प्रस्तावित निवृत्तीवेतन (Pension)</span><b>${fmtINR(c.pension)} / महिना</b></div>
+    <div class="kv"><span>प्रस्तावित उपदान (D.C.R.G.)</span><b>${fmtINR(c.dcrg)}</b></div>
+    <div class="kv"><span>कुटुंब निवृत्तीवेतन (वाढीव, ६५ वर्षांपूर्वी)</span><b>${fmtINR(c.familyPensionEnhanced)}</b></div>
+    <div class="kv"><span>कुटुंब निवृत्तीवेतन (सर्वसाधारण, ६५ नंतर)</span><b>${fmtINR(c.familyPensionNormal)}</b></div>
+    <div class="kv"><span>कम्युटेड मासिक पेन्शन</span><b>${fmtINR(c.commutedPensionMonthly)}</b></div>
+    <div class="kv"><span>उर्वरित (Residuary) पेन्शन</span><b>${fmtINR(c.residuaryPension)}</b></div>
+    <div class="kv"><span>वय (पुढील वाढदिवसानुसार) / गुणक</span><b>${c.ageNext??'—'} / ${c.commutationFactorUsed? c.commutationFactorUsed.toFixed(3)+' ('+c.factorSource+')' : '—'}</b></div>
+    <div class="kv"><span>Commuted Value (Lumpsum)</span><b>${c.commutedValue? fmtINR(c.commutedValue): '—'}</b></div>
+    <div class="kv"><span>अंशराशीकृत भाग पूर्ववत होण्याचा दिनांक</span><b>${c.restoreDate? fmtDate(c.restoreDate):'—'}</b></div>
+    ${(c.eligible===false)? '<div class="note" style="color:#a33;font-style:normal;"><b>इशारा:</b> अर्हताकारी सेवा '+(c.qualYears||0)+' वर्षे — निवृत्तिवेतनासाठी किमान १० वर्षे आवश्यक. सेवोपदान व रजा रोखीकरण मात्र देय राहील.</div>':''}
+    ${c.belowMinimum? '<div class="note" style="color:#a33;font-style:normal;"><b>इशारा:</b> गणित निवृत्तिवेतन किमान निवृत्तिवेतनापेक्षा (₹ 9,000) कमी येत आहे — किमान दर लागू होतो का ते तपासावे.</div>':''}
+    ${c.dcrgCapped? '<div class="note"><b>टीप:</b> सेवोपदानाची गणित रक्कम '+fmtINR(c.dcrgRaw)+' होती; कमाल मर्यादा लागू करून '+fmtINR(c.dcrg)+' दाखवली आहे.</div>':''}
+    ${(c.daPct===0)? '<div class="note">महागाई भत्ता (%) भरलेला नाही — सेवोपदान सरासरी वेतनावर काढले आहे. अचूक रकमेसाठी महागाई भत्त्याची टक्केवारी भरा.</div>':''}
+    <div class="note">टीप: निवृत्तिवेतन वरील निवडलेल्या सूत्रानुसार व सेवोपदान ¼ × (अंतिम वेतन + महागाई भत्ता) × n (कमाल १६.५ पट व ₹२० लाख) या सूत्रानुसार स्वयं-गणित आहे. संपूर्ण मांडणी "निवृत्तिवेतन गणना पत्रक" या पत्रकावर दाखवली आहे. अंतिम रक्कम लेखाधिकारी / महालेखापाल कार्यालयाकडून पडताळून घ्यावी.</div>
+  `;
+  out.appendChild(card);
+}
+
+function famRows(){
+  return state.family.map(f=>`<tr><td>${f.name||'…'}</td><td>${fmtDate(f.dob)}</td><td>${f.relation||'…'}</td><td>${f.married||'…'}</td></tr>`).join("");
+}
+function famRowsShare(){
+  return state.family.filter(f=>f.name).map(f=>`<tr><td>${f.name}</td><td>${f.relation}</td><td>${f.dob? ageFromDob(f.dob):''}</td><td>${f.share||0}%</td></tr>`).join("");
+}
+function ageFromDob(dob){ if(!dob) return ''; const d=new Date(dob), n=new Date(); let a=n.getFullYear()-d.getFullYear(); if(n.getMonth()<d.getMonth()||(n.getMonth()==d.getMonth()&&n.getDate()<d.getDate())) a--; return a; }
+
+function payRowsHtml(){
+  return state.pay.map((r,i)=>{
+    const pay=parseFloat(r.pay)||0, gp=parseFloat(r.gp)||0;
+    return `<tr><td>${i+1}</td><td>${r.month||'…'}</td><td>${r.year||'…'}</td><td>${r.pay||'…'}</td><td>${r.gp||'0'}</td><td>${(pay+gp)||'…'}</td></tr>`;
+  }).join("");
+}
+
+function breakRowsHtml(){
+  if(!state.breakInService) return `<tr><td colspan="6" class="center fw">NO BREAK IN SERVICE</td></tr>`;
+  return state.breaks.map(b=>{
+    const days = (b.from&&b.to)? ymdFromDays(new Date(b.from), daysBetween(new Date(b.from),new Date(b.to))):{y:0,m:0,d:0};
+    return `<tr><td>${b.inst||'…'}</td><td>${b.reason||'…'}</td><td>${fmtDate(b.from)}</td><td>${fmtDate(b.to)}</td><td>${days.y}-${days.m}-${days.d}</td><td>…</td></tr>`;
+  }).join("");
+}
+
+function sheetWrap(innerHtml){ const d=el("div","sheet"); d.innerHTML = innerHtml; return d; }
+
+/** दोन्ही अग्रेषण पत्रांवर वापरले जाणारे महाविद्यालयाचे शीर्षक. */
+function letterheadHtml(){
+  const col = state.college;
+  return `
+    <div class="letterhead">
+      <div class="cname">${col.name || '[ महाविद्यालयाचे नाव ]'}</div>
+      <div class="cinfo">${col.address||''} &nbsp; | &nbsp; फोन: ${col.phone||'-'} &nbsp; | &nbsp; ई-मेल: ${col.email||'-'}</div>
+    </div>
+    <div class="refline"><span>जा.क्र. : ${col.refNo||'……'}/${col.refYear||'२०__-__'}</span><span>दिनांक : ${fmtDate(col.letterDate)}</span></div>`;
+}
+
+/** आकडे देवनागरीत दाखवण्यासाठी. */
+const DEV_DIGITS = "०१२३४५६७८९";
+function mrNum(n){ return String(n).replace(/[0-9]/g, d=>DEV_DIGITS[+d]); }
+
+/** निवृत्तिवेतन प्रकरणासोबत जोडावयाच्या कागदपत्रांची विहित यादी (अनुक्रमणिकेसाठी). */
+const ENCLOSURES = [
+  ["अग्रेषण पत्र — नमुना क्र. ७", "३"],
+  ["निवृत्तिवेतन प्रकरण सारांश (Pension Case)", "३"],
+  ["नमुना क्र. ५ — निवृत्त होणाऱ्या कर्मचाऱ्याकडून घ्यावयाची माहिती", "३"],
+  ["नमुना क्र. ६ — निवृत्तिवेतन व सेवोपदान निर्धारण (भाग १)", "३"],
+  ["सरासरी वेतन गणना पत्रक (शेवटचे १० महिने)", "३"],
+  ["निवृत्तिवेतन गणना पत्रक (सात वा वेतन आयोग)", "३"],
+  ["नमुना क्र. १ — सेवोपदानासाठी नामनिर्देशन", "३"],
+  ["नमुना क्र. ३ — कुटुंबाचा तपशील", "३"],
+  ["नमुना क्र. ४ — कुटुंब निवृत्तिवेतनासाठी नामनिर्देशन", "३"],
+  ["नमुना क्र. १४ — कुटुंब निवृत्तिवेतन अर्ज (कोरा)", "२"],
+  ["फॉर्म 'ब' — निवृत्तिवेतन अंशराशीकरण अर्ज", "३"],
+  ["सेवेतील खंडाचे विवरणपत्र (व खंड माफीचे आदेश, असल्यास)", "३"],
+  ["अंतिम वेतन प्रमाणपत्र (Last Pay Certificate)", "३"],
+  ["सेवा इतिहास (History of Service)", "३"],
+  ["पूर्णवेळ सेवा व ना-देय प्रमाणपत्र", "३"],
+  ["स्वाक्षरी नमुना, ओळख चिन्हे व अंगुलिमुद्रा पत्रक", "२"],
+  ["संयुक्त छायाचित्र (पती/पत्नीसह)", "३"],
+  ["भविष्य निर्वाह निधी (GPF) अंतिम प्रदान अर्ज", "२"],
+  ["गट विमा योजना (GIS) प्रदान पत्रक", "२"],
+  ["रजा लेखा व रजा रोखीकरण प्रस्ताव", "२"],
+  ["आधार / पॅन / बँक पासबुक छायाप्रत", "२"],
+  ["मूळ सेवा पुस्तक (भाग १ ते ४) — वेतन निश्चितीपत्रके व विकल्पासह", "१ (मूळ)"],
+];
+
+function renderSheets(c){
+  const out = document.getElementById("outputPanel");
+  const e = state.emp, col = state.college;
+
+  /* ---- SHEET 1: Marathi forwarding letter ---- */
+  out.appendChild(sheetWrap(`
+    <div class="letterhead">
+      <div class="cname">${col.name || '[ महाविद्यालयाचे नाव ]'}</div>
+      <div class="cinfo">${col.address||''} &nbsp; | &nbsp; फोन: ${col.phone||'-'} &nbsp; | &nbsp; ई-मेल: ${col.email||'-'}</div>
+    </div>
+    <div class="refline"><span>जा.क्र. : ${col.refNo||'……'}/${col.refYear||'२०__-__'}</span><span>दिनांक : ${fmtDate(col.letterDate)}</span></div>
+    <p>प्रति,<br>${(col.addressee||'').replace(/\n/g,'<br>')}</p>
+    <p class="fw">विषय – सेवानिवृत्ती वेतन प्रकरण पाठविणेबाबत.<br>श्री./श्रीमती. ${e.name||'……………'}, ${e.designation||'……………'}</p>
+    <p>महोदय,</p>
+    <p>या महाविद्यालयातील सेवक श्री./श्रीमती. <b>${e.name||'……………'}</b>, <b>${e.designation||'……………'}</b>, यांचे दिनांक <b>${fmtDate(e.dor)}</b> रोजी सेवानिवृत्त होत आहेत.</p>
+    <p>त्यांच्या सेवानिवृत्ती वेतन प्रकरणासाठी लागणारे खालील कागदपत्रे सोबत जोडून आपणाकडे पाठवित आहोत.</p>
+    <ol class="enc">
+      <li>मूळ सेवा पुस्तक – वेतन निश्चितीपत्रके व विकल्प फॉर्म.</li>
+      <li>सेवानिवृत्तीसाठी लागणारे विविध प्रमाणपत्रे (३ प्रतीत).</li>
+      <li>सेवा इतिहास (History of Service).</li>
+      <li>मा. लेखाधिकारी, उच्च शिक्षण अनुदान, यांचे अंतिम वेतन प्रमाणपत्र.</li>
+      <li>फॉर्म क्र. १ ते ७ (विहित नमुन्यातील), स्वाक्षरी नमुना व अंगुलिमुद्रा पत्र.</li>
+    </ol>
+    <p>तरी योग्य ती कार्यवाही व्हावी ही विनंती.<br>म. कळावे.</p>
+    <div class="sig-row"><div></div><div>आपला विश्वासू,<br><br><br>( …………………………… )<br><b>प्राचार्य</b></div></div>
+    <p class="small mt">सोबत : वरील प्रमाणे व मूळ सेवा पुस्तक.</p>
+  `));
+
+  /* ---- SHEET 1B: अग्रेषण पत्र — महालेखापाल (नमुना क्र. ७) ----
+     सहसंचालकांचे पत्र वरील पत्रकावर आहे; प्रकरण प्रत्यक्ष प्राधिकृत करणारे कार्यालय मात्र
+     महालेखापाल असते आणि त्यांना शासकीय येणींचा तपशील विहित नमुन्यात द्यावा लागतो. ---- */
+  const agSheet = sheetWrap(`
+    ${letterheadHtml()}
+    <div class="center"><b>नमुना क्र. ७ &nbsp;/&nbsp; FORM No. 7</b></div>
+    <p class="sub">{ म.ना.से. (निवृत्तिवेतन) नियम, १९८२ — नियम १२३ (१) पहा }</p>
+    <p>प्रति,<br>${(col.agAddressee||'').replace(/\n/g,'<br>')}</p>
+    <p class="fw">विषय : श्री./श्रीमती ${e.name||'……………'}, ${e.designation||'……………'} यांचे निवृत्तिवेतन प्रकरण अग्रेषित करणेबाबत.</p>
+    <p>महोदय,</p>
+    <p>या महाविद्यालयातील श्री./श्रीमती <b>${e.name||'……………'}</b>, <b>${e.designation||'……………'}</b>, हे/ह्या दिनांक <b>${fmtDate(e.dor)}</b> रोजी <b>${e.classOfPension}</b> या प्रकारे सेवानिवृत्त होत आहेत. त्यांचे निवृत्तिवेतन प्रकरण विहित नमुन्यातील कागदपत्रांसह सोबत अग्रेषित करण्यात येत आहे.</p>
+    <p>निवृत्तीच्या दिनांकास शिल्लक राहणारी व सेवोपदानातून (D.C.R.G.) वसूल करावयाची शासकीय येणी खालीलप्रमाणे आहेत :–</p>
+    <table>
+      <tr><th style="width:9%">अ.क्र.</th><th>तपशील</th><th style="width:26%">रक्कम (₹)</th></tr>
+      <tr><td class="center">१</td><td>घरबांधणी / वाहन अग्रिमाची शिल्लक</td><td class="right">${state.dues.hba||'निरंक'}</td></tr>
+      <tr><td class="center">२</td><td>रजा-वेतनासह वेतन व भत्त्यांचे अधिक प्रदान</td><td class="right">${state.dues.overpay||'निरंक'}</td></tr>
+      <tr><td class="center">३</td><td>आयकर अधिनियम, १९६१ अन्वये उद्गम कर</td><td class="right">${state.dues.incomeTax||'निरंक'}</td></tr>
+      <tr><td class="center">४</td><td>शासकीय निवासस्थानाच्या वापराबद्दल थकीत भाडे</td><td class="right">${state.dues.licenceFee||'निरंक'}</td></tr>
+      <tr><td class="center">५</td><td>निवासस्थान कायम ठेवल्याबद्दलचे भाडे</td><td class="right">${state.dues.retention||'निरंक'}</td></tr>
+      <tr><td class="center">६</td><td>इतर निर्धारित येणी व त्यांचे स्वरूप</td><td class="right">${state.dues.other||'निरंक'}</td></tr>
+    </table>
+    <p>अ) निवृत्तिवेतनधारकाविरुद्ध कोणतीही विभागीय चौकशी प्रलंबित अथवा प्रस्तावित नाही : <b>${state.enquiry.pending==='नाही'?'बरोबर':'चौकशी प्रलंबित आहे'}</b><br>
+       ब) विभागीय चौकशी प्रलंबित असल्यास मंजूर तात्पुरते निवृत्तिवेतन : <b>${state.enquiry.provisional||'निरंक'}</b></p>
+    <p>१) सोबत जोडलेल्या अनुक्रमणिकेतील कागदपत्रांकडे आपले लक्ष वेधण्यात येत आहे.<br>
+       २) या पत्राची पोहोच द्यावी ही विनंती.<br>
+       ३) सेवोपदानाची रक्कम आपल्या प्राधिकारपत्रानंतर ${e.treasury||'संबंधित उप-कोषागार'} कार्यालयामार्फत आहरित व प्रदान केली जाईल.</p>
+    <p>तरी योग्य ती कार्यवाही व्हावी ही विनंती.</p>
+    <div class="sig-row"><div>प्रतिस्वाक्षरी –<br><br>……………………………</div><div>आपला विश्वासू,<br><br><br>( …………………………… )<br><b>प्राचार्य</b></div></div>
+    <p class="small mt">सोबत : अनुक्रमणिकेप्रमाणे कागदपत्रे व मूळ सेवा पुस्तक.</p>
+  `);
+  agSheet.id = "sheetAgLetter";
+  out.appendChild(agSheet);
+
+  /* ---- SHEET 1C: अनुक्रमणिका (जोडपत्रांची यादी) ----
+     महालेखापाल कार्यालयाकडून प्रकरणे बहुतांश वेळा चुकीच्या आकडेमोडीपेक्षा *गहाळ जोडपत्रामुळे*
+     परत येतात. म्हणून खूण-रकान्यासह अनुक्रमणिका. ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">अनुक्रमणिका</h2>
+    <p class="sub">निवृत्तिवेतन प्रकरणासोबत जोडलेल्या कागदपत्रांची यादी</p>
+    <table>
+      <tr><td class="fw" width="35%">कर्मचाऱ्याचे नाव</td><td>${e.name||''}</td></tr>
+      <tr><td class="fw">पद</td><td>${e.designation||''}</td></tr>
+      <tr><td class="fw">महाविद्यालय / संस्था</td><td>${e.institution||''}</td></tr>
+      <tr><td class="fw">निवृत्तीचा दिनांक</td><td>${fmtDate(e.dor)}</td></tr>
+    </table>
+    <table>
+      <tr><th style="width:8%">अ.क्र.</th><th>कागदपत्राचा तपशील</th><th style="width:10%">प्रती</th><th style="width:12%">जोडले</th><th style="width:14%">पृष्ठ क्र.</th></tr>
+      ${ENCLOSURES.map((d,i)=>`<tr><td class="center">${mrNum(i+1)}</td><td>${d[0]}</td><td class="center">${d[1]}</td><td class="center">☐</td><td></td></tr>`).join("")}
+    </table>
+    <p class="small">वरील अनुक्रमणिकेतील सर्व कागदपत्रे तपासून जोडली असल्याची खात्री करण्यात आली आहे. एकूण पृष्ठे : ………………</p>
+    <div class="sig-row"><div>प्रकरण तपासले –<br><br>……………………………<br>कार्यालय अधीक्षक</div><div>प्रतिस्वाक्षरी<br><br><br>( …………………………… )<br><b>प्राचार्य</b></div></div>
+  `));
+
+  /* ---- SHEET 2: Pension Case summary ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">PENSION - CASE</h2>
+    ${state.photo? `<div class="right"><img src="${state.photo}" style="width:100px;height:120px;object-fit:cover;border:1px solid #333;"></div>`:''}
+    <table>
+      <tr><td class="fw" width="55%">1) Name of the Employee</td><td>${e.name||''}</td></tr>
+      <tr><td class="fw">2) Name of the institute where last employed</td><td>${e.institution||''}</td></tr>
+      <tr><td class="fw">3) Designation at the time of retirement</td><td>${e.designation||''}</td></tr>
+      <tr><td class="fw">4) Date of Birth</td><td>${fmtDate(e.dob)}</td></tr>
+      <tr><td class="fw">5) Date of appointment</td><td>${fmtDate(e.doa)}</td></tr>
+      <tr><td class="fw">6) Date of retirement</td><td>${fmtDate(e.dor)}</td></tr>
+      <tr><td class="fw">7) Class of Pension</td><td>${e.classOfPension}</td></tr>
+      <tr><td class="fw">8) Break in service, if any</td><td>${state.breakInService? 'Yes':'No'}</td></tr>
+      <tr><td class="fw">9) Total qualifying service (Y-M-D)</td><td>${c.totalService? `${c.totalService.y} - ${c.totalService.m} - ${c.totalService.d}`:'…'}</td></tr>
+      <tr><td class="fw">10) Net qualifying service (Y-M-D)</td><td>${c.netService? `${c.netService.y} - ${c.netService.m} - ${c.netService.d}`:'…'}</td></tr>
+      <tr><td class="fw">11) Maximum qualifying service</td><td>33 Years</td></tr>
+      <tr><td class="fw">12) Bank Account No. for pension</td><td>${e.accountNo||''}</td></tr>
+      <tr><td class="fw">Name of Bank / Branch</td><td>${e.bankName||''} ${e.branchName||''}</td></tr>
+      <tr><td class="fw">Mobile No.</td><td>${e.mobileNo||''}</td></tr>
+    </table>
+    <div class="sig-row"><div>Countersigned by -<br><br>……………………………</div><div>Signature of the Head of Office<br><b>PRINCIPAL</b></div></div>
+  `));
+
+  /* ---- SHEET 2B: नमुना क्र. ५ ----
+     प्रकरणात नमुना १, ३, ४ व ६ होते, पण ५ नव्हता — म्हणजे निवृत्त होणाऱ्या कर्मचाऱ्याने
+     स्वतः सही करून दिलेली माहितीच प्रकरणात नव्हती. ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">नमुना क्र. ५ &nbsp;/&nbsp; FORM No. 5</h2>
+    <p class="sub">{ नियम १२१ (१)(क) व १२३ (१) पहा } — निवृत्तीच्या दिनांकापूर्वी आठ महिने कार्यालय प्रमुखांनी निवृत्त होणाऱ्या कर्मचाऱ्याकडून घ्यावयाची माहिती</p>
+    <table>
+      <tr><td class="fw" width="52%">१) कर्मचाऱ्याचे पूर्ण नाव</td><td>${e.name||''}</td></tr>
+      <tr><td class="fw">२) अ) जन्मतारीख</td><td>${fmtDate(e.dob)}</td></tr>
+      <tr><td class="fw">&nbsp;&nbsp;&nbsp;ब) सेवानिवृत्तीचा दिनांक</td><td>${fmtDate(e.dor)}</td></tr>
+      <tr><td class="fw">३) स्वाक्षरीचे दोन नमुने (स्वतंत्र पत्रकावर, साक्षांकित)</td><td>सोबत जोडले</td></tr>
+      <tr><td class="fw">४) पती/पत्नीसह तीन पासपोर्ट आकाराची छायाचित्रे</td><td>सोबत जोडली</td></tr>
+      <tr><td class="fw">५) उंची व ओळख चिन्हे</td><td>${e.height||'……'} / ${e.idMarks||'……'}</td></tr>
+      <tr><td class="fw">६) कायमचा पत्ता</td><td>${e.permAddr||''}</td></tr>
+      <tr><td class="fw">७) निवृत्तीनंतरचा पत्ता</td><td>${e.addrAfterRet||e.permAddr||''}</td></tr>
+      <tr><td class="fw">८) निवृत्तिवेतन आहरित करावयाचे कोषागार / बँक शाखा</td><td>${e.treasury||''} ${e.bankName||''} ${e.branchName||''}</td></tr>
+      <tr><td class="fw">&nbsp;&nbsp;&nbsp;बँक खाते क्रमांक</td><td>${e.accountNo||''}</td></tr>
+      <tr><td class="fw">९) कुटुंबाचा तपशील (नमुना क्र. ३ वर)</td><td>सोबत जोडला</td></tr>
+      <tr><td class="fw">१०) भ्रमणध्वनी क्रमांक</td><td>${e.mobileNo||''}</td></tr>
+    </table>
+    <p class="small">वरील माहिती माझ्या माहितीप्रमाणे व समजुतीप्रमाणे खरी व बरोबर आहे.</p>
+    <div class="sig-row"><div>दिनांक : ${fmtDate(col.letterDate)}<br>ठिकाण : ${e.place||''}</div><div>निवृत्तिवेतनधारकाची स्वाक्षरी<br><br>साक्षांकित करणारे –</div></div>
+  `));
+
+  /* ---- SHEET 3: Form 6 - Assessment of Pension & Gratuity ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">FORM NO. – 6</h2>
+    <p class="sub">{ See rule 120, 122(1) & 127(1)(7) } — FORM OF ASSESSING PENSION AND GRATUITY — PART I</p>
+    <table>
+      <tr><td class="fw" width="55%">1) Name of the employee (Pensioner)</td><td>${e.name||''}</td></tr>
+      <tr><td class="fw">2) Father's/Husband's Name</td><td>${e.fatherHusband||''}</td></tr>
+      <tr><td class="fw">3) Date of Birth</td><td>${fmtDate(e.dob)}</td></tr>
+      <tr><td class="fw">4) Religion</td><td>${e.religion||''}</td></tr>
+      <tr><td class="fw">5) Permanent residential address</td><td>${e.permAddr||''}</td></tr>
+      <tr><td class="fw">6) Last appointment / Establishment</td><td>${e.institution||''}</td></tr>
+      <tr><td class="fw">7) Date of beginning of service</td><td>${fmtDate(e.doa)}</td></tr>
+      <tr><td class="fw">8) Date of ending of service</td><td>${fmtDate(e.dor)}</td></tr>
+      <tr><td class="fw">12) Class of Pension</td><td>${e.classOfPension}</td></tr>
+    </table>
+    <table>
+      <tr><th>Particular</th><th>Year</th><th>Month</th><th>Day</th></tr>
+      <tr><td>1) Total service</td><td>${c.totalService?.y??''}</td><td>${c.totalService?.m??''}</td><td>${c.totalService?.d??''}</td></tr>
+      <tr><td>2) Total Break</td><td>${c.breakYMD?.y??0}</td><td>${c.breakYMD?.m??0}</td><td>${c.breakYMD?.d??0}</td></tr>
+      <tr><td>3) Net Service</td><td>${c.netService?.y??''}</td><td>${c.netService?.m??''}</td><td>${c.netService?.d??''}</td></tr>
+    </table>
+    <table>
+      <tr><td class="fw" width="55%">15) Pay reckoned for Gratuity (Avg. of last 10 months)</td><td>${fmtINR(c.avgPay)}</td></tr>
+      <tr><td class="fw">16) Average Personal Pay</td><td>${fmtINR(c.avgPay)}</td></tr>
+      <tr><td class="fw">18) i) Proposed Pension</td><td>${fmtINR(c.pension)} per month</td></tr>
+      <tr><td class="fw">18) ii) Proposed relief of Pension</td><td>${fmtINR(c.pension)} + Applicable DA</td></tr>
+      <tr><td class="fw">19) Proposed Death-Cum-Retirement Gratuity</td><td>${fmtINR(c.dcrg)}</td></tr>
+      <tr><td class="fw">20) Date from which Pension commences</td><td>दिवस १, पुढील महिना निवृत्तीनंतर</td></tr>
+      <tr><td class="fw">26)a)iii) Family Pension before 65 years</td><td>${fmtINR(c.familyPensionEnhanced)}</td></tr>
+      <tr><td class="fw">26)b) Family Pension after 65 years</td><td>${fmtINR(c.familyPensionNormal)}</td></tr>
+      <tr><td class="fw">27) Height</td><td>${e.height||''}</td></tr>
+      <tr><td class="fw">28) Identification</td><td>${e.idMarks||''}</td></tr>
+      <tr><td class="fw">29) Place of Payment of Pension</td><td>${e.bankName||''}, ${e.branchName||''}</td></tr>
+    </table>
+    <table>
+      <tr><th>Sr.</th><th>Name of Family Member</th><th>Date of Birth</th><th>Relationship</th></tr>
+      ${famRows() || '<tr><td colspan="4">…</td></tr>'}
+    </table>
+    <div class="sig-row"><div></div><div>Signature of the Head of Office / School<br><b>PRINCIPAL</b></div></div>
+  `));
+
+  /* ---- SHEET 4: Pay table detail (supporting Form 6) ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">Form No. 6 (continued) — Average Pay Calculation</h2>
+    <table>
+      <tr><th>Sr.</th><th>महिना / Month</th><th>वर्ष / Year</th><th>Pay</th><th>Grade Pay</th><th>Total</th></tr>
+      ${payRowsHtml()}
+      <tr><td colspan="5" class="fw right">Total Pay</td><td class="fw">${c.totalPay||''}</td></tr>
+      <tr><td colspan="5" class="fw right">Average Pay (÷ ${c.monthsCounted||0})</td><td class="fw">${fmtINR(c.avgPay)}</td></tr>
+    </table>
+    <p class="note">सूत्र: Pension = Avg. Emoluments ÷ 2 × (n/66) &nbsp;|&nbsp; DCRG = Avg. Emoluments ÷ 4 × n &nbsp;(n = सहा-मासिक कालावधी, कमाल ६६) &nbsp;|&nbsp; प्रस्तुत n = ${c.sixMonthPeriods??'…'}</p>
+  `));
+
+  /* ---- SHEET 4B: निवृत्तिवेतन गणना पत्रक ----
+     आजवर फक्त निकाल दिसत होता; तो कोणत्या आकड्यांवरून आला हे दिसत नव्हते. महालेखापाल
+     कार्यालय नेमकी हीच मांडणी मागते. ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">निवृत्तिवेतन गणना पत्रक</h2>
+    <p class="sub">सात वा वेतन आयोग / म.ना.से. (निवृत्तिवेतन) नियम, १९८२ — श्री./श्रीमती ${e.name||'……'}, ${e.designation||'……'}</p>
+
+    <p class="fw">अ) ग्राह्य वेतनश्रेणी (Emoluments)</p>
+    <table>
+      <tr><td width="60%">१) अंतिम मूळ वेतन (Last Pay Drawn)</td><td class="right">${fmtINR(c.lastPay)}</td></tr>
+      <tr><td>२) शेवटच्या १० महिन्यांचे सरासरी वेतन</td><td class="right">${fmtINR(c.avgPay)}</td></tr>
+      <tr><td class="fw">३) ग्राह्य वेतनश्रेणी — (१) व (२) पैकी अधिक लाभदायक</td><td class="right fw">${fmtINR(c.emolument)}</td></tr>
+      <tr><td colspan="2" class="small">${c.moreBeneficial||'—'}</td></tr>
+    </table>
+
+    <p class="fw">ब) अर्हताकारी सेवा</p>
+    <table>
+      <tr><td width="60%">१) एकूण सेवा</td><td class="right">${c.totalService? c.totalService.y+' वर्षे '+c.totalService.m+' महिने '+c.totalService.d+' दिवस' : '—'}</td></tr>
+      <tr><td>२) वजा : सेवेतील खंड</td><td class="right">${c.breakYMD? c.breakYMD.y+' वर्षे '+c.breakYMD.m+' महिने '+c.breakYMD.d+' दिवस' : '०'}</td></tr>
+      <tr><td class="fw">३) निव्वळ अर्हताकारी सेवा</td><td class="right fw">${c.netService? c.netService.y+' वर्षे '+c.netService.m+' महिने '+c.netService.d+' दिवस' : '—'}</td></tr>
+      <tr><td>४) सहा-मासिक कालावधी (n) — कमाल ६६</td><td class="right">${c.sixMonthPeriods??'—'}</td></tr>
+    </table>
+
+    <p class="fw">क) निवृत्तिवेतन</p>
+    <table>
+      <tr><td width="60%">१) सात वा वेतन आयोग — ग्राह्य वेतनश्रेणीच्या ५०%<br><span class="small">${fmtINR(c.emolument)} × ५०%</span></td><td class="right">${fmtINR(c.pension7)}</td></tr>
+      <tr><td>२) जुने प्रमाणशीर सूत्र — सरासरी वेतन ÷ २ × n/६६<br><span class="small">${fmtINR(c.avgPay)} ÷ २ × ${c.sixMonthPeriods??'n'}/६६</span></td><td class="right">${fmtINR(c.pensionProRata)}</td></tr>
+      <tr><td class="fw">३) प्रस्तावित मासिक निवृत्तिवेतन<br><span class="small">वापरलेले सूत्र : ${c.ruleLabel||'—'}</span></td><td class="right fw">${fmtINR(c.pension)}</td></tr>
+      <tr><td>४) महागाई सवलत (D.R.)</td><td class="right">प्रचलित दराने स्वतंत्रपणे देय</td></tr>
+    </table>
+    ${(c.eligible===false)? '<p class="small fw">इशारा : निव्वळ अर्हताकारी सेवा '+mrNum(c.qualYears||0)+' वर्षे — निवृत्तिवेतनासाठी किमान १० वर्षे आवश्यक आहेत.</p>':''}
+    ${c.belowMinimum? '<p class="small fw">इशारा : गणित रक्कम किमान निवृत्तिवेतनापेक्षा (₹ ९,०००) कमी आहे — किमान दर लागू होतो का ते तपासावे.</p>':''}
+
+    <p class="fw">ड) सेवोपदान (Death-cum-Retirement Gratuity)</p>
+    <table>
+      <tr><td width="60%">१) अंतिम वेतन + महागाई भत्ता (${mrNum(c.daPct||0)}%)<br><span class="small">${fmtINR(c.lastPay)} + ${fmtINR(c.daAmount)}</span></td><td class="right">${fmtINR(c.gratuityBase)}</td></tr>
+      <tr><td>२) ¼ × वेतनश्रेणी × n<br><span class="small">${fmtINR(c.gratuityBase)} ÷ ४ × ${c.sixMonthPeriods??'n'}</span></td><td class="right">${fmtINR(c.dcrgRaw)}</td></tr>
+      <tr><td>३) कमाल १६.५ पट वेतनश्रेणी</td><td class="right">${fmtINR(c.dcrgCap16)}</td></tr>
+      <tr><td>४) शासकीय कमाल मर्यादा</td><td class="right">${fmtINR(DCRG_CEILING)}</td></tr>
+      <tr><td class="fw">५) देय सेवोपदान — (२), (३), (४) पैकी कमीत कमी</td><td class="right fw">${fmtINR(c.dcrg)}</td></tr>
+    </table>
+
+    <p class="fw">इ) कुटुंब निवृत्तिवेतन</p>
+    <table>
+      <tr><td width="60%">१) वाढीव दर — ग्राह्य वेतनश्रेणीच्या ५०%<br><span class="small">मृत्यूपासून ७ वर्षे किंवा वय ६७ पर्यंत, यापैकी जे आधी</span></td><td class="right">${fmtINR(c.familyPensionEnhanced)}</td></tr>
+      <tr><td>२) सामान्य दर — ग्राह्य वेतनश्रेणीच्या ३०%</td><td class="right">${fmtINR(c.familyPensionNormal)}</td></tr>
+    </table>
+
+    <p class="fw">ई) अंशराशीकरण (Commutation)</p>
+    <table>
+      <tr><td width="60%">१) निवृत्तीच्या दिनांकास पूर्ण वय</td><td class="right">${c.ageAtRetirement??'—'} वर्षे</td></tr>
+      <tr><td>२) वय — पुढील वाढदिवसानुसार</td><td class="right">${c.ageNext??'—'}</td></tr>
+      <tr><td>३) अंशराशीकरण गुणक <span class="small">(${c.factorSource||'—'})</span></td><td class="right">${c.commutationFactorUsed? c.commutationFactorUsed.toFixed(3):'—'}</td></tr>
+      <tr><td>४) अंशराशीकृत प्रमाण (कमाल ४०%)</td><td class="right">${mrNum(c.commutedFraction||0)}%</td></tr>
+      <tr><td>५) अंशराशीकृत मासिक निवृत्तिवेतन</td><td class="right">${fmtINR(c.commutedPensionMonthly)}</td></tr>
+      <tr><td class="fw">६) एकरकमी अंशराशीकरण मूल्य<br><span class="small">${fmtINR(c.commutedPensionMonthly)} × १२ × ${c.commutationFactorUsed? c.commutationFactorUsed.toFixed(3):'गुणक'}</span></td><td class="right fw">${c.commutedValue? fmtINR(c.commutedValue):'—'}</td></tr>
+      <tr><td>७) उर्वरित मासिक निवृत्तिवेतन</td><td class="right">${fmtINR(c.residuaryPension)}</td></tr>
+      <tr><td>८) अंशराशीकृत भाग पूर्ववत होण्याचा दिनांक (१५ वर्षे)</td><td class="right">${c.restoreDate? fmtDate(c.restoreDate):'—'}</td></tr>
+    </table>
+
+    <table>
+      <tr><td class="fw" width="60%">निवृत्तिवेतन सुरू होण्याचा दिनांक</td><td class="right fw">${c.pensionCommences? fmtDate(c.pensionCommences):'—'}</td></tr>
+    </table>
+    <p class="small">टीप : महागाई सवलत (D.R.) वरील रकमांव्यतिरिक्त प्रचलित दराने स्वतंत्रपणे देय आहे. रकमा प्रचलित नियमांनुसार स्वयं-गणित असून महालेखापाल कार्यालयाकडून पडताळून घ्याव्यात.</p>
+    <div class="sig-row"><div>तयार केले –<br><br>………………………</div><div>प्रतिस्वाक्षरी<br><br><br><b>प्राचार्य</b></div></div>
+  `));
+
+  /* ---- SHEET 5: Form 1 - Nomination for DCRG ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">FORM NO. 1</h2>
+    <p class="sub">(NOMINATION FOR DEATH-CUM-RETIREMENT GRATUITY)</p>
+    <p>I, Shri./Smt. <b>${e.name||'……'}</b>, ${e.designation||'……'}, hereby nominate the person/persons mentioned below who is/are members of my family and confer on him/them the right to receive gratuity as specified below.</p>
+    <table>
+      <tr><th>Name of Nominee</th><th>Relationship</th><th>Age</th><th>Share of Gratuity %</th></tr>
+      ${famRowsShare() || '<tr><td colspan="4">…</td></tr>'}
+    </table>
+    <div class="sig-row"><div>WITNESSES:<br>1) ${e.witness1||'……'}<br>2) ${e.witness2||'……'}</div><div>Signature of Pensioner</div></div>
+  `));
+
+  /* ---- SHEET 6: Form 4 - Nomination for Family Pension ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">FORM NO. – 4</h2>
+    <p class="sub">{ See rule 117(7) } — NOMINATION FOR FAMILY PENSION</p>
+    <p>Shri./Smt. <b>${e.name||'……'}</b> hereby nominate persons mentioned below, member(s) of my family to receive the Family Pension 1950 in the event of my death after completion of ten years qualifying service.</p>
+    <table>
+      <tr><th>Name & Address</th><th>Relationship</th><th>Age</th><th>Married/Unmarried</th></tr>
+      ${famRows() || '<tr><td colspan="4">…</td></tr>'}
+    </table>
+    <div class="sig-row"><div>Witnesses:<br>1) ${e.witness1||'……'}<br>2) ${e.witness2||'……'}</div><div>Signature of Pensioner</div></div>
+  `));
+
+  /* ---- SHEET 7: Form 3 - Details of Family ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">FORM NO. – 3</h2>
+    <p class="sub">Details of Family { See rule 115(1) }</p>
+    <table>
+      <tr><td class="fw" width="55%">Name of the employee</td><td>${e.name||''}</td></tr>
+      <tr><td class="fw">Designation</td><td>${e.designation||''}</td></tr>
+      <tr><td class="fw">Date of Birth</td><td>${fmtDate(e.dob)}</td></tr>
+      <tr><td class="fw">Date of Appointment</td><td>${fmtDate(e.doa)}</td></tr>
+    </table>
+    <table>
+      <tr><th>Sr.</th><th>Name of Family Member</th><th>Date of Birth</th><th>Relationship</th></tr>
+      ${famRows() || '<tr><td colspan="4">…</td></tr>'}
+    </table>
+    <p>I hereby undertake to keep the above particulars upto date.</p>
+    <div class="sig-row"><div>Countersigned by</div><div>Signature of the Head of Office<br><b>PRINCIPAL</b></div></div>
+  `));
+
+  /* ---- SHEET 7B: नमुना क्र. १४ — कुटुंब निवृत्तिवेतन अर्ज ----
+     कुटुंबाला मागाहून हा अर्ज शोधावा लागू नये म्हणून प्रकरणासोबतच कोरा जोडला जातो. ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">नमुना क्र. १४ &nbsp;/&nbsp; FORM No. 14</h2>
+    <p class="sub">{ नियम ११६ (३) व १२९ पहा } — कुटुंब निवृत्तिवेतन मिळणेबाबतचा अर्ज</p>
+    <p class="small">हा अर्ज निवृत्तिवेतनधारकाच्या मृत्यूनंतर कुटुंबातील पात्र व्यक्तीने भरून द्यावयाचा आहे. प्रकरणासोबत कोरा जोडला आहे.</p>
+    <table>
+      <tr><td class="fw" width="52%">१) मयत निवृत्तिवेतनधारकाचे नाव</td><td>${e.name||''}</td></tr>
+      <tr><td class="fw">२) पद व शेवटचे कार्यालय</td><td>${e.designation||''}, ${e.institution||''}</td></tr>
+      <tr><td class="fw">३) निवृत्तीचा दिनांक</td><td>${fmtDate(e.dor)}</td></tr>
+      <tr><td class="fw">४) निवृत्तिवेतन प्रदान आदेश क्रमांक (PPO)</td><td></td></tr>
+      <tr><td class="fw">५) मृत्यूचा दिनांक</td><td></td></tr>
+      <tr><td class="fw">६) अर्जदाराचे नाव</td><td></td></tr>
+      <tr><td class="fw">७) मयताशी नाते</td><td></td></tr>
+      <tr><td class="fw">८) अर्जदाराची जन्मतारीख</td><td></td></tr>
+      <tr><td class="fw">९) अर्जदाराचा पूर्ण पत्ता</td><td>${e.permAddr||''}</td></tr>
+      <tr><td class="fw">१०) कुटुंब निवृत्तिवेतन आहरित करावयाचे कोषागार / बँक</td><td>${e.treasury||''} ${e.bankName||''} ${e.branchName||''}</td></tr>
+      <tr><td class="fw">११) बँक खाते क्रमांक</td><td></td></tr>
+      <tr><td class="fw">१२) भ्रमणध्वनी क्रमांक</td><td></td></tr>
+    </table>
+    <p class="fw">नमुना क्र. ३ नुसार नोंदविलेले कुटुंब सदस्य</p>
+    <table>
+      <tr><th>अ.क्र.</th><th>नाव</th><th>जन्मतारीख</th><th>नाते</th></tr>
+      ${state.family.filter(f=>f.name).map((f,i)=>`<tr><td class="center">${mrNum(i+1)}</td><td>${f.name}</td><td>${fmtDate(f.dob)}</td><td>${f.relation||''}</td></tr>`).join("") || '<tr><td colspan="4" class="center">…</td></tr>'}
+    </table>
+    <p class="fw">संदर्भासाठी — निर्धारित कुटुंब निवृत्तिवेतन</p>
+    <table>
+      <tr><td width="60%">वाढीव दर (५०%) — मृत्यूपासून ७ वर्षे किंवा वय ६७ पर्यंत</td><td class="right">${fmtINR(c.familyPensionEnhanced)}</td></tr>
+      <tr><td>सामान्य दर (३०%) — त्यानंतर</td><td class="right">${fmtINR(c.familyPensionNormal)}</td></tr>
+    </table>
+    <p class="small">सोबत जोडावयाची कागदपत्रे : मृत्यू दाखला (मूळ), निवृत्तिवेतन प्रदान आदेशाची प्रत, अर्जदाराची दोन छायाचित्रे व स्वाक्षरी नमुना, वयाचा पुरावा, बँक पासबुक छायाप्रत.</p>
+    <div class="sig-row"><div>ठिकाण : ${e.place||''}<br>दिनांक :</div><div>अर्जदाराची स्वाक्षरी / अंगठ्याचा ठसा</div></div>
+  `));
+
+  /* ---- SHEET 8: Break statement ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">MAHARASHTRA CIVIL SERVICE (PENSION) RULES – 1982</h2>
+    <p class="sub">STATEMENT SHOWING THE HISTORY OF BREAKS IN SERVICE — Name: ${e.name||''}</p>
+    <table>
+      <tr><th>Institution</th><th>Reason</th><th>From</th><th>To</th><th>Total (Y-M-D)</th><th>Condoned</th></tr>
+      ${breakRowsHtml()}
+    </table>
+    <div class="sig-row"><div>Signature of the Pensioner</div><div>Signature of the Head of the College<br><b>PRINCIPAL</b></div></div>
+  `));
+
+  /* ---- SHEET 9: Pay certificate ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">PAY CERTIFICATE</h2>
+    <p>Last Pay Certificate of Shri./Smt. <b>${e.name||''}</b>, ${e.designation||''}, ${e.institution||''}, who — Proceeding on ${e.classOfPension} on ${fmtDate(e.dor)}.</p>
+    <p>He/She has been paid upto ${fmtDate(e.dor)} at the following rates:-</p>
+    <table>
+      <tr><th>Particulars</th><th>Amount</th></tr>
+      <tr><td>Substantive Pay</td><td>${fmtINR(c.avgPay)}</td></tr>
+      <tr><td>Income Tax</td><td>…………</td></tr>
+      <tr><td>Gen. Provident Fund</td><td>…………</td></tr>
+    </table>
+    <div class="sig-row"><div>Countersigned by</div><div>Signature of the Head of Office<br><b>PRINCIPAL</b></div></div>
+  `));
+
+  /* ---- SHEET 10: Form B - Commutation ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">FORM 'B'</h2>
+    <p class="sub">Form of application for Commutation of fraction of Pension without Medical Examination — PART I</p>
+    <table>
+      <tr><td class="fw" width="55%">1. Name</td><td>${e.name||''}</td></tr>
+      <tr><td class="fw">2. Father's/Husband's Name</td><td>${e.fatherHusband||''}</td></tr>
+      <tr><td class="fw">3. Designation at retirement</td><td>${e.designation||''}</td></tr>
+      <tr><td class="fw">5. Date of Birth</td><td>${fmtDate(e.dob)}</td></tr>
+      <tr><td class="fw">6. Date of Retirement</td><td>${fmtDate(e.dor)}</td></tr>
+      <tr><td class="fw">7. Class of Pension</td><td>${e.classOfPension}</td></tr>
+      <tr><td class="fw">8. Amount of pension authorized</td><td>${fmtINR(c.pension)} / month</td></tr>
+      <tr><td class="fw">9. Fraction of Pension proposed to be commuted</td><td>${e.commutationFraction||0} %</td></tr>
+      <tr><td class="fw">Commuted monthly pension amount</td><td>${fmtINR(c.commutedPensionMonthly)}</td></tr>
+      <tr><td class="fw">Residuary pension after commutation</td><td>${fmtINR(c.residuaryPension)}</td></tr>
+      <tr><td class="fw">Commutation Factor used</td><td>${e.commutationFactor||'…… (अधिकृत सारणीतून भरा)'}</td></tr>
+      <tr><td class="fw">Commuted Value of Pension (Lumpsum)</td><td>${c.commutedValue? fmtINR(c.commutedValue):'…………'}</td></tr>
+      <tr><td class="fw">Bank A/c No.</td><td>${e.accountNo||''}, ${e.bankName||''}, ${e.branchName||''}</td></tr>
+    </table>
+    <p class="right">Signature of Pensioner and address<br>${e.permAddr||''}</p>
+  `));
+
+  /* ---- SHEET 10B: भविष्य निर्वाह निधी (GPF) अंतिम प्रदान अर्ज ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">भविष्य निर्वाह निधी — अंतिम प्रदानाचा अर्ज</h2>
+    <p class="sub">सर्वसाधारण भविष्य निर्वाह निधी (महाराष्ट्र) नियम — सेवानिवृत्तीच्या वेळी संपूर्ण रकमेच्या प्रदानासाठी</p>
+    <table>
+      <tr><td class="fw" width="52%">१) अर्जदाराचे पूर्ण नाव</td><td>${e.name||''}</td></tr>
+      <tr><td class="fw">२) पद व कार्यालय</td><td>${e.designation||''}, ${e.institution||''}</td></tr>
+      <tr><td class="fw">३) भ.नि.नि. खाते क्रमांक</td><td>${e.gpfAccountNo||''}</td></tr>
+      <tr><td class="fw">४) खाते ज्या लेखा कार्यालयात आहे</td><td>महालेखापाल (लेखा व अनुज्ञेयता), महाराष्ट्र</td></tr>
+      <tr><td class="fw">५) जन्मतारीख / सेवानिवृत्तीचा दिनांक</td><td>${fmtDate(e.dob)} / ${fmtDate(e.dor)}</td></tr>
+      <tr><td class="fw">६) सेवानिवृत्तीचा प्रकार</td><td>${e.classOfPension}</td></tr>
+      <tr><td class="fw">७) शेवटची वर्गणी कापलेला महिना</td><td>${e.gpfLastMonth||''}</td></tr>
+      <tr><td class="fw">८) खात्यातील अंदाजित शिल्लक</td><td>${e.gpfBalance||''}</td></tr>
+      <tr><td class="fw">९) थकीत अग्रिम / तात्पुरती उचल असल्यास तपशील</td><td></td></tr>
+      <tr><td class="fw">१०) नामनिर्देशित व्यक्ती</td><td>${e.gpfNominee||''}</td></tr>
+      <tr><td class="fw">११) रक्कम जमा करावयाचे बँक खाते</td><td>${e.accountNo||''}, ${e.bankName||''}, ${e.branchName||''}</td></tr>
+    </table>
+    <p class="small">मी सेवानिवृत्त होत असल्याने माझ्या भविष्य निर्वाह निधी खात्यातील संपूर्ण जमा रक्कम व्याजासह अदा करण्यात यावी अशी विनंती करतो/करते. वरील माहिती खरी व बरोबर आहे.</p>
+    <div class="sig-row"><div>दिनांक : ${fmtDate(col.letterDate)}<br>ठिकाण : ${e.place||''}</div><div>अर्जदाराची स्वाक्षरी</div></div>
+    <p class="fw mt">कार्यालयीन प्रमाणपत्र</p>
+    <p class="small">प्रमाणित करण्यात येते की, वरील तपशील सेवा पुस्तक व भ.नि.नि. अभिलेखाशी पडताळून पाहिला असून तो बरोबर आहे. अर्जदाराविरुद्ध कोणतीही वसुली प्रलंबित नाही.</p>
+    <div class="sig-row"><div>कार्यालय अधीक्षक</div><div>प्रतिस्वाक्षरी<br><br><b>प्राचार्य</b></div></div>
+  `));
+
+  /* ---- SHEET 10C: गट विमा योजना (GIS) प्रदान पत्रक ----
+     बचत निधी व विमा निधी या दोन्ही रकमा शासकीय सारणीतून वर्षनिहाय काढाव्या लागतात, म्हणून
+     त्या रकान्यांत आपोआप आकडा टाकलेला नाही — चुकीचा आकडा छापण्यापेक्षा रिकामा रकाना बरा. ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">राज्य शासकीय कर्मचारी गट विमा योजना</h2>
+    <p class="sub">सेवानिवृत्तीच्या वेळी देय रकमेचे प्रदान पत्रक</p>
+    <table>
+      <tr><td class="fw" width="52%">१) कर्मचाऱ्याचे नाव</td><td>${e.name||''}</td></tr>
+      <tr><td class="fw">२) पद व कार्यालय</td><td>${e.designation||''}, ${e.institution||''}</td></tr>
+      <tr><td class="fw">३) गट (अ / ब / क / ड)</td><td>${e.gisGroup||''}</td></tr>
+      <tr><td class="fw">४) मासिक वर्गणी</td><td>${e.gisSubscription? fmtINR(parseFloat(e.gisSubscription)) : ''}</td></tr>
+      <tr><td class="fw">५) योजनेत प्रवेशाचा दिनांक</td><td>${fmtDate(e.gisFrom)}</td></tr>
+      <tr><td class="fw">६) सेवानिवृत्तीचा दिनांक</td><td>${fmtDate(e.dor)}</td></tr>
+      <tr><td class="fw">७) योजनेतील एकूण कालावधी</td><td>${(e.gisFrom&&e.dor)? (function(){const t=ymdFromDays(new Date(e.gisFrom), daysBetween(new Date(e.gisFrom), new Date(e.dor))); return t.y+' वर्षे '+t.m+' महिने';})() : ''}</td></tr>
+      <tr><td class="fw">८) नामनिर्देशित व्यक्ती</td><td>${e.gisNominee||''}</td></tr>
+    </table>
+    <table>
+      <tr><th>अ.क्र.</th><th>तपशील</th><th style="width:28%">रक्कम (₹)</th></tr>
+      <tr><td class="center">१</td><td>बचत निधीतील जमा रक्कम (व्याजासह)</td><td></td></tr>
+      <tr><td class="center">२</td><td>विमा निधीतील देय रक्कम, लागू असल्यास</td><td></td></tr>
+      <tr><td class="center">३</td><td>वजा : येणे रक्कम, असल्यास</td><td></td></tr>
+      <tr><td class="center fw" colspan="2">एकूण देय रक्कम</td><td></td></tr>
+    </table>
+    <p class="small">बचत निधीची रक्कम गट व वर्गणीच्या कालावधीनुसार शासनाने प्रसिद्ध केलेल्या वर्षनिहाय सारणीतून काढावी. रक्कम बँक खाते क्र. ${e.accountNo||'…………'} (${e.bankName||''} ${e.branchName||''}) मध्ये जमा करावी.</p>
+    <div class="sig-row"><div>तयार केले –<br><br>कार्यालय अधीक्षक</div><div>प्रतिस्वाक्षरी<br><br><br><b>प्राचार्य</b></div></div>
+  `));
+
+  /* ---- SHEET 11: Specimen signature / photo / thumb ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">SPECIMEN SIGNATURE & IDENTIFICATION</h2>
+    <table><tr><td style="height:60px;"></td></tr><tr><td style="height:60px;"></td></tr><tr><td style="height:60px;"></td></tr></table>
+    <p>Specimen Signature of: <b>${e.name||''}</b>, ${e.designation||''}</p>
+    <div class="center mt">
+      ${state.photo? `<img src="${state.photo}" style="width:110px;height:130px;object-fit:cover;border:1px solid #333;">` : '<div style="border:1px dashed #999;width:110px;height:130px;display:inline-block;line-height:130px;">Photo</div>'}
+    </div>
+    <table class="mt">
+      <tr><th>Little Finger</th><th>Ring Finger</th><th>Middle Finger</th><th>Four Finger</th><th>Thumb</th></tr>
+      <tr><td style="height:70px;"></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <table>
+      <tr><td class="fw" width="55%">Height</td><td>${e.height||''}</td></tr>
+      <tr><td class="fw">Identification Marks</td><td>${e.idMarks||''}</td></tr>
+    </table>
+    <div class="sig-row"><div>Place: ${e.place||''}</div><div>Signature of the Head of Office / School<br><b>PRINCIPAL</b></div></div>
+  `));
+
+  /* ---- SHEET 12: History of Service ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">HISTORY OF SERVICE</h2>
+    <p class="sub">of Shri./Smt. ${e.name||''} — DOB: ${fmtDate(e.dob)} — Appointment: ${fmtDate(e.doa)} — Ending: ${fmtDate(e.dor)}</p>
+    <table>
+      <tr><th>Establishment</th><th>Post</th><th>Pay</th><th>From</th><th>To</th><th>Total Service (Y-M-D)</th></tr>
+      <tr><td>${e.institution||''}</td><td>${e.designation||''}</td><td>${fmtINR(c.avgPay)}</td><td>${fmtDate(e.doa)}</td><td>${fmtDate(e.dor)}</td><td>${c.totalService? `${c.totalService.y}-${c.totalService.m}-${c.totalService.d}`:''}</td></tr>
+    </table>
+    <p class="fw">Total : ${c.netService? `${c.netService.y} Year ${c.netService.m} Month ${c.netService.d} Day`:''}</p>
+  `));
+
+  /* ---- SHEET 13: Employment/No dues certificate ---- */
+  out.appendChild(sheetWrap(`
+    <h2 class="title">FULL TIME EMPLOYMENT & NO DUES CERTIFICATE</h2>
+    <p>This is to certify that Shri./Smt. <b>${e.name||''}</b> was in the services of this college as <b>${e.designation||''}</b> from <b>${fmtDate(e.doa)}</b> to <b>${fmtDate(e.dor)}</b> (inclusive of both days).</p>
+    <p>Certified that no Government or Management dues remain outstanding against Shri./Smt. ${e.name||''}, and no Departmental Enquiry is pending or proposed against him/her.</p>
+    <div class="sig-row"><div>Place: ${e.place||''}<br>Date: ${fmtDate(col.letterDate)}</div><div>(……………………………………)<br><b>Principal</b></div></div>
+  `));
+}
+
+/* ============================ INIT ============================ */
+renderInputPanel();
+</script>
+
+<div style="margin:18px 12px;padding:12px 14px;border:1px solid #d8d8d8;border-radius:10px;background:#fafafa;color:#444;font-size:12.5px;line-height:1.7">⚠ हे अ‍ॅप खाजगी व स्वतंत्र आहे. याचा महाराष्ट्र शासनाशी कोणताही संबंध नाही. ही माहिती केवळ संदर्भासाठी असून अधिकृत मजकुरासाठी शासनाच्या मूळ प्रकाशनाची पडताळणी करावी.</div>
+</body>
+</html>

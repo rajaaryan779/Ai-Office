@@ -200,8 +200,8 @@ private fun BookmarkRow(
 private fun openBookmark(context: android.content.Context, navController: NavController, b: Bookmark) {
     when (b.type) {
         BookmarkType.PDF -> {
-            val ok = PdfOpener.open(context, b.target)
-            if (!ok) {
+            // पहिल्या वेळी संचिका उलगडली जाते, म्हणून निकाल onFailure ने येतो.
+            PdfOpener.open(context, b.target) {
                 Toast.makeText(context,
                     context.getString(R.string.pdf_open_failed),
                     Toast.LENGTH_SHORT).show()

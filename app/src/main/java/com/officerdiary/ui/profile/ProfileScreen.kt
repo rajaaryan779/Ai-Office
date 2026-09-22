@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,8 +20,10 @@ import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Brightness4
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -38,6 +41,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,10 +61,13 @@ import androidx.core.os.LocaleListCompat
 import com.officerdiary.R
 import com.officerdiary.auth.AppPreferences
 import com.officerdiary.auth.AuthRepository
+import com.officerdiary.auth.DeleteAccountResult
 import com.officerdiary.auth.ThemeMode
 import com.officerdiary.auth.UserPreferences
 import com.officerdiary.auth.UserProfile
 import com.officerdiary.data.MaharashtraDepartments
+import com.officerdiary.data.BillingRepository
+import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,11 +78,25 @@ fun ProfileScreen(navController: NavController) {
     val profile by UserPreferences.profileFlow(context).collectAsState(initial = UserProfile())
     val themeMode by AppPreferences.themeModeFlow(context).collectAsState(initial = ThemeMode.SYSTEM)
     var showLogout by remember { mutableStateOf(false) }
+    var showDeleteAccount by remember { mutableStateOf(false) }
+    var deleteError by remember { mutableStateOf<String?>(null) }
+    var deleting by remember { mutableStateOf(false) }
 
     val user = AuthRepository.currentUser
     val displayName = profile.name.ifBlank { user?.displayName.orEmpty() }
         .ifBlank { user?.email?.substringBefore('@').orEmpty() }
     val dept = MaharashtraDepartments.firstOrNull { it.id == profile.deptId }
+
+    // Subscription status
+    val billingRepository = remember { BillingRepository(context) }
+    val userSubscription by billingRepository.userSubscription.collectAsState()
+    LaunchedEffect(Unit) {
+        billingRepository.refreshSubscriptionStatus()
+    }
+    // Owns a BillingClient and a CoroutineScope — both leak without this.
+    DisposableEffect(Unit) {
+        onDispose { billingRepository.disconnect() }
+    }
 
     if (showLogout) {
         AlertDialog(
@@ -93,6 +114,60 @@ fun ProfileScreen(navController: NavController) {
             },
             dismissButton = {
                 TextButton(onClick = { showLogout = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+
+    /*
+     * खाते हटवणे — Google Play च्या User Data धोरणानुसार अ‍ॅपमध्येच हा पर्याय असणे
+     * बंधनकारक आहे. ही कृती पूर्ववत करता येत नाही, म्हणून स्पष्ट इशारा दिला आहे.
+     */
+    if (showDeleteAccount) {
+        AlertDialog(
+            onDismissRequest = { if (!deleting) showDeleteAccount = false },
+            title = { Text("खाते कायमचे हटवायचे?") },
+            text = {
+                Column {
+                    Text(
+                        "तुमचे खाते, प्रोफाइल आणि जतन केलेली सर्व विवरणपत्रे कायमची " +
+                        "हटवली जातील. ही कृती पूर्ववत करता येणार नाही."
+                    )
+                    if (deleteError != null) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            deleteError!!,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !deleting,
+                    onClick = {
+                        deleting = true
+                        deleteError = null
+                        scope.launch {
+                            when (val r = AuthRepository.deleteAccount()) {
+                                is DeleteAccountResult.Success -> {
+                                    UserPreferences.clear(context)
+                                    deleting = false
+                                    showDeleteAccount = false
+                                }
+                                is DeleteAccountResult.Failure -> {
+                                    deleteError = r.messageMr
+                                    deleting = false
+                                }
+                            }
+                        }
+                    },
+                ) { Text(if (deleting) "हटवत आहे…" else "होय, खाते हटवा") }
+            },
+            dismissButton = {
+                TextButton(enabled = !deleting, onClick = { showDeleteAccount = false }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             },
@@ -154,6 +229,80 @@ fun ProfileScreen(navController: NavController) {
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.85f),
                         )
+                    }
+                }
+            }
+
+            // Subscription status / Upgrade card
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .let { m ->
+                        if (userSubscription?.isActive != true) {
+                            m
+                        } else m
+                    },
+                colors = CardDefaults.cardColors(
+                    // Both states use theme tokens: a hardcoded light cream here left the
+                    // card's (theme-coloured) text unreadable in dark mode.
+                    containerColor = if (userSubscription?.isActive == true) {
+                        MaterialTheme.colorScheme.tertiaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer
+                    }
+                ),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Filled.WorkspacePremium,
+                        contentDescription = null,
+                        tint = if (userSubscription?.isActive == true) {
+                            MaterialTheme.colorScheme.onTertiaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        },
+                        modifier = Modifier.size(28.dp),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        if (userSubscription?.isActive == true) {
+                            Text(
+                                userSubscription?.productName ?: "Pro",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                "सक्रिय सदस्यता · Active subscription",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.75f),
+                            )
+                        } else {
+                            Text(
+                                "Upgrade to Pro · प्रो वर अपग्रेड करा",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                "Cloud sync, Excel export, auto-save आणि बरेच काही",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
+                            )
+                        }
+                    }
+                    if (userSubscription?.isActive != true) {
+                        Button(onClick = { navController.navigate("subscription") }) {
+                            Text("Upgrade")
+                        }
+                    } else {
+                        TextButton(onClick = { navController.navigate("subscription") }) {
+                            Text("Manage")
+                        }
                     }
                 }
             }
@@ -287,6 +436,26 @@ fun ProfileScreen(navController: NavController) {
                 Text(stringResource(R.string.action_logout),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold)
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            // Google Play धोरणानुसार अ‍ॅपमध्येच खाते हटवण्याचा मार्ग आवश्यक आहे.
+            TextButton(
+                onClick = { showDeleteAccount = true },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    Icons.Filled.DeleteForever,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "खाते कायमचे हटवा",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
     }

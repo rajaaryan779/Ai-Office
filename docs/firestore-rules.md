@@ -68,7 +68,16 @@ service cloud.firestore {
     }
 
     // ─────────────────────────────────────────────
-    // Future collections (e.g. notifications, profiles) — deny by default.
+    // users/{uid}/forms/{formId}
+    //   - Each user can read/write their own saved forms only.
+    //   - formType, title, data, createdAt, updatedAt are client-set.
+    // ─────────────────────────────────────────────
+    match /users/{uid}/forms/{formId} {
+      allow read, write, delete: if request.auth.uid == uid;
+    }
+
+    // ─────────────────────────────────────────────
+    // Future collections — deny by default.
     // Add explicit match blocks as new collections are introduced.
     // ─────────────────────────────────────────────
     match /{document=**} {

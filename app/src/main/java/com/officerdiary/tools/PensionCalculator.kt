@@ -21,6 +21,49 @@ import kotlin.math.roundToLong
  * 6th CPC revision, adopted by Maharashtra) — "commutation value for a pension of
  * ₹1 per annum", by age next birthday.
  */
+/** The four retirement/exit scenarios the pension ready-reckoner covers. */
+enum class PensionScenario(val labelMr: String) {
+    SUPERANNUATION("सेवानिवृत्ती"),
+    VOLUNTARY("स्वेच्छानिवृत्ती"),
+    RESIGNATION("राजीनामा"),
+    DEATH("सेवेत मृत्यू"),
+}
+
+/** Governing-rule text and eligibility for each scenario (MCS Pension Rules, 1982). */
+object PensionRules {
+    const val SUPERANNUATION =
+        "म.ना.से. (निवृत्तिवेतन) नियम, १९८२ — किमान १० वर्षे अर्हताकारी सेवेनंतर निवृत्तिवेतन = " +
+        "अंतिम मूळ वेतनाच्या ५०%. महागाई सवलत (DR) वेगळी. ४०% पर्यंत अंशराशीकरण; १५ वर्षांनंतर पूर्ववत. " +
+        "सोबत सेवोपदान (नियम ११६) व रजा रोखीकरण."
+    const val VOLUNTARY =
+        "म.ना.से. (निवृत्तिवेतन) नियम, १९८२ — स्वेच्छानिवृत्तीसाठी किमान २० वर्षे अर्हताकारी सेवा आवश्यक. " +
+        "५ वर्षांपर्यंत सेवा-वाढ (weightage) मिळते, परंतु ती नियत वयोमानाच्या (५८/६०) सेवेपेक्षा अधिक नसावी. " +
+        "निवृत्तिवेतन सेवानिवृत्तीप्रमाणेच अंतिम मूळ वेतनाच्या ५०%."
+    const val RESIGNATION =
+        "राजीनाम्यामुळे मागील सेवा जप्त (forfeiture of past service) होते — त्यामुळे निवृत्तिवेतन व " +
+        "सेवोपदान (DCRG) अनुज्ञेय नाही. फक्त स्वतःची भविष्य निर्वाह निधी (GPF)/NPS शिल्लक व रजा रोखीकरण मिळते. " +
+        "(तांत्रिक राजीनामा — नवीन शासकीय पदावर रुजू होण्यासाठी — याला ही जप्ती लागू होत नाही.)"
+    const val DEATH =
+        "सेवेत मृत्यू झाल्यास कुटुंब निवृत्तिवेतन देय: वाढीव दराने ५०% — मृत्यूपासून ७ वर्षे किंवा मयत " +
+        "कर्मचाऱ्याचे वय ६७ पर्यंत (यापैकी जे आधी) — त्यानंतर सामान्य ३०%. कुटुंब निवृत्तिवेतनास किमान सेवेची " +
+        "अट नाही. सोबत मृत्यू उपदान (नियम ११७) कुटुंबास देय."
+
+    fun forScenario(s: PensionScenario): String = when (s) {
+        PensionScenario.SUPERANNUATION -> SUPERANNUATION
+        PensionScenario.VOLUNTARY -> VOLUNTARY
+        PensionScenario.RESIGNATION -> RESIGNATION
+        PensionScenario.DEATH -> DEATH
+    }
+
+    /** Minimum qualifying service (years) for the scenario; null where not applicable. */
+    fun minQualifyingYears(s: PensionScenario): Int? = when (s) {
+        PensionScenario.SUPERANNUATION -> 10
+        PensionScenario.VOLUNTARY -> 20
+        PensionScenario.RESIGNATION -> null
+        PensionScenario.DEATH -> null
+    }
+}
+
 object PensionCalculator {
 
     /** age at next birthday → commutation factor (official Government commutation table). */

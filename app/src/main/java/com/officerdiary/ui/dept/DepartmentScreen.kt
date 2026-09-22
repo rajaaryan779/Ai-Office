@@ -1,6 +1,7 @@
 package com.officerdiary.ui.dept
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -24,9 +25,16 @@ import com.officerdiary.ui.topics.TopicsScreen
 fun DepartmentScreen(navController: NavController, deptId: String) {
     val dept = MaharashtraDepartments.firstOrNull { it.id == deptId }
     if (dept == null) {
-        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.dept_not_found),
-                style = MaterialTheme.typography.titleMedium)
+        // Without an app bar this error state was a dead end: no back arrow, so the only
+        // way out was the system gesture.
+        Column(Modifier.fillMaxSize()) {
+            IconButton(onClick = { navController.popBackStack() }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+            }
+            Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.dept_not_found),
+                    style = MaterialTheme.typography.titleMedium)
+            }
         }
         return
     }
