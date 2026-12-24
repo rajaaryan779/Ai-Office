@@ -6,39 +6,21 @@ import org.junit.Test
 
 class BooksAccessTest {
 
-    private val owner = "owner@example.com"
-
-    @Test fun ownerWithVerifiedEmailIsAllowed() {
-        assertTrue(BooksAccess.isAllowed("owner@example.com", true, owner))
+    @Test fun verifiedUserWithClaimIsAllowed() {
+        assertTrue(BooksAccess.isAllowed(true, emailVerified = true))
     }
 
-    @Test fun caseAndSpacesAreIgnored() {
-        assertTrue(BooksAccess.isAllowed("  Owner@Example.COM ", true, " OWNER@example.com"))
+    @Test fun unverifiedUserIsLockedEvenWithClaim() {
+        assertFalse(BooksAccess.isAllowed(true, emailVerified = false))
     }
 
-    @Test fun unverifiedOwnerEmailIsLocked() {
-        assertFalse(BooksAccess.isAllowed("owner@example.com", false, owner))
+    @Test fun noClaimIsLocked() {
+        assertFalse(BooksAccess.isAllowed(null, emailVerified = true))
     }
 
-    @Test fun anyOtherEmailIsLocked() {
-        assertFalse(BooksAccess.isAllowed("someone@example.com", true, owner))
-        assertFalse(BooksAccess.isAllowed("owner@example.com.evil", true, owner))
-    }
-
-    @Test fun phoneOnlyUserIsLocked() {
-        assertFalse(BooksAccess.isAllowed(null, false, owner))
-        assertFalse(BooksAccess.isAllowed("", true, owner))
-    }
-
-    @Test fun missingOwnerConfigLocksEveryone() {
-        assertFalse(BooksAccess.isAllowed("owner@example.com", true, ""))
-        assertFalse(BooksAccess.isAllowed("", true, ""))
-    }
-
-    @Test fun deobfReversesGradleObfuscation() {
-        // Same XOR 0x5A hex encoding as obf() in app/build.gradle.kts.
-        val hex = owner.toByteArray().joinToString("") { "%02x".format((it.toInt() xor 0x5A) and 0xFF) }
-        assertTrue(BooksAccess.deobf(hex) == owner)
-        assertTrue(BooksAccess.deobf("") == "")
+    @Test fun onlyBooleanTrueCounts() {
+        assertFalse(BooksAccess.isAllowed(false, emailVerified = true))
+        assertFalse(BooksAccess.isAllowed("true", emailVerified = true))
+        assertFalse(BooksAccess.isAllowed(1, emailVerified = true))
     }
 }

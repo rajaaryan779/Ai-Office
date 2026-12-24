@@ -1,47 +1,36 @@
 package com.officerdiary.auth
 
-import com.officerdiary.BuildConfig
+import com.google.firebase.auth.FirebaseUser
+import kotlinx.coroutines.tasks.await
 
 /**
  * डिजिटल पुस्तके — प्रवेश नियंत्रण.
  *
- * पुस्तके फक्त एका खात्यासाठी उघडतात: local.properties मधील BOOKS_OWNER_EMAIL.
- * तो ईमेल repo मध्ये नसतो (repo सार्वजनिक आहे). तो रिकामा असल्यास पुस्तके सर्वांसाठी बंद.
+ * पुस्तके APK मध्ये नाहीत; ती Firebase Storage मध्ये books/ खाली आहेत आणि
+ * storage.rules ती फक्त `books == true` हा custom claim असलेल्या, ईमेल
+ * पडताळलेल्या खात्यालाच देतात. claim फक्त scripts/books_lock.py (Admin SDK)
+ * देऊ शकते — अ‍ॅप किंवा वापरकर्ता तो स्वतः लावू शकत नाही.
  *
- * ईमेल पडताळलेला (verified) असणे आवश्यक — नाहीतर कोणीही तोच ईमेल टाकून
- * ईमेल/पासवर्डने खाते बनवून आत येऊ शकेल. Google ने लॉगिन केलेले Gmail खाते
- * आपोआप verified असते.
- *
- * मर्यादा: पुस्तके APK च्या assets मध्ये आहेत, त्यामुळे हे अ‍ॅपमधील कुलूप आहे.
- * APK उघडून (unzip) HTML फाइल्स वाचता येतात. पूर्ण संरक्षणासाठी पुस्तके
- * Firebase Storage मध्ये हलवून storage.rules ने बंद करावी लागतील.
+ * इथला तपास फक्त योग्य संदेश दाखवण्यासाठी आहे; खरे कुलूप सर्व्हरवर आहे.
  */
 object BooksAccess {
 
+    const val CLAIM = "books"
+
     /** शुद्ध तर्क — Firebase शिवाय चाचणी करता येतो. */
-    fun isAllowed(email: String?, emailVerified: Boolean, ownerEmail: String): Boolean {
-        val owner = ownerEmail.trim().lowercase()
-        if (owner.isEmpty()) return false
-        if (!emailVerified) return false
-        val e = email?.trim()?.lowercase().orEmpty()
-        return e.isNotEmpty() && e == owner
-    }
+    fun isAllowed(claimValue: Any?, emailVerified: Boolean): Boolean =
+        emailVerified && claimValue == true
 
-    fun ownerEmail(): String = deobf(BuildConfig.BOOKS_OWNER_EMAIL)
-
-    fun canReadBooks(): Boolean {
-        val u = AuthRepository.currentUser ?: return false
-        return isAllowed(u.email, u.isEmailVerified, ownerEmail())
-    }
-
-    internal fun deobf(hex: String): String {
-        if (hex.isBlank()) return ""
-        return try {
-            val out = ByteArray(hex.length / 2)
-            for (i in out.indices) {
-                out[i] = ((hex.substring(i * 2, i * 2 + 2).toInt(16)) xor 0x5A).toByte()
-            }
-            String(out, Charsets.UTF_8)
-        } catch (_: Throwable) { "" }
+    /**
+     * ताजा ID token मागवतो (claim नुकताच दिला/काढला असेल तर तो लगेच दिसावा).
+     * नेटवर्क नसल्यास जतन केलेला token वापरतो.
+     */
+    suspend fun check(user: FirebaseUser): Boolean {
+        val claims = try {
+            user.getIdToken(true).await().claims
+        } catch (_: Throwable) {
+            try { user.getIdToken(false).await().claims } catch (_: Throwable) { emptyMap() }
+        }
+        return isAllowed(claims[CLAIM], user.isEmailVerified)
     }
 }

@@ -7,7 +7,7 @@ import androidx.navigation.NavController
 
 /**
  * महाराष्ट्र सर्वसाधारण भविष्य निर्वाह निधी नियम — मार्गदर्शक
- * (assets/gpf_niyam_margdarshak.html). GPF व्याज गणकासाठी पहा [GpfCalculatorScreen].
+ * (Firebase Storage books/ — पूर्वी assets/gpf_niyam_margdarshak.html). GPF व्याज गणकासाठी पहा [GpfCalculatorScreen].
  */
 @Composable
 fun GpfNiyamScreen(navController: NavController) {
@@ -16,6 +16,7 @@ fun GpfNiyamScreen(navController: NavController) {
         titleMr = "GPF नियम मार्गदर्शक",
         icon = Icons.Filled.Savings,
         asset = "gpf_niyam_margdarshak.html",
+        remoteBook = true, // Firebase Storage books/ मधून — APK मध्ये नाही
         origin = "https://gpfniyam.local/",
         printJobName = "GPF_Niyam_Margdarshak",
     )

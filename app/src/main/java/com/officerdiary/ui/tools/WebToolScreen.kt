@@ -13,7 +13,10 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -22,6 +25,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Print
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +39,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavController
+import com.officerdiary.data.BookContentRepository
 import com.officerdiary.util.PdfOpener
 
 /**
@@ -73,10 +80,24 @@ fun WebToolScreen(
     printJobName: String? = null,
     /** GR / reference PDFs bundled under assets/pdfs/, offered as toolbar actions. */
     attachedPdfAssets: List<String> = emptyList(),
+    /**
+     * true = [asset] APK मध्ये नाही; Firebase Storage books/<asset> मधून येतो
+     * (डिजिटल पुस्तके — storage.rules ने बंद). [BooksGate] सोबतच वापरा.
+     */
+    remoteBook: Boolean = false,
 ) {
     val context = LocalContext.current
-    val html = remember(asset) {
-        context.assets.open(asset).bufferedReader().use { it.readText() }
+    var reloadKey by remember { mutableStateOf(0) }
+    var loadFailed by remember(asset) { mutableStateOf(false) }
+    val html by produceState<String?>(initialValue = null, asset, remoteBook, reloadKey) {
+        loadFailed = false
+        value = try {
+            if (remoteBook) BookContentRepository.load(context, asset)
+            else context.assets.open(asset).bufferedReader().use { it.readText() }
+        } catch (_: Throwable) {
+            loadFailed = true
+            null
+        }
     }
     var webRef by remember { mutableStateOf<WebView?>(null) }
 
@@ -158,7 +179,21 @@ fun WebToolScreen(
     ) { padding ->
         // Composable च्या बाहेर (factory मध्ये) थीम वाचता येत नाही, म्हणून इथेच.
         val pageBg = MaterialTheme.colorScheme.background.toArgb()
-        AndroidView(
+        val page = html
+        if (page == null) {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                if (loadFailed) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("पुस्तक उघडता आले नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.",
+                            style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(12.dp))
+                        Button(onClick = { reloadKey++ }) { Text("पुन्हा प्रयत्न करा") }
+                    }
+                } else {
+                    CircularProgressIndicator()
+                }
+            }
+        } else AndroidView(
             modifier = Modifier.fillMaxSize().padding(padding),
             factory = { ctx ->
                 WebView(ctx).apply {
@@ -217,7 +252,7 @@ fun WebToolScreen(
                             }
                         }, "AndroidPrint")
                     }
-                    loadDataWithBaseURL(origin, html, "text/html", "UTF-8", null)
+                    loadDataWithBaseURL(origin, page, "text/html", "UTF-8", null)
                     webRef = this
                 }
             },

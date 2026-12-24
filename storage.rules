@@ -11,6 +11,14 @@ service firebase.storage {
                    && request.auth.uid == uid
                    && request.resource.size < 10 * 1024 * 1024;
     }
+    // डिजिटल पुस्तके — फक्त `books` custom claim असलेल्या, ईमेल पडताळलेल्या खात्यासाठी.
+    // claim फक्त scripts/books_lock.py (Admin SDK) देते; अ‍ॅपमधून लिहिता येत नाही.
+    match /books/{fileName} {
+      allow read: if request.auth != null
+                  && request.auth.token.books == true
+                  && request.auth.token.email_verified == true;
+      allow write: if false;
+    }
     match /{allPaths=**} { allow read, write: if false; }
   }
 }

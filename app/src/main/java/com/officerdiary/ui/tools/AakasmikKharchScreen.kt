@@ -7,7 +7,7 @@ import androidx.navigation.NavController
 
 /**
  * महाराष्ट्र आकस्मिक खर्च नियम, १९६५ — संपूर्ण पुस्तिका
- * (assets/aakasmik_kharch_niyam_1965.html).
+ * (Firebase Storage books/ — पूर्वी assets/aakasmik_kharch_niyam_1965.html).
  */
 @Composable
 fun AakasmikKharchScreen(navController: NavController) {
@@ -16,6 +16,7 @@ fun AakasmikKharchScreen(navController: NavController) {
         titleMr = "आकस्मिक खर्च नियम, १९६५",
         icon = Icons.Filled.ReceiptLong,
         asset = "aakasmik_kharch_niyam_1965.html",
+        remoteBook = true, // Firebase Storage books/ मधून — APK मध्ये नाही
         origin = "https://aakasmik.local/",
         printJobName = "Aakasmik_Kharch_Niyam_1965",
     )

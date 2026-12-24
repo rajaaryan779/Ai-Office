@@ -1,6 +1,7 @@
 package com.officerdiary.ui.tools
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,31 +22,49 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.officerdiary.auth.AuthRepository
 import com.officerdiary.auth.BooksAccess
+import com.officerdiary.data.BookContentRepository
 
 /**
  * डिजिटल पुस्तकांचे कुलूप. हब ("digitalbooks") व प्रत्येक पुस्तकाचा स्वतंत्र मार्ग
  * या दोन्हींवर लावले आहे, कारण पुस्तके शोध व जतन केलेल्या नोंदींतूनही थेट उघडतात.
- * परवानगी नसल्यास पुस्तकाऐवजी "बंद" संदेश दिसतो.
+ * परवानगी नसल्यास पुस्तकाऐवजी "बंद" संदेश दिसतो. खरे कुलूप storage.rules मध्ये आहे;
+ * हा पडदा फक्त स्पष्ट संदेश दाखवतो.
  */
 @Composable
 fun BooksGate(navController: NavController, content: @Composable () -> Unit) {
+    val context = LocalContext.current
     val userFlow = remember { AuthRepository.userFlow() }
     val user by userFlow.collectAsState(initial = AuthRepository.currentUser)
-    val allowed = user?.let {
-        BooksAccess.isAllowed(it.email, it.isEmailVerified, BooksAccess.ownerEmail())
-    } ?: false
-    if (allowed) content() else BooksLockedScreen(navController)
+    // null = अजून तपासत आहे
+    var allowed by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(user?.uid) {
+        val u = user
+        val ok = if (u == null) false else BooksAccess.check(u)
+        if (!ok) BookContentRepository.clearCache(context)
+        allowed = ok
+    }
+    when (allowed) {
+        null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        true -> content()
+        false -> BooksLockedScreen(navController)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
