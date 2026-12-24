@@ -7,7 +7,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -69,6 +68,7 @@ import com.officerdiary.ui.tools.VaRuleDetailScreen
 import com.officerdiary.ui.tools.KoshagarAakshepScreen
 import com.officerdiary.ui.tools.KoshagarNiyamScreen
 import com.officerdiary.ui.tools.DigitalBooksScreen
+import com.officerdiary.ui.tools.BooksGate
 import com.officerdiary.ui.tools.EnquiryManualScreen
 import com.officerdiary.ui.tools.GpfNiyamScreen
 import com.officerdiary.ui.tools.AakasmikKharchScreen
@@ -99,7 +99,6 @@ import com.officerdiary.ui.tools.TaxCalculatorScreen
 import com.officerdiary.ui.tools.TransferTaScreen
 import com.officerdiary.ui.tools.TribalFixationScreen
 import com.officerdiary.ui.topics.TopicDetailScreen
-import com.officerdiary.ui.topics.TopicsScreen
 import com.officerdiary.ui.websites.WebViewScreen
 import com.officerdiary.ui.subscription.SubscriptionScreen
 
@@ -111,7 +110,8 @@ private data class Tab(
 
 private val tabs = listOf(
     Tab("dashboard", R.string.tab_dashboard, Icons.Filled.Dashboard),
-    Tab("topics", R.string.tab_topics, Icons.Filled.Folder),
+    // "विषय" (GR) टॅब काढला. GR विषय शोध (search), AI सहाय्यक व जतन केलेल्या नोंदींतून
+    // अजूनही उघडतात; TopicsScreen विभाग (dept) पडद्यासाठी वापरात आहे.
     Tab("chat", R.string.tab_chat, Icons.Filled.SmartToy),
     Tab("bookmarks", R.string.tab_bookmarks, Icons.Filled.Bookmark),
 )
@@ -212,7 +212,6 @@ private fun MainContent() {
         ) {
             composable("dashboard") { DashboardScreen(navController) }
             composable("savedforms") { SavedFormsScreen(navController) }
-            composable("topics") { TopicsScreen(navController = navController) }
             composable("chat") { ChatScreen(navController) }
             composable(
                 route = "grdir/{deptIndex}",
@@ -313,7 +312,7 @@ private fun MainContent() {
             composable("arjitraja") { ArjitRajaScreen(navController) }
             composable("nirlekhan") { NirlekhanGhasaraScreen(navController) }
             composable("mcsrleave") { McsrLeaveRulesScreen(navController) }
-            composable("mcsrpay") { McsrPayRulesScreen(navController) }
+            composable("mcsrpay") { BooksGate(navController) { McsrPayRulesScreen(navController) } }
             composable("gstincometax") { GstIncomeTaxScreen(navController) }
             composable("kharedi") { KharediPrakriyaScreen(navController) }
             composable("vittiyaadhikar") { VittiyaAdhikarScreen(navController) }
@@ -324,13 +323,13 @@ private fun MainContent() {
                 VaRuleDetailScreen(navController, entry.arguments?.getInt("idx") ?: 0)
             }
             composable("koshagar") { KoshagarAakshepScreen(navController) }
-            composable("koshagarniyam") { KoshagarNiyamScreen(navController) }
-            composable("digitalbooks") { DigitalBooksScreen(navController) }
-            composable("gpfniyam") { GpfNiyamScreen(navController) }
-            composable("enquirymanual") { EnquiryManualScreen(navController) }
-            composable("aakasmikkharch") { AakasmikKharchScreen(navController) }
-            composable("nagarisevaniyam") { NagariSevaNiyamScreen(navController) }
-            composable("mcssharti") { McsSarvasadharanShartiScreen(navController) }
+            composable("koshagarniyam") { BooksGate(navController) { KoshagarNiyamScreen(navController) } }
+            composable("digitalbooks") { BooksGate(navController) { DigitalBooksScreen(navController) } }
+            composable("gpfniyam") { BooksGate(navController) { GpfNiyamScreen(navController) } }
+            composable("enquirymanual") { BooksGate(navController) { EnquiryManualScreen(navController) } }
+            composable("aakasmikkharch") { BooksGate(navController) { AakasmikKharchScreen(navController) } }
+            composable("nagarisevaniyam") { BooksGate(navController) { NagariSevaNiyamScreen(navController) } }
+            composable("mcssharti") { BooksGate(navController) { McsSarvasadharanShartiScreen(navController) } }
             composable("padgrahan") { PadgrahanAvadhiScreen(navController) }
             composable("balancesheet") { BalanceSheetScreen(navController) }
             composable(

@@ -19,6 +19,9 @@ val geminiKey: String = localProps.getProperty("GEMINI_API_KEY", "")
 val openRouterKey: String = localProps.getProperty("OPENROUTER_API_KEY", "")
 val groqKey: String = localProps.getProperty("GROQ_API_KEY", "")   // Groq  — api.groq.com
 val xaiKey: String = localProps.getProperty("XAI_API_KEY", "")     // Grok  — api.x.ai (xAI)
+// डिजिटल पुस्तके फक्त या एका खात्यासाठी उघडतात. ईमेल repo मध्ये न ठेवता local.properties मध्ये ठेवा.
+// रिकामे असल्यास पुस्तके सर्वांसाठी बंद राहतात.
+val booksOwnerEmail: String = localProps.getProperty("BOOKS_OWNER_EMAIL", "").trim()
 val releaseStoreFile: String? = localProps.getProperty("RELEASE_STORE_FILE")
 val releaseStorePassword: String? = localProps.getProperty("RELEASE_STORE_PASSWORD")
 val releaseKeyAlias: String? = localProps.getProperty("RELEASE_KEY_ALIAS")
@@ -66,6 +69,7 @@ android {
         buildConfigField("String", "OPENROUTER_API_KEY", obf(openRouterKey))
         buildConfigField("String", "GROQ_API_KEY", obf(groqKey))
         buildConfigField("String", "XAI_API_KEY", obf(xaiKey))
+        buildConfigField("String", "BOOKS_OWNER_EMAIL", obf(booksOwnerEmail.lowercase()))
     }
 
     buildFeatures {
